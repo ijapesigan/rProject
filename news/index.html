@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.81</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.82</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,14 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.82" id="rproject-0082">rProject 0.0.82<a class="anchor" aria-label="anchor" href="#rproject-0082"></a></h2>
+<div class="section level3">
+<h3 id="templates-0-0-82">Templates<a class="anchor" aria-label="anchor" href="#templates-0-0-82"></a></h3>
+<ul><li>
+<code>.setup/load/load.R</code>: <code>Load()</code> attaches the packages in the project’s <code>Depends</code> (those that are installed) before it sources the R scripts, as <code><a href="https://rdrr.io/r/base/library.html" class="external-link">library()</a></code> of the package does. OpenMx evaluates its algebra operators (<code>vech()</code>, <code>mxRobustLog()</code>) from the search path, so the internal-tests documents of fitVARMxID and metaDyn failed (<code>could not find function "mxRobustLog"</code>), and stopped once both packages check that OpenMx is attached. <code>load.R</code> is a kept file: each project gets it with its next upload.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.81" id="rproject-0081">rProject 0.0.81<a class="anchor" aria-label="anchor" href="#rproject-0081"></a></h2>
 <div class="section level3">

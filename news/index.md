@@ -1,5 +1,19 @@
 # Changelog
 
+## rProject 0.0.82
+
+### Templates
+
+- `.setup/load/load.R`: `Load()` attaches the packages in the project’s
+  `Depends` (those that are installed) before it sources the R scripts,
+  as [`library()`](https://rdrr.io/r/base/library.html) of the package
+  does. OpenMx evaluates its algebra operators (`vech()`,
+  `mxRobustLog()`) from the search path, so the internal-tests documents
+  of fitVARMxID and metaDyn failed
+  (`could not find function "mxRobustLog"`), and stopped once both
+  packages check that OpenMx is attached. `load.R` is a kept file: each
+  project gets it with its next upload.
+
 ## rProject 0.0.81
 
 ### Templates
