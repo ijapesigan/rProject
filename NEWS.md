@@ -1,3 +1,10 @@
+# rProject 0.0.83
+
+## Templates
+
+- `Makefile` (package, talk, lib, docker; tier 2): a new target `tikz` runs `LatexTikzCompile()`, and `vignettes` depends on it, so `make all`, `make build`, `make release`, and `.sim/make.sh` draw the TikZ figures before they precompile the vignettes. A fresh copy (the private repositories track no `.setup/latex/figures/`) stopped at vignettes that copy `fig-vignettes-*.png` ("Model diagrams not found: run `make latex` first"; cran-simStateSpace's `lcm-sr`, `lcs`, `starts`, `lin-growth`, `ri-clpm`), because `build` ran before `latex`. Each project gets the `Makefile` at its next `make project`, and Overleaf with its next upload.
+- `.setup/scripts/verify.sh` (package, talk, lib, docker; tier 2) is quiet: the git output goes to `<work>/tmp/YYYY-MM-DD-verify.log`, and it prints one line (or the failure and the log). rProject's private copy had it since `4fe4e24`, but the template did not, so `make project` reverted it. The docker copy also reads `.setup/repo/private-github.md`, as the others do.
+
 # rProject 0.0.82
 
 ## Templates
