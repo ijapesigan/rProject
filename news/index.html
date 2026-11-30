@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.82</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.83</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,16 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.83" id="rproject-0083">rProject 0.0.83<a class="anchor" aria-label="anchor" href="#rproject-0083"></a></h2>
+<div class="section level3">
+<h3 id="templates-0-0-83">Templates<a class="anchor" aria-label="anchor" href="#templates-0-0-83"></a></h3>
+<ul><li>
+<code>Makefile</code> (package, talk, lib, docker; tier 2): a new target <code>tikz</code> runs <code><a href="../reference/LatexTikzCompile.html">LatexTikzCompile()</a></code>, and <code>vignettes</code> depends on it, so <code>make all</code>, <code>make build</code>, <code>make release</code>, and <code>.sim/make.sh</code> draw the TikZ figures before they precompile the vignettes. A fresh copy (the private repositories track no <code>.setup/latex/figures/</code>) stopped at vignettes that copy <code>fig-vignettes-*.png</code> (“Model diagrams not found: run <code>make latex</code> first”; cran-simStateSpace’s <code>lcm-sr</code>, <code>lcs</code>, <code>starts</code>, <code>lin-growth</code>, <code>ri-clpm</code>), because <code>build</code> ran before <code>latex</code>. Each project gets the <code>Makefile</code> at its next <code>make project</code>, and Overleaf with its next upload.</li>
+<li>
+<code>.setup/scripts/verify.sh</code> (package, talk, lib, docker; tier 2) is quiet: the git output goes to <code>&lt;work&gt;/tmp/YYYY-MM-DD-verify.log</code>, and it prints one line (or the failure and the log). rProject’s private copy had it since <code>4fe4e24</code>, but the template did not, so <code>make project</code> reverted it. The docker copy also reads <code>.setup/repo/private-github.md</code>, as the others do.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.82" id="rproject-0082">rProject 0.0.82<a class="anchor" aria-label="anchor" href="#rproject-0082"></a></h2>
 <div class="section level3">
