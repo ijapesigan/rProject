@@ -26,6 +26,7 @@
       "^vignettes/fig-vignettes-",
       "^vignettes/.*\\.orig$",
       "^\\.setup/latex/pdf/",
+      "^\\.setup/latex/clean/",
       # figures/psu/ holds uploaded marks and photos, not generated figures
       "^\\.setup/latex/figures/(?!psu/)",
       "^\\.setup/data-analysis/.*\\.txt$",

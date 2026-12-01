@@ -233,6 +233,7 @@ knitr::kable(
 | `make conform` | compare the project with the standard; `FIX=TRUE` fixes what is safe |
 | `make template` | write the template files only |
 | `make latex`, `make pdf` | knit and compile the LaTeX sources |
+| `make latexclean` | clean copies of the documents with tracked changes, in `.setup/latex/clean/` (`FILE=<stem>` for one) |
 
 R runs only inside an Apptainer image:
 `apptainer exec -B ~/work:$(readlink -f ~/work) <image> make <target>` (on Roar, add `-B /scratch/ibp5092`).

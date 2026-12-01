@@ -20,7 +20,8 @@
         ".setup/cpp/", ".setup/r-dependencies/", ".setup/tests-",
         ".setup/data-", ".setup/r-miscellaneous/", ".setup/bin/", ".sim/",
         ".github/", ".setup/scripts/", ".setup/latex/pdf/",
-        ".setup/latex/figures/", "inst/", ".setup/ai/", ".setup/logs/", "data/"
+        ".setup/latex/clean/", ".setup/latex/figures/", "inst/", ".setup/ai/",
+        ".setup/logs/", "data/"
       )
       generated <- c(
         "README.md", "CITATION.cff", "LICENSE", "LICENSE.md", "NAMESPACE",

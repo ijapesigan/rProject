@@ -46,6 +46,7 @@ except local-only folders
 (\code{.git}, \code{.verify}, \code{.library}, \code{.Rproj.user}, \code{detritus})
 and build output that \code{make} writes and Overleaf never gets
 (\code{docs}, \code{pkgdown}, \code{quarto}, \code{.setup/build}, \code{.setup/latex/pdf},
+\code{.setup/latex/clean},
 \code{.setup/quarto/bib}),
 the local-only data tiers (\code{.setup/data-external}, \code{.setup/data-cache}),
 and images (\code{.sif}).
