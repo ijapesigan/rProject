@@ -1,3 +1,13 @@
+# rProject 0.0.84
+
+## Templates
+
+- texHelper (tier 2) formats values for `\rinline{}`: `.FormatNum()` gains `big` (thousands separator, `75,404` in text or `1{,}746.21` in math) and `missing` (returned for `NULL` and non-finite elements; default `"NA"`, as before), and prints a value that rounds to zero without a minus sign; its defaults give the old output, and it stays vectorized. New: `.FormatP()` (`= .035`, `< .001`), `.FormatCi()`, `.Stars()` and `.StarsPad()` (significance marks, padded with `\phantom` for table columns), `.NumberWords()` (counts below ten in words), `.IsMissingValue()`, and `.InlineMissing()` (every inline value prints `??` when the results are absent, so a document whose results are held back from the public repository still compiles). From manEmotionMultipleTimescales, which wrote them for the EMO-2026-2640 revision.
+
+## Documentation
+
+- `latex.md` and `figures-tables.md` (and their `.Rtex` sources) name the formatters and the values-chunk pattern; the "Helpers" line of `figures-tables.md` says texHelper (it said texTools).
+
 # rProject 0.0.83
 
 ## Templates

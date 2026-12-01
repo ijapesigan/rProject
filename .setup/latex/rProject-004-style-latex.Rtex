@@ -136,6 +136,12 @@ with the types \texttt{eq}, \texttt{fig}, \texttt{tab}, \texttt{sec}, and \textt
 	\item Do not type the number of an equation, table, figure, or section;
 	use \texttt{\textbackslash ref}.
 	\item Do not type a value from R; use \texttt{\textbackslash rinline} or a chunk.
+	A values chunk reads the results and calls \texttt{.InlineMissing(values = values)},
+	so that the document compiles, with \texttt{??} for each value, where the results are held back.
+	The texHelper formatters round as the text does:
+	\texttt{.FormatNum()} (thousands separator in text or math),
+	\texttt{.FormatP()} (\texttt{= .035}, \texttt{< .001}),
+	\texttt{.FormatCi()}, \texttt{.Stars()}, \texttt{.StarsPad()}, and \texttt{.NumberWords()} (counts below ten in words).
 \end{itemize}
 
 \section{Floats}

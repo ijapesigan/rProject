@@ -152,6 +152,7 @@ each is rebuilt only when its source is newer.
 	\item \texttt{.Tabular(x = x, digits = 3)} writes the rows;
 	\texttt{\textbackslash rinline\{\}} puts them in a hand-written \texttt{booktabs}
 	and \texttt{threeparttable} frame.
+	\item Significance marks in a column: \texttt{.StarsPad()} pads them with \texttt{\textbackslash phantom} so that the entries align.
 	\item The web version is \texttt{knitr::kable()} from the same data.
 \end{itemize}
 
@@ -170,7 +171,7 @@ each is rebuilt only when its source is newer.
 
 The template writes copies, with no dependency on rProject:
 \texttt{.setup/r-miscellaneous/texHelper}
-(\texttt{.Tabular()}, \texttt{.Round()}, \texttt{.Array()}, the biblatex helpers, \texttt{.GifWrite()}, \texttt{.GifFrames()})
+(\texttt{.Tabular()}, \texttt{.Round()}, \texttt{.Array()}, the value formatters \texttt{.FormatNum()}, \texttt{.FormatP()}, \texttt{.FormatCi()}, \texttt{.Stars()}, \texttt{.StarsPad()}, \texttt{.NumberWords()}, and \texttt{.InlineMissing()}, the biblatex helpers, \texttt{.GifWrite()}, \texttt{.GifFrames()})
 with the \texttt{ggplot2} theme and palette; a package with \texttt{.Fig*()} moves them into \texttt{R}
 and imports \texttt{ggplot2}.
 
