@@ -102,6 +102,11 @@
 - [`InstallLocal()`](https://ijapesigan.github.io/rProject/reference/InstallLocal.md)
   : Install Applications on Local Machine
 
+- [`LatexClean()`](https://ijapesigan.github.io/rProject/reference/LatexClean.md)
+  :
+
+  Clean Copies of the LaTeX Documents (`make latexclean`)
+
 - [`LatexCompile()`](https://ijapesigan.github.io/rProject/reference/LatexCompile.md)
   :
 

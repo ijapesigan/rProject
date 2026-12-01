@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.84</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.85</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,23 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.85" id="rproject-0085">rProject 0.0.85<a class="anchor" aria-label="anchor" href="#rproject-0085"></a></h2>
+<div class="section level3">
+<h3 id="new-0-0-85">New<a class="anchor" aria-label="anchor" href="#new-0-0-85"></a></h3>
+<ul><li>
+<code><a href="../reference/LatexClean.html">LatexClean()</a></code> and <code>make latexclean</code> (<code>FILE=&lt;stem&gt;</code> for one document): for each LaTeX document in <code>.setup/latex/</code> that loads <code>changes</code>, a folder <code>.setup/latex/clean/&lt;stem&gt;/</code> that compiles on its own, for co-authors or a journal. It holds the <code>.tex</code> with the changes accepted (<code>\added</code> and <code>\replaced</code> keep the new text; <code>\deleted</code>, <code>\todo</code>, <code>\comment</code>, and the revision anchors <code>\revlabel</code> go; the block from <code>% begin revision support</code> to <code>% end revision support</code> goes), without comments; its figures (<code>figures/</code>) and local styles; a <code>bib.bib</code> with only the entries the clean or the tracked view cites; the <code>.bbl</code> and the PDF; and <code>&lt;stem&gt;-tracked.pdf</code>, with the changes marked and the notes hidden. Also <code>.setup/latex/clean/&lt;stem&gt;.zip</code>. The source is the knitted <code>.tex</code> in <code>detritus/tex/</code>, so the copy needs no R; each copy is compiled without the project’s <code>latexmkrc</code>, and <code><a href="../reference/LatexClean.html">LatexClean()</a></code> stops on LaTeX errors, undefined citations or references, and missing files. From manEmotionMultipleTimescales (EMO-2026-2640): the <code>changes</code> package’s own <code>final</code> option fails on <code>\textit</code> and <code>\boldsymbol</code> inside <code>\added</code> (v4.2.1).</li>
+<li>
+<code>.setup/latex/clean/</code> is a private folder (<code>folders.tsv</code>): its own <code>.gitignore</code> keeps it out of the public repository, and <code><a href="../reference/Verify.html">Verify()</a></code>, <code><a href="../reference/SizeCheck.html">SizeCheck()</a></code>, the house lint, and <code><a href="../reference/Conform.html">Conform()</a></code> skip it.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="templates-0-0-85">Templates<a class="anchor" aria-label="anchor" href="#templates-0-0-85"></a></h3>
+<ul><li>
+<code>Makefile</code> (package, lib, talk, docker; tier 2): the <code>latexclean</code> target. Each project gets it at its next <code>make project</code>, and Overleaf with its next upload.</li>
+<li>
+<code>AGENTS.md</code> (manuscripts): the target in the Make targets table and the Manuscript section.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.84" id="rproject-0084">rProject 0.0.84<a class="anchor" aria-label="anchor" href="#rproject-0084"></a></h2>
 <div class="section level3">

@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.84</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.85</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-01 05:00:04</h4>
+            <h4 data-toc-skip class="date">2026-12-01 19:02:40</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -144,11 +144,11 @@ Overleaf and in the private repository; they never go public.
 that are missing or not standard for its type.</p>
 <table class="table">
 <colgroup>
-<col width="10%">
-<col width="15%">
-<col width="3%">
-<col width="3%">
-<col width="67%">
+<col width="9%">
+<col width="13%">
+<col width="2%">
+<col width="2%">
+<col width="70%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">folder</th>
@@ -375,13 +375,23 @@ attachments</td>
 generated</td>
 </tr>
 <tr class="odd">
+<td align="left"><code>.setup/latex/clean/</code></td>
+<td align="left">rProject, cran, man, lib, talk</td>
+<td align="left">yes</td>
+<td align="left"></td>
+<td align="left">clean copies of the LaTeX documents with tracked
+changes (<code>make latexclean</code>): the <code>.tex</code> with the
+changes accepted, its figures, styles, and cited references, the PDF and
+the tracked PDF, and a zip</td>
+</tr>
+<tr class="even">
 <td align="left"><code>.setup/quarto/</code></td>
 <td align="left">rProject, cran, man, lib, talk</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">Quarto site sources</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/load/</code></td>
 <td align="left">rProject, cran, man, lib, talk</td>
 <td align="left"></td>
@@ -390,14 +400,14 @@ generated</td>
 <code>load.R</code>, which loads the project for knitr
 and Quarto</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/pkgdown/</code></td>
 <td align="left">rProject, cran, man, talk</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left"><code>_pkgdown.yml</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/vignettes/</code></td>
 <td align="left">rProject, cran, man, talk</td>
 <td align="left"></td>
@@ -405,7 +415,7 @@ and Quarto</td>
 <td align="left">vignette sources that are precompiled
 (<code>*.Rmd.orig</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/build/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -413,7 +423,7 @@ and Quarto</td>
 <td align="left">the package tarball and the PDF manual
 (<code><a href="../reference/Build.html">Build()</a></code>, <code><a href="../reference/Manual.html">Manual()</a></code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/cpp/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -421,7 +431,7 @@ and Quarto</td>
 <td align="left">C++ sources, copied into <code>src/</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/r-dependencies/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -430,7 +440,7 @@ and Quarto</td>
 <code>R/</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/r-miscellaneous/</code></td>
 <td align="left">rProject, cran, man, lib, talk</td>
 <td align="left"></td>
@@ -438,7 +448,7 @@ and Quarto</td>
 <td align="left">helpers that are not part of the package (for example
 <code>texHelper</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/tests-benchmark/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -446,7 +456,7 @@ and Quarto</td>
 <td align="left">benchmark tests, outside the unit tests
 (<code>test-benchmark-&lt;pkg&gt;-&lt;name&gt;.R</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/tests-external/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -454,14 +464,14 @@ and Quarto</td>
 <td align="left">external tests, outside the unit tests
 (<code>test-external-&lt;pkg&gt;-&lt;name&gt;.R</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/data-raw/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
 <td align="left">yes</td>
 <td align="left">shareable raw data</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/data-process/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -469,14 +479,14 @@ and Quarto</td>
 <td align="left">scripts that build <code>data/*.rda</code> from the raw
 data</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/data-analysis/</code></td>
 <td align="left">rProject, man</td>
 <td align="left"></td>
 <td align="left">yes</td>
 <td align="left">analysis scripts and their output</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/data-dependencies/</code></td>
 <td align="left">rProject, man</td>
 <td align="left"></td>
@@ -485,14 +495,14 @@ data</td>
 <code>.rda</code> files loaded for knitr and
 Quarto</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/data-private/</code></td>
 <td align="left">rProject, man</td>
 <td align="left">yes</td>
 <td align="left"></td>
 <td align="left">restricted data: never public</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/data-external/</code></td>
 <td align="left">rProject, man</td>
 <td align="left">yes</td>
@@ -500,14 +510,14 @@ Quarto</td>
 <td align="left">data from elsewhere (the source is recorded in the data
 manifest)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/data-cache/</code></td>
 <td align="left">rProject, man</td>
 <td align="left">yes</td>
 <td align="left"></td>
 <td align="left">cached downloads and intermediate data</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/bin/</code></td>
 <td align="left">rProject, cran, man, lib, talk, docker</td>
 <td align="left"></td>
@@ -901,6 +911,12 @@ what is safe</td>
 <code>make latex</code>, <code>make pdf</code>
 </td>
 <td>knit and compile the LaTeX sources</td>
+</tr>
+<tr class="odd">
+<td><code>make latexclean</code></td>
+<td>clean copies of the documents with tracked changes, in
+<code>.setup/latex/clean/</code> (<code>FILE=&lt;stem&gt;</code> for
+one)</td>
 </tr>
 </tbody>
 </table>

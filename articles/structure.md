@@ -59,6 +59,7 @@ the ones that are missing or not standard for its type.
 | `.setup/todo/` | all | yes |  | `todo.txt`, the user’s to-do list, and its attachments |
 | `.setup/readme/` | all |  |  | `README.Rmd`, the source of `README.md` |
 | `.setup/latex/` | rProject, cran, man, lib, talk |  |  | LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated |
+| `.setup/latex/clean/` | rProject, cran, man, lib, talk | yes |  | clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip |
 | `.setup/quarto/` | rProject, cran, man, lib, talk |  |  | Quarto site sources |
 | `.setup/load/` | rProject, cran, man, lib, talk |  |  | `load.R`, which loads the project for knitr and Quarto |
 | `.setup/pkgdown/` | rProject, cran, man, talk |  |  | `_pkgdown.yml` |
@@ -243,6 +244,7 @@ in it) and names them, so that they can be deleted in Overleaf too.
 | `make conform` | compare the project with the standard; `FIX=TRUE` fixes what is safe |
 | `make template` | write the template files only |
 | `make latex`, `make pdf` | knit and compile the LaTeX sources |
+| `make latexclean` | clean copies of the documents with tracked changes, in `.setup/latex/clean/` (`FILE=<stem>` for one) |
 
 R runs only inside an Apptainer image:
 `apptainer exec -B ~/work:$(readlink -f ~/work) <image> make <target>`
