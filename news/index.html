@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.83</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.84</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,18 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.84" id="rproject-0084">rProject 0.0.84<a class="anchor" aria-label="anchor" href="#rproject-0084"></a></h2>
+<div class="section level3">
+<h3 id="templates-0-0-84">Templates<a class="anchor" aria-label="anchor" href="#templates-0-0-84"></a></h3>
+<ul><li>texHelper (tier 2) formats values for <code>\rinline{}</code>: <code>.FormatNum()</code> gains <code>big</code> (thousands separator, <code>75,404</code> in text or <code>1{,}746.21</code> in math) and <code>missing</code> (returned for <code>NULL</code> and non-finite elements; default <code>"NA"</code>, as before), and prints a value that rounds to zero without a minus sign; its defaults give the old output, and it stays vectorized. New: <code>.FormatP()</code> (<code>= .035</code>, <code>&lt; .001</code>), <code>.FormatCi()</code>, <code>.Stars()</code> and <code>.StarsPad()</code> (significance marks, padded with <code>\phantom</code> for table columns), <code>.NumberWords()</code> (counts below ten in words), <code>.IsMissingValue()</code>, and <code>.InlineMissing()</code> (every inline value prints <code>??</code> when the results are absent, so a document whose results are held back from the public repository still compiles). From manEmotionMultipleTimescales, which wrote them for the EMO-2026-2640 revision.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-0-84">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-0-84"></a></h3>
+<ul><li>
+<code>latex.md</code> and <code>figures-tables.md</code> (and their <code>.Rtex</code> sources) name the formatters and the values-chunk pattern; the “Helpers” line of <code>figures-tables.md</code> says texHelper (it said texTools).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.83" id="rproject-0083">rProject 0.0.83<a class="anchor" aria-label="anchor" href="#rproject-0083"></a></h2>
 <div class="section level3">

@@ -1,6 +1,6 @@
 # Library Tags
 
-    ## Ignoring entry 'Pesigan-2022'  (line10482) because:
+    ## Ignoring entry 'Pesigan-2022'  (line10524) because:
     ##  A bibentry of bibtype 'PhdThesis' has to specify the fields: school, year
 
 |  | key | annotation | keywords |
@@ -528,7 +528,9 @@
 | Schuurman-Grasman-Hamaker-2016 | Schuurman-Grasman-Hamaker-2016 | NULL | NULL |
 | Schuurman-Hamaker-2019 | Schuurman-Hamaker-2019 | NULL | NULL |
 | Schuurman-Houtveen-Hamaker-2015 | Schuurman-Houtveen-Hamaker-2015 | NULL | NULL |
+| Selya-Rose-Dierker-etal-2012 | Selya-Rose-Dierker-etal-2012 | NULL | NULL |
 | Shrout-2011 | Shrout-2011 | NULL | NULL |
+| Shrout-Stadler-Lane-etal-2018 | Shrout-Stadler-Lane-etal-2018 | NULL | surveys, longitudinal design, response bias, epidemiology, subjective reports |
 | Silvia-Kwapil-Walsh-etal-2014 | Silvia-Kwapil-Walsh-etal-2014 | NULL | NULL |
 | Simons-Dvorak-Batien-etal-2010 | Simons-Dvorak-Batien-etal-2010 | NULL | NULL |
 | Simons-Wills-Emery-etal-2015 | Simons-Wills-Emery-etal-2015 | NULL | NULL |
@@ -619,6 +621,7 @@
 | Bringmann-2021 | Bringmann-2021 | NULL | NULL |
 | Brose-Neubauer-Schmiedek-2022 | Brose-Neubauer-Schmiedek-2022 | NULL | NULL |
 | Campbell-2024 | Campbell-2024 | NULL | NULL |
+| Cerino-Schneider-Stone-etal-2022 | Cerino-Schneider-Stone-etal-2022 | NULL | affect, ecological momentary assessment, generalizability, initial elevation bias, intensive longitudinal designs |
 | Chen-Chow-Hammal-etal-2021 | Chen-Chow-Hammal-etal-2021 | NULL | NULL |
 | Chen-Pustejovsky-2024 | Chen-Pustejovsky-2024 | NULL | NULL |
 | Cheung-2022 | Cheung-2022 | NULL | heterogeneity, gold standard, outcome variable, datasets, mediation analysis |
