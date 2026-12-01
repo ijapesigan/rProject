@@ -340,7 +340,7 @@
 `#> roxygen2          "roxygen2"          "8.1.1.9000"`\
 `#> rpf               "rpf"               "1.0.15"    `\
 `#> RPostgres         "RPostgres"         "1.4.10"    `\
-`#> rProject          "rProject"          "0.0.83"    `\
+`#> rProject          "rProject"          "0.0.84"    `\
 `#> rprojroot         "rprojroot"         "2.1.1"     `\
 `#> rsample           "rsample"           "1.3.2"     `\
 `#> RSQLite           "RSQLite"           "3.54.1"    `\
@@ -467,7 +467,7 @@
     #> Socket(s):                               1
     #> Stepping:                                0
     #> Frequency boost:                         enabled
-    #> CPU(s) scaling MHz:                      49%
+    #> CPU(s) scaling MHz:                      48%
     #> CPU max MHz:                             5060.9761
     #> CPU min MHz:                             1219.5129
     #> BogoMIPS:                                4990.74
@@ -502,6 +502,6 @@
 ## Memory
 
     #>                total        used        free      shared  buff/cache   available
-    #> Mem:            44Gi       2.4Gi        40Gi        13Mi       2.3Gi        42Gi
+    #> Mem:            44Gi       2.8Gi        30Gi        13Mi        11Gi        41Gi
     #> Swap:           22Gi          0B        22Gi
-    #> Total:          66Gi       2.4Gi        62Gi
+    #> Total:          66Gi       2.8Gi        52Gi
