@@ -28,7 +28,8 @@
   files <- files[
     !grepl(
       pattern = paste0(
-        "^\\.setup/(notes|todo|build|data-[a-z]+|latex/pdf|latex/figures)/"
+        "^\\.setup/(notes|todo|build|data-[a-z]+|",
+        "latex/pdf|latex/clean|latex/figures)/"
       ),
       x = files
     )

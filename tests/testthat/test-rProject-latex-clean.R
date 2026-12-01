@@ -1,0 +1,115 @@
+## ---- test-rProject-latex-clean
+lapply(
+  X = 1,
+  FUN = function(i,
+                 text) {
+    testthat::test_that(
+      desc = paste(text, "writes a clean copy that compiles on its own (slow)"),
+      code = {
+        .SkipSlow()
+        testthat::skip_if(
+          condition = Sys.which(names = "latexmk") == "",
+          message = "latexmk not found"
+        )
+        root <- .TestProject(pattern = "latex clean project ")
+        latex <- file.path(root, ".setup", "latex")
+        dir.create(path = file.path(latex, "bib"), recursive = TRUE)
+        dir.create(path = file.path(latex, "figures", "pdf"), recursive = TRUE)
+        grDevices::pdf(file = file.path(latex, "figures", "pdf", "plot.pdf"))
+        graphics::plot(x = 1)
+        grDevices::dev.off()
+        writeLines(
+          text = paste0(
+            "@article{", c("Cited-2020", "Deleted-2021", "Unused-2022"),
+            ", author = {A}, title = {T}, journal = {J}, year = {2020}}"
+          ),
+          con = file.path(latex, "bib", "bib.bib")
+        )
+        writeLines(
+          text = c(
+            "\\documentclass{article}",
+            "\\usepackage{graphicx}",
+            "\\usepackage{todonotes, changes}",
+            "\\usepackage[backend=biber]{biblatex}",
+            paste0(
+              "\\addbibresource{", file.path(latex, "bib", "bib.bib"), "}"
+            ),
+            "\\begin{document}",
+            "% a private note",
+            paste0(
+              "Text \\added{added \\parencite{Cited-2020}}",
+              "\\deleted{gone \\parencite{Deleted-2021}}."
+            ),
+            "\\todo[inline]{a note}",
+            "\\includegraphics[width=1in]{figures/pdf/plot.pdf}",
+            "\\printbibliography",
+            "\\end{document}"
+          ),
+          con = file.path(latex, "testProject-paper.tex")
+        )
+        writeLines(
+          text = c(
+            "\\documentclass{article}", "\\begin{document}", "x",
+            "\\end{document}"
+          ),
+          con = file.path(latex, "testProject-other.tex")
+        )
+        dir.create(path = file.path(root, "detritus", "tex"), recursive = TRUE)
+        suppressMessages(expr = LatexClean(path = root))
+        folder <- file.path(latex, "clean", "testProject-paper")
+        testthat::expect_true(
+          object = all(
+            file.exists(
+              file.path(
+                folder,
+                c(
+                  "testProject-paper.tex", "testProject-paper.pdf",
+                  "testProject-paper.bbl", "testProject-paper-tracked.pdf",
+                  "bib.bib", "figures/plot.pdf"
+                )
+              )
+            )
+          )
+        )
+        clean <- file.path(latex, "clean")
+        testthat::expect_true(
+          object = file.exists(file.path(clean, "testProject-paper.zip"))
+        )
+        testthat::expect_false(
+          object = dir.exists(paths = file.path(clean, "testProject-other"))
+        )
+        tex <- readLines(con = file.path(folder, "testProject-paper.tex"))
+        testthat::expect_false(
+          object = any(grepl(pattern = "note|changes|gone", x = tex))
+        )
+        testthat::expect_true(
+          object = any(
+            grepl(
+              pattern = "Text added \\parencite{Cited-2020}.",
+              x = tex,
+              fixed = TRUE
+            )
+          )
+        )
+        # both views' citations, nothing else
+        bib <- paste(
+          readLines(con = file.path(folder, "bib.bib")),
+          collapse = "\n"
+        )
+        testthat::expect_true(object = grepl(pattern = "Cited-2020", x = bib))
+        testthat::expect_true(object = grepl(pattern = "Deleted-2021", x = bib))
+        testthat::expect_false(object = grepl(pattern = "Unused-2022", x = bib))
+        testthat::expect_equal(
+          object = readLines(con = file.path(latex, "clean", ".gitignore")),
+          expected = c("*", "*/", "!.gitignore")
+        )
+        testthat::expect_error(
+          object = LatexClean(path = root, file = "absent"),
+          regexp = "no absent"
+        )
+        unlink(x = dirname(path = root), recursive = TRUE)
+      }
+    )
+  },
+  text = "test-rProject-latex-clean"
+)

@@ -95,7 +95,11 @@ AI <- function(path,
       rows = list(
         manuscript = c(
           "| `make latex` | knit and compile the manuscript |",
-          "| `make pdf` | a clean LaTeX build |"
+          "| `make pdf` | a clean LaTeX build |",
+          paste(
+            "| `make latexclean` | clean copies (changes accepted) with their",
+            "assets, PDF, and tracked PDF in `.setup/latex/clean/` (private) |"
+          )
         )
       )
     ),

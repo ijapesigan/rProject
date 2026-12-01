@@ -1,3 +1,15 @@
+# rProject 0.0.85
+
+## New
+
+- `LatexClean()` and `make latexclean` (`FILE=<stem>` for one document): for each LaTeX document in `.setup/latex/` that loads `changes`, a folder `.setup/latex/clean/<stem>/` that compiles on its own, for co-authors or a journal. It holds the `.tex` with the changes accepted (`\added` and `\replaced` keep the new text; `\deleted`, `\todo`, `\comment`, and the revision anchors `\revlabel` go; the block from `% begin revision support` to `% end revision support` goes), without comments; its figures (`figures/`) and local styles; a `bib.bib` with only the entries the clean or the tracked view cites; the `.bbl` and the PDF; and `<stem>-tracked.pdf`, with the changes marked and the notes hidden. Also `.setup/latex/clean/<stem>.zip`. The source is the knitted `.tex` in `detritus/tex/`, so the copy needs no R; each copy is compiled without the project's `latexmkrc`, and `LatexClean()` stops on LaTeX errors, undefined citations or references, and missing files. From manEmotionMultipleTimescales (EMO-2026-2640): the `changes` package's own `final` option fails on `\textit` and `\boldsymbol` inside `\added` (v4.2.1).
+- `.setup/latex/clean/` is a private folder (`folders.tsv`): its own `.gitignore` keeps it out of the public repository, and `Verify()`, `SizeCheck()`, the house lint, and `Conform()` skip it.
+
+## Templates
+
+- `Makefile` (package, lib, talk, docker; tier 2): the `latexclean` target. Each project gets it at its next `make project`, and Overleaf with its next upload.
+- `AGENTS.md` (manuscripts): the target in the Make targets table and the Manuscript section.
+
 # rProject 0.0.84
 
 ## Templates

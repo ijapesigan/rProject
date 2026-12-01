@@ -18,6 +18,7 @@
   ) | startsWith(x = files, prefix = "man/") |
     startsWith(x = files, prefix = ".setup/build/") |
     startsWith(x = files, prefix = ".setup/latex/pdf/") |
+    startsWith(x = files, prefix = ".setup/latex/clean/") |
     startsWith(x = files, prefix = ".setup/latex/figures/")
   not_manifest <- (root_dot & !(files %in% template$files$path)) | generated
   here <- file.path(path, files)

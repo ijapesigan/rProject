@@ -25,6 +25,7 @@ pkgdown/	rProject,cran,man,talk	FALSE	FALSE	make	the public site	the rendered pk
 .setup/todo/	all	TRUE	FALSE	user	agents (read only)	`todo.txt`, the user's to-do list, and its attachments
 .setup/readme/	all	FALSE	FALSE	user	`Readme()`	`README.Rmd`, the source of `README.md`
 .setup/latex/	rProject,cran,man,lib,talk	FALSE	FALSE	user, make	`Latex*()`, `Bib()`	LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated
+.setup/latex/clean/	rProject,cran,man,lib,talk	TRUE	FALSE	make	co-authors, journals	clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip
 .setup/quarto/	rProject,cran,man,lib,talk	FALSE	FALSE	user, make	`Quarto()`	Quarto site sources
 .setup/load/	rProject,cran,man,lib,talk	FALSE	FALSE	make	`.setup/latex/r-scripts/`, `prerender.R`	`load.R`, which loads the project for knitr and Quarto
 .setup/pkgdown/	rProject,cran,man,talk	FALSE	FALSE	user	`Site()`	`_pkgdown.yml`

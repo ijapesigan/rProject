@@ -5,6 +5,10 @@
   `*-manuscript*.Rtex` file; supplements and notes sit beside it.
 - Build with `make latex` (or `make pdf` for a clean build). Never edit the
   generated `.tex` or anything in `.setup/latex/pdf/`.
+- `make latexclean` (`FILE=<stem>` for one document) writes a copy for
+  co-authors or a journal in `.setup/latex/clean/<stem>/` (private): the `.tex`
+  with the changes accepted and no comments or notes, its figures and styles,
+  the cited references, the PDF and the tracked PDF, and a zip.
 - Follow `.setup/ai/style/manuscript.md` for all manuscript prose, abstracts,
   cover letters, and responses to reviewers.
 - Track edits with the `changes` package without an `id`; never use an "AI" id.
