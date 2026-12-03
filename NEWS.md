@@ -1,3 +1,9 @@
+# rProject 0.0.86
+
+## Templates
+
+- `.setup/latex/r-scripts/tests.R`, `tests-benchmark.R`, and `tests-external.R` (kept files): a test file that skips at the top (`testthat::skip_on_cran()` outside `test_that()`, as the test-skips spec puts it) no longer stops `make all` at `latex` with `Reason: On CRAN`. The scripts catch the skip, report `Skipped <file>: <reason>`, and go on; other errors still stop the build. They follow `NOT_CRAN` as the caller sets it: with `NOT_CRAN=true` every test runs. Each project gets them at its next `make project`, and Overleaf with its next upload. From fitVARMxID 1.1.0 (Slurm job 58050681).
+
 # rProject 0.0.85
 
 ## New
