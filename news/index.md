@@ -1,5 +1,21 @@
 # Changelog
 
+## rProject 0.0.88
+
+### Templates
+
+- `.sim/make.sh` (written once, `inst/template/once/sim-make.sh`):
+  `CLEAN=1` runs `make clean`
+  ([`Clean()`](https://ijapesigan.github.io/rProject/reference/Clean.md))
+  in the image before `make project`, so `CLEAN=1 sbatch make.sh` cleans
+  everything `make all` regenerates, then builds and publishes;
+  `CLEAN_FILES` may name folders. `SIF` defaults to the project’s image:
+  the `<name>.sif` that `.sif/pull.sh` builds, then
+  `~/work/sif/<project folder in lower case>.sif`, then `docs.sif`; the
+  job prints the image it uses. A project gets the new copy by hand
+  ([`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md)
+  flags the old one as `sim-make`). From manEmotionMultipleTimescales.
+
 ## rProject 0.0.87
 
 ### Fixes

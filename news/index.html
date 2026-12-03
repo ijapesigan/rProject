@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.87</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.88</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,14 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.88" id="rproject-0088">rProject 0.0.88<a class="anchor" aria-label="anchor" href="#rproject-0088"></a></h2>
+<div class="section level3">
+<h3 id="templates-0-0-88">Templates<a class="anchor" aria-label="anchor" href="#templates-0-0-88"></a></h3>
+<ul><li>
+<code>.sim/make.sh</code> (written once, <code>inst/template/once/sim-make.sh</code>): <code>CLEAN=1</code> runs <code>make clean</code> (<code><a href="../reference/Clean.html">Clean()</a></code>) in the image before <code>make project</code>, so <code>CLEAN=1 sbatch make.sh</code> cleans everything <code>make all</code> regenerates, then builds and publishes; <code>CLEAN_FILES</code> may name folders. <code>SIF</code> defaults to the project’s image: the <code>&lt;name&gt;.sif</code> that <code>.sif/pull.sh</code> builds, then <code>~/work/sif/&lt;project folder in lower case&gt;.sif</code>, then <code>docs.sif</code>; the job prints the image it uses. A project gets the new copy by hand (<code><a href="../reference/Conform.html">Conform()</a></code> flags the old one as <code>sim-make</code>). From manEmotionMultipleTimescales.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.87" id="rproject-0087">rProject 0.0.87<a class="anchor" aria-label="anchor" href="#rproject-0087"></a></h2>
 <div class="section level3">
