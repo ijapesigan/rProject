@@ -1,3 +1,10 @@
+# rProject 0.0.87
+
+## Fixes
+
+- `make latexclean` on Windows: `.LatexCleanFind()` takes a name as absolute when it starts with `/`, a drive letter (`C:/`, `C:\`), or `\\` (a network path), not only `/`. The Windows R CMD checks of 0.0.85 and 0.0.86 failed on it.
+- `build-docs.sh`, `build-lib.sh`, and `build-rproject.sh` (rProject only): `grep -q` reads a here-string or a process substitution, not a pipe (ShellCheck SC2337: under `pipefail`, the command before `grep -q` can die of SIGPIPE, so the SSH alias check could pick `github-<owner>` when github.com works). The Shell Check of 0.0.86 failed on it.
+
 # rProject 0.0.86
 
 ## Templates

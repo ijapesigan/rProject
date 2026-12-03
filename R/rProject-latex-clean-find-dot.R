@@ -1,7 +1,9 @@
 #' Find a File That a LaTeX Document Uses
 #'
 #' Looks for `name` as the project's `latexmkrc` lets LaTeX find it:
-#' as an absolute path, relative to the project root, then anywhere under
+#' as an absolute path (starting with `/`, a drive letter as in `C:/`
+#' or `C:\`, or a Windows network path `\\server`),
+#' relative to the project root, then anywhere under
 #' `.setup/` (`TEXINPUTS=./.setup//`), by its relative path.
 #' Without an extension, each of `ext` is tried in turn.
 #'
@@ -41,7 +43,11 @@
   }
   found <- NA_character_
   for (candidate in candidates) {
-    if (startsWith(x = candidate, prefix = "/") && file.exists(candidate)) {
+    absolute <- grepl(
+      pattern = "^(/|[A-Za-z]:[/\\\\]|\\\\\\\\)",
+      x = candidate
+    )
+    if (absolute && file.exists(candidate)) {
       found <- candidate
       break
     }

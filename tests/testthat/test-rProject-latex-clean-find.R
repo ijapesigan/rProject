@@ -46,6 +46,15 @@ lapply(
             )
           )
         )
+        testthat::expect_true(
+          object = is.na(
+            x = .LatexCleanFind(
+              name = "C:\\no-such-folder\\plot.pdf",
+              path = root,
+              files = files
+            )
+          )
+        )
       }
     )
     unlink(x = dirname(path = root), recursive = TRUE)
