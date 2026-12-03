@@ -18,7 +18,7 @@
 #   sbatch -A open -J <project> make.sh    # build and publish the project
 #   PUSH=0 sbatch make.sh                  # make all only; nothing is pushed
 #   FRESH=1 sbatch make.sh                 # publish a fresh private clone
-#   CLEAN=1 sbatch make.sh                 # remove generated files first
+#   CLEAN=1 sbatch make.sh                 # make clean first (a full rebuild)
 #   PROJECT=/path/to/clone sbatch make.sh  # build another copy
 #
 # Description:
@@ -30,7 +30,10 @@
 #
 # Settings (environment variables):
 #   PROJECT      the project folder (default: the folder above .sim/)
-#   SIF          the image (default: ~/work/sif/docs.sif)
+#   SIF          the image; default, the first that exists: the <name>.sif
+#                that .sif/pull.sh of PROJECT builds, in ~/work/sif/; then
+#                ~/work/sif/<project folder in lower case>.sif; then
+#                ~/work/sif/docs.sif
 #   PUSH=0       make all only: no secret scan, no make auto (default: 1)
 #   FRESH=1      clone the private repository (.setup/repo/private-github.md
 #                of PROJECT) into ${FRESH_DIR}/fresh-<repo>-<job>/ and build
@@ -38,15 +41,33 @@
 #                working copy (default: 0)
 #   FRESH_DIR    where the fresh clone goes (default: tmp/ next to the
 #                project, as for the other host scripts)
-#   CLEAN=1      remove the generated vignette files and ${CLEAN_FILES}
-#   CLEAN_FILES  more files to remove, relative to PROJECT
+#   CLEAN=1      make clean (rProject::Clean(): man/, NAMESPACE, README.md,
+#                detritus/, .setup/latex/pdf/, the sites, ...; sources, data,
+#                and results stay), then remove the generated vignette files
+#                and ${CLEAN_FILES}, before make project
+#   CLEAN_FILES  more files or folders to remove, relative to PROJECT
 ###############################################################################
 
 set -Eeuo pipefail
 
 PROJECT=${PROJECT:-${SLURM_SUBMIT_DIR:-${PWD}}/..}
 PROJECT=$(readlink -f "${PROJECT}")
-SIF=${SIF:-${HOME}/work/sif/docs.sif}
+# the project's image (before FRESH=1: .sif/ is local, not in the clone)
+if [ -z "${SIF:-}" ]; then
+  SIF_DIR=${HOME}/work/sif
+  NAME=$(basename "${PROJECT}")
+  PULLED=""
+  if [ -f "${PROJECT}/.sif/pull.sh" ]; then
+    PULLED=$(grep -oE '[A-Za-z0-9_.-]+\.sif' "${PROJECT}/.sif/pull.sh" | head -n 1 || true)
+  fi
+  for CANDIDATE in "${PULLED}" "${NAME,,}.sif" docs.sif; do
+    if [ -n "${CANDIDATE}" ] && [ -f "${SIF_DIR}/${CANDIDATE}" ]; then
+      SIF=${SIF_DIR}/${CANDIDATE}
+      break
+    fi
+  done
+  SIF=${SIF:-${SIF_DIR}/docs.sif}
+fi
 # ~/work is a symlink on some machines: bind its target, so that git in the
 # container finds the SSH keys (make auto clones and pushes)
 WORK=$(readlink -f "${HOME}/work")
@@ -97,12 +118,14 @@ fi
 cd "${PROJECT}"
 COMMIT=$(git log -1 --format='%h %s' 2>/dev/null || true)
 echo "Processing: ${PROJECT} (${COMMIT})"
+echo "Image: ${SIF}"
 
 if [ "${CLEAN:-}" = "1" ]; then
   echo "Removing generated files..."
+  apptainer exec "${BINDS[@]}" "${SIF}" make clean
   # CLEAN_FILES is a list: split on spaces on purpose
   # shellcheck disable=SC2086
-  rm -f vignettes/session.Rmd vignettes/vignettes.bib ${CLEAN_FILES:-}
+  rm -rf vignettes/session.Rmd vignettes/vignettes.bib ${CLEAN_FILES:-}
 fi
 
 apptainer exec "${BINDS[@]}" "${SIF}" make project
