@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.85</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.86</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,14 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.86" id="rproject-0086">rProject 0.0.86<a class="anchor" aria-label="anchor" href="#rproject-0086"></a></h2>
+<div class="section level3">
+<h3 id="templates-0-0-86">Templates<a class="anchor" aria-label="anchor" href="#templates-0-0-86"></a></h3>
+<ul><li>
+<code>.setup/latex/r-scripts/tests.R</code>, <code>tests-benchmark.R</code>, and <code>tests-external.R</code> (kept files): a test file that skips at the top (<code><a href="https://testthat.r-lib.org/reference/skip.html" class="external-link">testthat::skip_on_cran()</a></code> outside <code>test_that()</code>, as the test-skips spec puts it) no longer stops <code>make all</code> at <code>latex</code> with <code>Reason: On CRAN</code>. The scripts catch the skip, report <code>Skipped &lt;file&gt;: &lt;reason&gt;</code>, and go on; other errors still stop the build. They follow <code>NOT_CRAN</code> as the caller sets it: with <code>NOT_CRAN=true</code> every test runs. Each project gets them at its next <code>make project</code>, and Overleaf with its next upload. From fitVARMxID 1.1.0 (Slurm job 58050681).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.85" id="rproject-0085">rProject 0.0.85<a class="anchor" aria-label="anchor" href="#rproject-0085"></a></h2>
 <div class="section level3">
