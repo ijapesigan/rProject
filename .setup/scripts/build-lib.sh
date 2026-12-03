@@ -140,7 +140,7 @@ if [[ "${bib_only}" == TRUE ]]; then
   [[ -z "${first}" && -z "${only}" ]] || fail "--bib-only takes no project"
   projects=()
 elif [[ -n "${only}" ]]; then
-  printf '%s\n' "${projects[@]}" | grep -qx "${only}" || fail "${only} is not in BibLib()"
+  grep -qx "${only}" < <(printf '%s\n' "${projects[@]}") || fail "${only} is not in BibLib()"
   projects=("${only}")
 elif [[ -n "${first}" ]]; then
   start=-1
@@ -157,7 +157,7 @@ log "downloads: ${dir}; make all: ${build}"
 # (Roar has no default key). url.insteadOf is set for this script only.
 ssh_host() {
   local owner=$1
-  if ssh -o BatchMode=yes -T git@github.com 2>&1 | grep -q "Hi ${owner}!"; then
+  if grep -q "Hi ${owner}!" <<< "$(ssh -o BatchMode=yes -T git@github.com 2>&1)"; then
     echo "github.com"
   else
     echo "github-${owner}"

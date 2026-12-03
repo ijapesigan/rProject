@@ -104,7 +104,7 @@ echo "running $$ $(hostname) $(date '+%F %T')" > "${status_file}"
 
 ssh_host() {
   local owner=$1
-  if ssh -o BatchMode=yes -T git@github.com 2>&1 | grep -q "Hi ${owner}!"; then
+  if grep -q "Hi ${owner}!" <<< "$(ssh -o BatchMode=yes -T git@github.com 2>&1)"; then
     echo "github.com"
   else
     echo "github-${owner}"

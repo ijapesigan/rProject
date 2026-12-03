@@ -166,7 +166,7 @@ if [[ "${images_only}" == TRUE ]]; then
     fail "--images-only takes no project, [first], or --no-images"
   projects=()
 elif [[ -n "${only}" ]]; then
-  printf '%s\n' "${projects[@]}" | grep -qx "${only}" || fail "${only} is not in ${list}"
+  grep -qx "${only}" < <(printf '%s\n' "${projects[@]}") || fail "${only} is not in ${list}"
   projects=("${only}")
 elif [[ -n "${first}" ]]; then
   start=-1
@@ -183,7 +183,7 @@ log "downloads: ${dir}"
 # (Roar has no default key). url.insteadOf is set for this script only.
 ssh_host() {
   local owner=$1
-  if ssh -o BatchMode=yes -T git@github.com 2>&1 | grep -q "Hi ${owner}!"; then
+  if grep -q "Hi ${owner}!" <<< "$(ssh -o BatchMode=yes -T git@github.com 2>&1)"; then
     echo "github.com"
   else
     echo "github-${owner}"
@@ -320,7 +320,7 @@ done
 if [[ "${images}" == TRUE && "${dry_run}" != "1" && "${BUILD:-}" != "host" ]] &&
   [[ -z "${SLURM_JOB_ID:-}" ]] && command -v sbatch > /dev/null 2>&1 &&
   { [[ "${images_only}" == TRUE ]] ||
-    printf '%s\n' "${projects[@]}" | grep -qx docker-docs; }; then
+    grep -qx docker-docs < <(printf '%s\n' "${projects[@]}"); }; then
   log "images: Slurm job (account open, 1 core, 16 GB, 12 h); waiting"
   BUILD_DOCS_CHILD=1 BUILD_DOCS_DIR="${dir}" sbatch --wait --account=open --cpus-per-task=1 \
     --mem=16G --time=12:00:00 --job-name=build-docs-images \
@@ -338,7 +338,7 @@ if [[ "${images_only}" == TRUE && "${dry_run}" != "1" ]]; then
 fi
 if [[ "${images}" == TRUE && "${dry_run}" != "1" ]] &&
   { [[ "${images_only}" == TRUE ]] ||
-    printf '%s\n' "${projects[@]}" | grep -qx docker-docs; }; then
+    grep -qx docker-docs < <(printf '%s\n' "${projects[@]}"); }; then
   notes="${dir}/docker-docs/.setup/notes"
   [[ -d "${sif_dir}" ]] || fail "images: no ${sif_dir} on this machine"
   grep -q 'SIF_DIR:-' "${notes}/run-def.sh" ||
@@ -366,7 +366,7 @@ if [[ "${images}" == TRUE && "${dry_run}" != "1" ]] &&
     fail "images: docs-plus.sif check (staging kept: ${stage})"
   for f in docs.sif docs-plus.sif; do
     why=""
-    fuser "${sif_dir}/${f}" 2>/dev/null | grep -q '[0-9]' && why="open on $(hostname)"
+    grep -q '[0-9]' <<< "$(fuser "${sif_dir}/${f}" 2>/dev/null)" && why="open on $(hostname)"
     while read -r job; do
       [[ -z "${job}" ]] && continue
       script="$(scontrol show job "${job}" 2>/dev/null | sed -n 's/^ *Command=//p')"
