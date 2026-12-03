@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.86</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.87</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,16 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.87" id="rproject-0087">rProject 0.0.87<a class="anchor" aria-label="anchor" href="#rproject-0087"></a></h2>
+<div class="section level3">
+<h3 id="fixes-0-0-87">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-87"></a></h3>
+<ul><li>
+<code>make latexclean</code> on Windows: <code>.LatexCleanFind()</code> takes a name as absolute when it starts with <code>/</code>, a drive letter (<code>C:/</code>, <code>C:\</code>), or <code>\\</code> (a network path), not only <code>/</code>. The Windows R CMD checks of 0.0.85 and 0.0.86 failed on it.</li>
+<li>
+<code>build-docs.sh</code>, <code>build-lib.sh</code>, and <code>build-rproject.sh</code> (rProject only): <code>grep -q</code> reads a here-string or a process substitution, not a pipe (ShellCheck SC2337: under <code>pipefail</code>, the command before <code>grep -q</code> can die of SIGPIPE, so the SSH alias check could pick <code>github-&lt;owner&gt;</code> when github.com works). The Shell Check of 0.0.86 failed on it.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.86" id="rproject-0086">rProject 0.0.86<a class="anchor" aria-label="anchor" href="#rproject-0086"></a></h2>
 <div class="section level3">
