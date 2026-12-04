@@ -55,6 +55,9 @@ and images (\code{.sif}).
 \itemize{
 \item \strong{Editable text} (fails): non-binary files in total
 above \code{editable} MB. Overleaf's GitHub sync stops above 7 MB.
+A file is binary when its extension is a binary one
+(\code{pdf}, \code{epub}, images, \code{rds}, \code{rda}, archives, office files, fonts)
+or when its first 8000 bytes hold a NUL byte.
 \item \strong{Text file size} (fails): any non-binary file above \code{text_file} MB.
 Overleaf caps editable files at 2 MB.
 \item \strong{File size} (fails): any file above \code{file} MB.
