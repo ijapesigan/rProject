@@ -103,6 +103,38 @@ lapply(
         )
       }
     )
+    # a PDF with no NUL byte in its first 8000 bytes is binary
+    pdf_root <- tempfile(pattern = "sizecheck-pdf")
+    dir.create(
+      path = file.path(pdf_root, ".setup", "notes", "pdf"),
+      recursive = TRUE
+    )
+    writeLines(
+      text = big_text,
+      con = file.path(pdf_root, ".setup", "notes", "pdf", "paper.PDF")
+    )
+    pdf_checks <- suppressMessages(
+      expr = SizeCheck(path = pdf_root, editable = 1, text_file = 1)
+    )
+    testthat::test_that(
+      desc = paste(text, "counts a PDF as binary"),
+      code = {
+        testthat::expect_false(
+          object = .SizeCheckIsText(
+            file = file.path(pdf_root, ".setup", "notes", "pdf", "paper.PDF")
+          )
+        )
+        testthat::expect_equal(
+          object = status(pdf_checks, "Editable text"),
+          expected = "pass"
+        )
+        testthat::expect_equal(
+          object = status(pdf_checks, "Text file size"),
+          expected = "pass"
+        )
+      }
+    )
+    unlink(x = pdf_root, recursive = TRUE)
     testthat::test_that(
       desc = paste(text, "stops when asked"),
       code = {

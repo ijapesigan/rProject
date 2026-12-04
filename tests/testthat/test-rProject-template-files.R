@@ -198,6 +198,45 @@ lapply(
         }
       )
     }
+    # logical make flags: TRUE only when set to TRUE (GNU make has LINT = lint)
+    testthat::test_that(
+      desc = paste(text, "Makefile flags ignore make built-ins"),
+      code = {
+        testthat::skip_on_cran()
+        testthat::skip_if(condition = !nzchar(x = Sys.which(names = "make")))
+        for (set in c("package", "lib", "docker", "talk")) {
+          makefile <- file.path(root, set, "Makefile")
+          lines <- readLines(con = makefile, warn = FALSE)
+          testthat::expect_false(
+            object = any(
+              grepl(
+                pattern = paste0(
+                  "or \\$\\{",
+                  "(LINT|TESTS|REMOTE|RECORD|FIXUP|UPDATE)\\}"
+                ),
+                x = lines
+              )
+            )
+          )
+          run <- function(...) {
+            system2(
+              command = "make",
+              args = c("-n", "-f", shQuote(string = makefile), ...),
+              stdout = TRUE,
+              stderr = TRUE
+            )
+          }
+          testthat::expect_true(
+            object = any(grepl(pattern = "lint = FALSE", x = run("conform")))
+          )
+          testthat::expect_true(
+            object = any(
+              grepl(pattern = "lint = TRUE", x = run("conform", "LINT=TRUE"))
+            )
+          )
+        }
+      }
+    )
   },
   text = "test-rProject-template-files"
 )
