@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.88</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.89</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,18 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.89" id="rproject-0089">rProject 0.0.89<a class="anchor" aria-label="anchor" href="#rproject-0089"></a></h2>
+<div class="section level3">
+<h3 id="templates-0-0-89">Templates<a class="anchor" aria-label="anchor" href="#templates-0-0-89"></a></h3>
+<ul><li>
+<code>.sim/make.sh</code> (written once, <code>inst/template/once/sim-make.sh</code>): <code>CLEAN=1</code> also removes <code>vignettes/&lt;name&gt;</code> for every <code>.setup/vignettes/&lt;name&gt;.orig</code>, so every precompiled vignette is knitted again (<code><a href="../reference/VignettesPrecompile.html">VignettesPrecompile()</a></code> knits only missing ones; they stayed stale). New <code>CLEAN_DATA=1</code> (opt-in, independent of <code>CLEAN</code>): before <code>make project</code>, it removes every <code>*.Rds</code> under <code>.setup/data-process/</code> and <code>.setup/data-analysis/</code> (as <code>DataAnalysis(clean = TRUE)</code>) and <code>data/*.rda</code> when <code>.setup/data-process/</code> has an <code>.R</code> script, and prints the number of files removed; <code>make all</code> then reruns every script. The header warns that this can take hours and more than the job’s <code>--time</code>, <code>--mem</code>, and CPUs. A project gets the new copy by hand (<code><a href="../reference/Conform.html">Conform()</a></code> flags the old one as <code>sim-make</code>). From manEmotionMultipleTimescales.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-0-89">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-0-89"></a></h3>
+<ul><li>The private-inputs rule (R style guide, new section Data Scripts; the structure vignette): the private repository holds every private input the data scripts read, and a script without one reports it with <code><a href="https://rdrr.io/r/base/message.html" class="external-link">message()</a></code> and returns, never an error, so <code>FRESH=1 CLEAN_DATA=1</code> reproduces every result and the public CI still runs <code>make all</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.88" id="rproject-0088">rProject 0.0.88<a class="anchor" aria-label="anchor" href="#rproject-0088"></a></h2>
 <div class="section level3">

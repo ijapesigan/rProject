@@ -1,5 +1,34 @@
 # Changelog
 
+## rProject 0.0.89
+
+### Templates
+
+- `.sim/make.sh` (written once, `inst/template/once/sim-make.sh`):
+  `CLEAN=1` also removes `vignettes/<name>` for every
+  `.setup/vignettes/<name>.orig`, so every precompiled vignette is
+  knitted again
+  ([`VignettesPrecompile()`](https://ijapesigan.github.io/rProject/reference/VignettesPrecompile.md)
+  knits only missing ones; they stayed stale). New `CLEAN_DATA=1`
+  (opt-in, independent of `CLEAN`): before `make project`, it removes
+  every `*.Rds` under `.setup/data-process/` and `.setup/data-analysis/`
+  (as `DataAnalysis(clean = TRUE)`) and `data/*.rda` when
+  `.setup/data-process/` has an `.R` script, and prints the number of
+  files removed; `make all` then reruns every script. The header warns
+  that this can take hours and more than the job’s `--time`, `--mem`,
+  and CPUs. A project gets the new copy by hand
+  ([`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md)
+  flags the old one as `sim-make`). From manEmotionMultipleTimescales.
+
+### Documentation
+
+- The private-inputs rule (R style guide, new section Data Scripts; the
+  structure vignette): the private repository holds every private input
+  the data scripts read, and a script without one reports it with
+  [`message()`](https://rdrr.io/r/base/message.html) and returns, never
+  an error, so `FRESH=1 CLEAN_DATA=1` reproduces every result and the
+  public CI still runs `make all`.
+
 ## rProject 0.0.88
 
 ### Templates

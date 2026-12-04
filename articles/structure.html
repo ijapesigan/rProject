@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.88</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.89</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-03 23:22:35</h4>
+            <h4 data-toc-skip class="date">2026-12-04 00:22:39</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -544,6 +544,17 @@ binary).</li>
 <code>tests/testthat/</code>, <code>.setup/r-dependencies/</code>, and
 the test folders are in the R style guide
 (<code>.setup/latex/rProject-002-style-R.Rtex</code>).</li>
+<li>Data scripts (<code>.setup/data-process/</code>,
+<code>.setup/data-analysis/</code>) run in <code>make all</code>, also
+on the public CI. The private repository holds every private input they
+read (<code>.setup/data-private/</code> and the intermediate files a
+later script reads, each under 50 MB, compressed); a script without one
+reports it with <code><a href="https://rdrr.io/r/base/message.html" class="external-link">message()</a></code> and returns, never an error.
+<code>.sim/make.sh</code>: <code>CLEAN=1</code> also knits every
+precompiled vignette again; <code>CLEAN_DATA=1</code> removes the
+scripts’ outputs (<code>*.Rds</code>, and <code>data/*.rda</code> when a
+script builds them), so <code>make all</code> reruns every analysis.
+Rules in the R style guide (Data Scripts).</li>
 </ul>
 </div>
 <div class="section level2">
