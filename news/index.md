@@ -1,5 +1,24 @@
 # Changelog
 
+## rProject 0.0.90
+
+### Fixes
+
+- `make conform` without `LINT=` no longer fails with `lint = lint`: GNU
+  make has a built-in `LINT = lint`, which `$(or ${LINT},FALSE)` passed
+  to R. Every logical flag in the Makefile templates (`LINT`, `TESTS`,
+  `REMOTE`, `RECORD`, `FIXUP`, `UPDATE`) is now `TRUE` only when set to
+  `TRUE`, and `FALSE` otherwise, so neither a make built-in nor an
+  environment variable reaches R as code. The `Makefile` is a kept file:
+  each project gets it at its next `make project`, and Overleaf with its
+  next upload. From the lib-\* rollout of 0.0.89.
+- [`SizeCheck()`](https://ijapesigan.github.io/rProject/reference/SizeCheck.md)
+  (`make sizecheck`): a file with a binary extension (`pdf`, `epub`,
+  images, `rds`, `rda`, archives, office files, fonts) counts as binary.
+  About a quarter of the reference PDFs in the lib-\*
+  `.setup/notes/pdf/` have no NUL byte in their first 8000 bytes, so
+  they counted as editable text and 11 libs failed the 7 MB limit.
+
 ## rProject 0.0.89
 
 ### Templates

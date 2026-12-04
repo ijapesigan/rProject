@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.89</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.90</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,16 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.90" id="rproject-0090">rProject 0.0.90<a class="anchor" aria-label="anchor" href="#rproject-0090"></a></h2>
+<div class="section level3">
+<h3 id="fixes-0-0-90">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-90"></a></h3>
+<ul><li>
+<code>make conform</code> without <code>LINT=</code> no longer fails with <code>lint = lint</code>: GNU make has a built-in <code>LINT = lint</code>, which <code>$(or ${LINT},FALSE)</code> passed to R. Every logical flag in the Makefile templates (<code>LINT</code>, <code>TESTS</code>, <code>REMOTE</code>, <code>RECORD</code>, <code>FIXUP</code>, <code>UPDATE</code>) is now <code>TRUE</code> only when set to <code>TRUE</code>, and <code>FALSE</code> otherwise, so neither a make built-in nor an environment variable reaches R as code. The <code>Makefile</code> is a kept file: each project gets it at its next <code>make project</code>, and Overleaf with its next upload. From the lib-* rollout of 0.0.89.</li>
+<li>
+<code><a href="../reference/SizeCheck.html">SizeCheck()</a></code> (<code>make sizecheck</code>): a file with a binary extension (<code>pdf</code>, <code>epub</code>, images, <code>rds</code>, <code>rda</code>, archives, office files, fonts) counts as binary. About a quarter of the reference PDFs in the lib-* <code>.setup/notes/pdf/</code> have no NUL byte in their first 8000 bytes, so they counted as editable text and 11 libs failed the 7 MB limit.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.89" id="rproject-0089">rProject 0.0.89<a class="anchor" aria-label="anchor" href="#rproject-0089"></a></h2>
 <div class="section level3">

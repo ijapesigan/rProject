@@ -59,7 +59,10 @@ Returns a data frame of checks with the columns `check`, `status`, and
 ## Details
 
 - **Editable text** (fails): non-binary files in total above `editable`
-  MB. Overleaf's GitHub sync stops above 7 MB.
+  MB. Overleaf's GitHub sync stops above 7 MB. A file is binary when its
+  extension is a binary one (`pdf`, `epub`, images, `rds`, `rda`,
+  archives, office files, fonts) or when its first 8000 bytes hold a NUL
+  byte.
 
 - **Text file size** (fails): any non-binary file above `text_file` MB.
   Overleaf caps editable files at 2 MB.
