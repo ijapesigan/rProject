@@ -109,6 +109,15 @@ Notes:
 - The naming rules for files in `R/`, `tests/testthat/`,
   `.setup/r-dependencies/`, and the test folders are in the R style guide
   (`.setup/latex/rProject-002-style-R.Rtex`).
+- Data scripts (`.setup/data-process/`, `.setup/data-analysis/`) run in
+  `make all`, also on the public CI. The private repository holds every
+  private input they read (`.setup/data-private/` and the intermediate
+  files a later script reads, each under 50 MB, compressed); a script
+  without one reports it with `message()` and returns, never an error.
+  `.sim/make.sh`: `CLEAN=1` also knits every precompiled vignette again;
+  `CLEAN_DATA=1` removes the scripts' outputs (`*.Rds`, and `data/*.rda`
+  when a script builds them), so `make all` reruns every analysis.
+  Rules in the R style guide (Data Scripts).
 
 ## Template files
 

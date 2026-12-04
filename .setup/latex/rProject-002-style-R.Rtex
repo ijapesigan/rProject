@@ -350,6 +350,23 @@ too long for CI & on request & never & never & \texttt{.setup/tests-external} \\
 	since a CRAN package cannot depend on \texttt{rProject}
 \end{itemize}
 
+\section{Data Scripts}
+
+The scripts in \texttt{.setup/data-process} (\texttt{DataProcess()}) and \texttt{.setup/data-analysis} (\texttt{DataAnalysis()}) run in \texttt{make all}, also on the public CI, which has no private files.
+
+\begin{itemize}
+	\item The private repository (and the Overleaf project) holds every private input the scripts read:
+	raw and coded participant-level data (\texttt{.setup/data-private}) and the intermediate files a later script reads.
+	Each file stays under 50 MB, compressed (\texttt{.Rds}, \texttt{xz}).
+	Large objects that can be rebuilt (fitted models) stay local, and no later script reads them.
+	\texttt{.gitignore} keeps the private inputs out of the public export only (Overleaf ignores it).
+	\item A script checks its private inputs first.
+	When one is missing, it reports it with \texttt{message()} and returns; it never stops with an error.
+	A script that needs an earlier script's output skips the same way when that output is missing.
+	\item So a build from the private repository alone (\texttt{FRESH=1 CLEAN\_DATA=1 sbatch make.sh} in \texttt{.sim}) reproduces every result,
+	and the public build runs without them.
+\end{itemize}
+
 \section{Rcpp Functions}
 
 \begin{itemize}
