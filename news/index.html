@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.93</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.94</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,36 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.94" id="rproject-0094">rProject 0.0.94<a class="anchor" aria-label="anchor" href="#rproject-0094"></a></h2>
+<div class="section level3">
+<h3 id="fixes-0-0-94">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-94"></a></h3>
+<ul><li>
+<code>make latex</code> (<code><a href="../reference/LatexMake.html">LatexMake()</a></code>, <code>KnitrOptionsDefault()</code>): an error in an R chunk, and so a failing test in a LaTeX test document, stops <code>make</code>. knitr printed it in the PDF and went on, and <code><a href="../reference/LatexMake.html">LatexMake()</a></code> ran <code><a href="../reference/LatexKnit.html">LatexKnit()</a></code> in <code><a href="https://rdrr.io/r/base/try.html" class="external-link">try()</a></code>. A chunk that shows an error on purpose sets <code>error = TRUE</code>.</li>
+<li>
+<code>Load()</code> (<code>.setup/load/load.R</code>, a kept file): loads the compiled code (<code>src/&lt;pkg&gt;.so</code>) and its registered <code>.Call</code> routines, after the namespaces of the <code>LinkingTo</code> packages. The LaTeX test documents of packages with C++ showed false errors (<code>object '_betaMC_MCScreenLM' not found</code>). Without the compiled file, a message.</li>
+<li>
+<code>make log</code>, <code>make fixup</code>, <code><a href="../reference/Upload.html">Upload()</a></code>, <code><a href="../reference/Verify.html">Verify()</a></code>, and <code><a href="../reference/Template.html">Template()</a></code> use one rule for the template files kept in Overleaf (<code>.TemplateKept()</code>). <code>make log</code> no longer lists a file that <code><a href="../reference/Upload.html">Upload()</a></code> drops (<code>.setup/scripts/.gitignore</code>).</li>
+<li>
+<code>make log</code> lists <code>latexmkrc</code>, <code>project.Rproj</code>, and the documented <code>data/*.rda</code> as new when the private repository does not have them, and no longer lists the library copies that <code><a href="../reference/Dependencies.html">Dependencies()</a></code> writes in <code>R/</code>.</li>
+<li>
+<code><a href="../reference/Quarto.html">Quarto()</a></code> stops before the render, and says what to link or copy, when <code>_quarto.yml</code> needs <code>quarto.bib</code> and there is no <code>bib.bib</code>.</li>
+<li>
+<code><a href="../reference/Conform.html">Conform()</a></code>: <code>index.qmd</code> is a standard top-level file.</li>
+<li>
+<code>repo-status.sh</code> (<code>make status</code>): no non-ASCII character, and <code>grep -q</code> reads a here-string, not a pipe (ShellCheck SC2337). The Non-ASCII Check and Shell Check runs of 0.0.93 failed on them.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-0-0-94">New<a class="anchor" aria-label="anchor" href="#new-0-0-94"></a></h3>
+<ul><li>
+<code><a href="../reference/Template.html">Template()</a></code> writes a root <code>.gitignore</code> in <code>man</code> and <code>talk</code> projects, once, when it is missing; it never overwrites one. <code><a href="../reference/Conform.html">Conform()</a></code> has the rules <code>gitignore-missing</code> (fix) and <code>gitignore-private</code> (decide: a private folder that the file does not exclude).</li>
+<li>The texHelper files are uploaded, compared, and listed in projects whose <code>.setup/latex/*.Rtex</code> call one of their functions, so the documents compile in Overleaf too.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-0-94">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-0-94"></a></h3>
+<ul><li>Simulation style guide: export the thread variables in the shell script that starts R, not in <code>sim.R</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.93" id="rproject-0093">rProject 0.0.93<a class="anchor" aria-label="anchor" href="#rproject-0093"></a></h2>
 <div class="section level3">

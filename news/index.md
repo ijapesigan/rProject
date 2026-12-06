@@ -1,5 +1,65 @@
 # Changelog
 
+## rProject 0.0.94
+
+### Fixes
+
+- `make latex`
+  ([`LatexMake()`](https://ijapesigan.github.io/rProject/reference/LatexMake.md),
+  `KnitrOptionsDefault()`): an error in an R chunk, and so a failing
+  test in a LaTeX test document, stops `make`. knitr printed it in the
+  PDF and went on, and
+  [`LatexMake()`](https://ijapesigan.github.io/rProject/reference/LatexMake.md)
+  ran
+  [`LatexKnit()`](https://ijapesigan.github.io/rProject/reference/LatexKnit.md)
+  in [`try()`](https://rdrr.io/r/base/try.html). A chunk that shows an
+  error on purpose sets `error = TRUE`.
+- `Load()` (`.setup/load/load.R`, a kept file): loads the compiled code
+  (`src/<pkg>.so`) and its registered `.Call` routines, after the
+  namespaces of the `LinkingTo` packages. The LaTeX test documents of
+  packages with C++ showed false errors
+  (`object '_betaMC_MCScreenLM' not found`). Without the compiled file,
+  a message.
+- `make log`, `make fixup`,
+  [`Upload()`](https://ijapesigan.github.io/rProject/reference/Upload.md),
+  [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md),
+  and
+  [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md)
+  use one rule for the template files kept in Overleaf
+  (`.TemplateKept()`). `make log` no longer lists a file that
+  [`Upload()`](https://ijapesigan.github.io/rProject/reference/Upload.md)
+  drops (`.setup/scripts/.gitignore`).
+- `make log` lists `latexmkrc`, `project.Rproj`, and the documented
+  `data/*.rda` as new when the private repository does not have them,
+  and no longer lists the library copies that
+  [`Dependencies()`](https://ijapesigan.github.io/rProject/reference/Dependencies.md)
+  writes in `R/`.
+- [`Quarto()`](https://ijapesigan.github.io/rProject/reference/Quarto.md)
+  stops before the render, and says what to link or copy, when
+  `_quarto.yml` needs `quarto.bib` and there is no `bib.bib`.
+- [`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md):
+  `index.qmd` is a standard top-level file.
+- `repo-status.sh` (`make status`): no non-ASCII character, and
+  `grep -q` reads a here-string, not a pipe (ShellCheck SC2337). The
+  Non-ASCII Check and Shell Check runs of 0.0.93 failed on them.
+
+### New
+
+- [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md)
+  writes a root `.gitignore` in `man` and `talk` projects, once, when it
+  is missing; it never overwrites one.
+  [`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md)
+  has the rules `gitignore-missing` (fix) and `gitignore-private`
+  (decide: a private folder that the file does not exclude).
+- The texHelper files are uploaded, compared, and listed in projects
+  whose `.setup/latex/*.Rtex` call one of their functions, so the
+  documents compile in Overleaf too.
+
+### Documentation
+
+- Simulation style guide: export the thread variables in the shell
+  script that starts R, not in `sim.R`.
+
 ## rProject 0.0.93
 
 ### New
