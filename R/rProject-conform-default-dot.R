@@ -3,7 +3,18 @@
   # the text of a required file that the template does not keep as a
   # manifest row; NULL when there is none
   pkg <- .LintPkg(path = path)
-  if (identical(x = file, y = "vignettes/.gitignore")) {
+  if (identical(x = file, y = ".gitignore")) {
+    readLines(
+      con = system.file(
+        "template",
+        "cran",
+        "dot-gitignore",
+        package = "rProject",
+        mustWork = TRUE
+      ),
+      warn = FALSE
+    )
+  } else if (identical(x = file, y = "vignettes/.gitignore")) {
     "*.Rds"
   } else if (identical(x = file, y = "tests/testthat.R")) {
     c(

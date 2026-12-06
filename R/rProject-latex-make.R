@@ -33,10 +33,9 @@ LatexMake <- function(path,
         bib_lib = FALSE
       )
     }
-    try(
-      expr = LatexKnit(
-        path = path
-      )
+    # not in try(): an error in a chunk (a failing test) must stop make
+    LatexKnit(
+      path = path
     )
     try(
       expr = LatexTikzCompile(

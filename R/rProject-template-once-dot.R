@@ -36,6 +36,18 @@
       }
     }
   }
+  # the root .gitignore, for the types without a manifest row (man, talk):
+  # the project's after that, since it may hold results back from the
+  # public repository
+  if (!file.exists(file.path(path, ".gitignore"))) {
+    written <- c(written, ".gitignore")
+    if (!check) {
+      file.copy(
+        from = file.path(root, "cran", "dot-gitignore"),
+        to = file.path(path, ".gitignore")
+      )
+    }
+  }
   # the Slurm script of .sim/ (make project, then make release or make all)
   # and its .gitignore, in every project type: each written once, when
   # missing (regular files in Overleaf, since the script runs before make;

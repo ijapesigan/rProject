@@ -21,7 +21,8 @@
   the public export check reads the private ones.
 - `once/`: the test helper and the smoke test (`helper-<pkg>.R`,
   `test-<pkg>-smoke.R`), written once when missing (`.TemplateOnce()`); `{{pkg}}`
-  is the package name.
+  is the package name. Also `.sim/make.sh`, `.sim/.gitignore`, and the root
+  `.gitignore` of `man` and `talk` (the text of `cran/dot-gitignore`).
 - `removed.tsv`: files that left the template (`path`, `since`; a path
   may be a glob, a folder ends in `/`). `Template()` deletes them.
 - Sources. Tier 2: these files (edit them here). Tier 1 that rProject

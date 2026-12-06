@@ -20,7 +20,7 @@
       "NAMESPACE", "README.md", "CITATION.cff", "project.Rproj",
       ".Rbuildignore", ".gitignore", "latexmkrc", "cran-comments.md",
       "AGENTS.md", "CLAUDE.md", ".git", ".Rproj.user", ".Renviron",
-      ".Rprofile", ".lintr", ".here"
+      ".Rprofile", ".lintr", ".here", "index.qmd"
     )
   )
   top <- list.files(path = path, all.files = TRUE, no.. = TRUE)

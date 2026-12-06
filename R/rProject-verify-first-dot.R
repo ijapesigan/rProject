@@ -1,0 +1,33 @@
+.VerifyFirst <- function(path,
+                         private,
+                         files) {
+  # the files to skip among those that only a first push needs (latexmkrc,
+  # project.Rproj, data/*.rda): make rewrites them, so they are not compared
+  # once the private repository has them; a data set counts only when R/
+  # documents it (the package does not install without its file)
+  data <- grepl(pattern = "^data/.*\\.rda$", x = files)
+  first <- data | files %in% c("latexmkrc", "project.Rproj")
+  lines <- unlist(
+    x = lapply(
+      X = list.files(
+        path = file.path(path, "R"),
+        pattern = "\\.R$",
+        full.names = TRUE
+      ),
+      FUN = readLines,
+      warn = FALSE
+    )
+  )
+  documented <- sub(
+    pattern = "^[\"']([^\"']+)[\"']\\s*$",
+    replacement = "\\1",
+    x = grep(pattern = "^[\"'][^\"']+[\"']\\s*$", x = lines, value = TRUE)
+  )
+  name <- sub(pattern = "\\.rda$", replacement = "", x = basename(path = files))
+  files[
+    first & (
+      file.exists(file.path(private, files)) |
+        (data & !(name %in% documented))
+    )
+  ]
+}

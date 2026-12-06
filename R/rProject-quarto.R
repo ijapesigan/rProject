@@ -71,6 +71,25 @@ Quarto <- function(path) {
           bib_lib = FALSE
         )
       }
+      # a _quarto.yml that names quarto.bib cannot render without it
+      needs_bib <- any(
+        grepl(
+          pattern = "quarto.bib",
+          x = readLines(con = quarto, warn = FALSE),
+          fixed = TRUE
+        )
+      )
+      if (needs_bib && !file.exists(bib)) {
+        stop(
+          paste0(
+            "\n\nNo bib.bib, so no ",
+            bib,
+            ".\nLink .setup/latex/bib/bib.bib from the rProject Overleaf",
+            " project, or copy the file there, then rerun make quarto.\n\n"
+          ),
+          call. = FALSE
+        )
+      }
       file.copy(
         from = quarto,
         to = path

@@ -109,7 +109,7 @@ lapply(
         written <- .TemplateOnce(path = root, root = template, check = FALSE)
         testthat::expect_equal(
           object = written,
-          expected = file.path(".sim", "make.sh")
+          expected = c(".gitignore", file.path(".sim", "make.sh"))
         )
         # a project's own copy stays
         writeLines(text = "# own", con = file.path(root, ".sim", "make.sh"))
@@ -136,7 +136,10 @@ lapply(
         written <- .TemplateOnce(path = root, root = template, check = TRUE)
         testthat::expect_setequal(
           object = written,
-          expected = file.path(".sim", c("make.sh", ".gitignore"))
+          expected = c(
+            ".gitignore",
+            file.path(".sim", c("make.sh", ".gitignore"))
+          )
         )
         testthat::expect_false(
           object = dir.exists(paths = file.path(root, ".sim"))
