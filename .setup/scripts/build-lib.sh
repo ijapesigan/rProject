@@ -192,11 +192,12 @@ run_wait() {
   return 1
 }
 
-# make all: on a compute node (srun waits for it), or here
+# make all: on a compute node (srun waits for it; the job takes the lib's
+# name, as .sim/make.sh does), or here
 make_all() {
   if [[ "${build}" == srun ]]; then
     srun --account=open --partition=basic --nodes=1 --ntasks=1 \
-      --cpus-per-task=1 --mem=16G --time=02:00:00 --job-name=build-lib \
+      --cpus-per-task=1 --mem=16G --time=02:00:00 --job-name="${p}" \
       apptainer exec "${binds[@]}" "${image}" make all
   else
     apptainer exec "${binds[@]}" "${image}" make all

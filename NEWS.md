@@ -1,3 +1,10 @@
+# rProject 0.0.91
+
+## Templates
+
+- `.sim/make.sh` (written once, `inst/template/once/sim-make.sh`): the job takes the project folder's name when it starts (`scontrol update JobName=`), so `squeue` tells the builds of several projects apart; it waits in the queue as `make`, and a name given with `sbatch -J` or `SBATCH_JOB_NAME=` is kept. `SBATCH_JOB_NAME=<name> sbatch make.sh` (read by `sbatch`, so the name shows in the queue too; it combines with `PUSH=`, `CLEAN=`, ...) is a new usage line, and the first is now `sbatch -A open make.sh`. A project gets the new copy by hand (`Conform()` flags the old one as `sim-make`); the rollout also brings the copies without the 0.0.88 and 0.0.89 changes up to date.
+- `build-lib.sh` (rProject only): the `make all` job of each lib is named after the lib (was `build-lib`).
+
 # rProject 0.0.90
 
 ## Fixes
