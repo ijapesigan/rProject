@@ -10,8 +10,10 @@
 #' the files every package has but the manifest does not keep
 #' (`vignettes/.gitignore`, `inst/CITATION`, `tests/testthat.R`,
 #' `.setup/pkgdown/_pkgdown.yml`),
-#' the test file of each export (`test-<pkg>-<name>.R`, as `make lint`
-#' names it), the file names and one function per file (locked copies from
+#' the test file of each export (`test-<pkg>-<stem>.R` after the R file
+#' that defines it, or `test-<pkg>-<name>.R`, as `make lint` names it),
+#' a `*-zzz-references.Rtex` outside rProject (rule `references-rtex`),
+#' the file names and one function per file (locked copies from
 #' `.setup/r-dependencies/` and `.setup/cpp/` are exempt),
 #' `lint_error <- FALSE`, the missing `rproject.lock`,
 #' and `.setup/repo/` (placeholder text, repository name, Overleaf URL).

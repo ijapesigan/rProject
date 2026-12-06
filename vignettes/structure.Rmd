@@ -73,6 +73,9 @@ they never go public.
 the others appear when they are needed.
 `make tree` lists the folders of a project and flags the ones that are
 missing or not standard for its type.
+The last column names an example: a file in rProject,
+or a project that is the reference for that folder.
+The examples stay in rProject; `make project` does not copy them.
 
 ```{r}
 #| echo = FALSE
@@ -90,11 +93,24 @@ knitr::kable(
       yes = "yes",
       no = ""
     ),
-    purpose = folders$purpose
+    purpose = folders$purpose,
+    example = ifelse(
+      test = nzchar(x = folders$example),
+      yes = paste0("`", folders$example, "`"),
+      no = ""
+    )
   ),
   row.names = FALSE
 )
 ```
+
+The data folders share one example, which `make all` runs:
+`.setup/data-raw/normal.csv` becomes `data/normal.rda` (`data-process`),
+the analysis saves its estimates in `.setup/data-dependencies/`
+(`data-analysis`),
+and `.setup/latex/rProject-011-example.Rtex` reports them
+and runs the external and benchmark tests.
+rProject has no compiled code, so the reference for C++ is another project.
 
 Notes:
 

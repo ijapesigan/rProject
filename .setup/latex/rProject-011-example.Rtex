@@ -1,0 +1,179 @@
+\documentclass{article}
+
+\input{.setup/latex/preamble/preamble}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% BIBLATEX APA
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%% begin.rcode
+% #| label = "root",
+% #| include = FALSE
+% root <- rprojroot::is_rstudio_project
+%% end.rcode
+
+%% begin.rcode
+% #| label = "knitr",
+% #| include = FALSE,
+% #| file = root$find_file(
+% #|   ".setup",
+% #|   "latex",
+% #|   "r-scripts",
+% #|   "knitr.R"
+% #| )
+%% end.rcode
+
+%% begin.rcode
+% #| label = "biblatex",
+% #| echo = FALSE,
+% #| message = FALSE,
+% #| warning = FALSE,
+% #| results = "asis"
+% if (require(package = "rProject")) {
+%   Bib(
+%     path = dirname(
+%       path = root$find_file(
+%         "project.Rproj"
+%       )
+%     )
+%   )
+%   cat(
+%     .PreambleBiblatex(
+%       path = root$find_file(
+%         ".setup",
+%         "latex",
+%         "bib"
+%       )
+%     )
+%   )
+% } else {
+%   cat(
+%     .PreambleCombined(
+%       path = root$find_file(
+%         ".setup",
+%         "latex",
+%         "bib"
+%       ),
+%       output_path = root$find_file(
+%         ".setup",
+%         "latex"
+%       )
+%     )
+%   )
+% }
+%% end.rcode
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\title{Example: From Raw Data to a Document}
+\author{Ivan Jacob Agaloos Pesigan}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+This document shows how the folders of a project connect.
+Each step is a file that \texttt{make all} runs or reads.
+
+\begin{enumerate}
+	\item \texttt{.setup/data-raw}: \texttt{normal.csv} holds the raw data.
+	\item \texttt{.setup/data-process}: \texttt{data-process-normal.R} builds \texttt{data/normal.rda}.
+	\item \texttt{.setup/data-analysis}: \texttt{data-analysis-mle-normal.R} fits the model.
+	\item \texttt{.setup/data-dependencies}: \texttt{mle\_normal.rda} holds the saved estimates.
+	\item \texttt{.setup/latex}: this document loads both \texttt{.rda} files and reports the results.
+	\item \texttt{.setup/tests-external} and \texttt{.setup/tests-benchmark}: the tests check the results.
+	\item \texttt{.setup/r-dependencies}: \texttt{.Vech()}, used below,
+	is a copy from the \texttt{linearAlgebra} library.
+\end{enumerate}
+
+\section{Model}
+
+The observations are independent draws from a normal distribution,
+\begin{equation}
+	\label{eq:rProject-example-model}
+	x_{i}
+	\sim
+	\mathcal{N}
+	\left(
+	\mu,
+	\sigma^{2}
+	\right) ,
+	\quad
+	i = 1, \dots, n .
+\end{equation}
+The parameters are estimated by maximum likelihood with \texttt{stats::optim()}.
+
+\section{Results}
+
+%% begin.rcode
+% #| label = "example-values",
+% #| include = FALSE
+% example_table <- data.frame(
+%   parameter = c("$\\mu$", "$\\sigma^{2}$"),
+%   est = unname(obj = mle_normal$est),
+%   se = sqrt(x = unname(obj = diag(x = mle_normal$vcov)))
+% )
+% example_vech <- .Vech(x = mle_normal$vcov)
+%% end.rcode
+
+Table~\ref{tab:rProject-example-mle} shows the estimates
+from the $\rinline{nrow(x = normal)}$ observations.
+The sampling covariance matrix has $\rinline{length(x = example_vech)}$ unique elements,
+which \texttt{.Vech()} extracts.
+
+\begin{table}[ht]
+	\centering
+	\begin{threeparttable}
+		\caption{Maximum Likelihood Estimates of the Normal Model}
+		\label{tab:rProject-example-mle}
+		\begin{tabular}{lrr}
+			\toprule
+			Parameter & Estimate & SE \\
+			\midrule
+			\rinline{.Tabular(x = example_table, digits = 3)}
+			\bottomrule
+		\end{tabular}
+		\begin{tablenotes}
+			\item \textit{Note.} SE = standard error, from the inverse of the Hessian matrix.
+		\end{tablenotes}
+	\end{threeparttable}
+\end{table}
+
+\section{External Tests}
+
+The tests compare the estimates and standard errors with the closed form.
+
+%% begin.rcode
+% #| label = "example-tests-external",
+% #| file = root$find_file(
+% #|   ".setup",
+% #|   "latex",
+% #|   "r-scripts",
+% #|   "tests-external.R"
+% #| ),
+% #| echo = FALSE,
+% #| error = FALSE
+%% end.rcode
+
+\section{Benchmark Tests}
+
+The test compares \texttt{stats::optim()} with the closed form and prints the time of each.
+
+%% begin.rcode
+% #| label = "example-tests-benchmark",
+% #| file = root$find_file(
+% #|   ".setup",
+% #|   "latex",
+% #|   "r-scripts",
+% #|   "tests-benchmark.R"
+% #| ),
+% #| echo = FALSE,
+% #| error = FALSE
+%% end.rcode
+
+\nocite{RCoreTeam-2026}
+
+\printbibliography
+
+\end{document}

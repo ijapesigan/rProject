@@ -15,3 +15,8 @@ $convergence
 $message
 [1] "CONVERGENCE: REL_REDUCTION_OF_F <= FACTR*EPSMCH"
 
+$hessian
+                   mu       sigmasq
+mu       2.131957e+01 -2.411404e-06
+sigmasq -2.411404e-06  1.136316e+01
+

@@ -5,7 +5,6 @@
   if (!file.exists(namespace)) {
     .LintBind(rows = list())
   } else {
-    pkg <- .LintPkg(path = path)
     exports <- grep(
       pattern = "^export\\(",
       x = readLines(con = namespace, warn = FALSE),
@@ -38,6 +37,7 @@
           FUN.VALUE = logical(length = 1)
         )
         text <- as.character(x = unlist(x = rd[hit]))
+        tests <- .LintTestNames(path = path, name = name)
         problems <- c(
           if (length(x = text) == 0L) {
             # no .Rd: the \value and \examples checks are skipped
@@ -54,16 +54,11 @@
           },
           if (
             grepl(pattern = "^[A-Za-z.][A-Za-z0-9._]*$", x = name) &&
-              !file.exists(
-                file.path(
-                  path,
-                  "tests",
-                  "testthat",
-                  paste0("test-", pkg, "-", .LintKebab(x = name), ".R")
-                )
+              !any(
+                file.exists(file.path(path, "tests", "testthat", tests))
               )
           ) {
-            paste0("no test-", pkg, "-", .LintKebab(x = name), ".R")
+            paste0("no ", tests[1])
           }
         )
         if (length(x = problems) == 0L) {

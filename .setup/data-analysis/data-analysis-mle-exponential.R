@@ -1,30 +1,28 @@
+#' Data Analysis - Maximum Likelihood Estimate of an Exponential Sample
+#'
+#' Reads `.setup/data-raw/exponential.csv`.
+#' Writes `.setup/data-analysis/data-analysis-mle-exponential.txt`.
 DataAnalysisMLEExponential <- function() {
   rproj <- rprojroot::is_rstudio_project
-  x <- read.csv(
-    rproj$find_file(
+  x <- utils::read.csv(
+    file = rproj$find_file(
       ".setup",
       "data-raw",
       "exponential.csv"
-    )
-  )[, "x"]
-  constructor <- function(x) {
-    # log_pdf <- -n * log(lambda) - sum(x / lambda)
-    n <- length(x)
-    return(
-      function(par) {
-        return(
-          -(-n * log(par) - sum(x / par))
-        )
-      }
-    )
+    ),
+    strip.white = TRUE
+  )$x
+  # lambda is the mean
+  neg_log_likelihood <- function(par) {
+    length(x = x) * log(x = par) + sum(x / par)
   }
-  neg_log_likelihood <- constructor(x = x)
-  opt <- optim(
+  opt <- stats::optim(
     par = c(
       lambda = 1
     ),
     fn = neg_log_likelihood,
-    method = "L-BFGS-B"
+    method = "L-BFGS-B",
+    lower = 1e-2
   )
   utils::capture.output(
     opt,
@@ -34,7 +32,6 @@ DataAnalysisMLEExponential <- function() {
       "data-analysis-mle-exponential.txt"
     )
   )
-  return(opt)
 }
 DataAnalysisMLEExponential()
 rm(DataAnalysisMLEExponential)

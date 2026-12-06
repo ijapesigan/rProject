@@ -41,6 +41,37 @@ lapply(
         )
       }
     )
+    testthat::test_that(
+      desc = paste(text, "Verify() warns on a file added to the folder"),
+      code = {
+        log_file <- file.path(logs, "2026-01-01-topic.md")
+        clean <- .VerifyUploadFolder(
+          path = path,
+          log_file = log_file,
+          upload = "R/a.R",
+          dest = dest
+        )
+        testthat::expect_equal(object = clean[["status"]], expected = "pass")
+        writeLines(text = "x", con = file.path(first, "R", "extra.R"))
+        added <- .VerifyUploadFolder(
+          path = path,
+          log_file = log_file,
+          upload = "R/a.R",
+          dest = dest
+        )
+        testthat::expect_equal(object = added[["status"]], expected = "warn")
+        testthat::expect_true(
+          object = grepl(pattern = "not in the log: R/extra.R", x = added)[2]
+        )
+        none <- .VerifyUploadFolder(
+          path = path,
+          log_file = log_file,
+          upload = "R/a.R",
+          dest = file.path(root, "none")
+        )
+        testthat::expect_equal(object = none[["status"]], expected = "pass")
+      }
+    )
   },
   text = "test-rProject-upload"
 )
