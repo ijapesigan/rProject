@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.90</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.91</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,16 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.91" id="rproject-0091">rProject 0.0.91<a class="anchor" aria-label="anchor" href="#rproject-0091"></a></h2>
+<div class="section level3">
+<h3 id="templates-0-0-91">Templates<a class="anchor" aria-label="anchor" href="#templates-0-0-91"></a></h3>
+<ul><li>
+<code>.sim/make.sh</code> (written once, <code>inst/template/once/sim-make.sh</code>): the job takes the project folder’s name when it starts (<code>scontrol update JobName=</code>), so <code>squeue</code> tells the builds of several projects apart; it waits in the queue as <code>make</code>, and a name given with <code>sbatch -J</code> or <code>SBATCH_JOB_NAME=</code> is kept. <code>SBATCH_JOB_NAME=&lt;name&gt; sbatch make.sh</code> (read by <code>sbatch</code>, so the name shows in the queue too; it combines with <code>PUSH=</code>, <code>CLEAN=</code>, …) is a new usage line, and the first is now <code>sbatch -A open make.sh</code>. A project gets the new copy by hand (<code><a href="../reference/Conform.html">Conform()</a></code> flags the old one as <code>sim-make</code>); the rollout also brings the copies without the 0.0.88 and 0.0.89 changes up to date.</li>
+<li>
+<code>build-lib.sh</code> (rProject only): the <code>make all</code> job of each lib is named after the lib (was <code>build-lib</code>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.90" id="rproject-0090">rProject 0.0.90<a class="anchor" aria-label="anchor" href="#rproject-0090"></a></h2>
 <div class="section level3">
