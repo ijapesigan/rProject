@@ -9,7 +9,7 @@ against the change-set log in .setup/logs."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.91</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.93</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -125,6 +125,9 @@ does not end with <code>Log: .setup/logs/&lt;log&gt;</code>.</p></li>
 <li><p><strong>Public export:</strong> a file that <code>make auto</code> would publish is private
 (e.g., <code>.setup/ai/</code>, <code>.setup/logs/</code>, <code>.setup/repo/</code>, <code>AGENTS.md</code>)
 or larger than 50 MB.</p></li>
+<li><p><strong>Upload folder:</strong> (warning only) the change set's upload folder
+(<code>&lt;date&gt;-&lt;project&gt;-&lt;topic&gt;</code> in the upload folder of <code><a href="Upload.html">Upload()</a></code>) holds
+a file the log does not list, or one that <code>make project</code> writes.</p></li>
 <li><p><strong>Repo info:</strong> <code>.setup/repo/private-overleaf.md</code> is not an Overleaf
 project URL (for example, a share link, which grants access).
 Warning only: a file in <code>.setup/repo/</code> is missing,

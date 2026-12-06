@@ -1,9 +1,9 @@
 # Compare the Files Linked from the Functions Repository
 
-The files in `.setup/r-dependencies/` are Overleaf links to the private
-functions repository: `<lib>/<file>` there. They are changed only there.
-`Linked()` compares each one, by content, with a local clone of
-functions.
+The files in `.setup/r-dependencies/` are copies of the private
+functions repository (`<lib>/<file>` there), regular files that go up
+with each upload. They are changed only there. `Linked()` compares each
+one, by content, with a local clone of functions.
 
 ## Usage
 

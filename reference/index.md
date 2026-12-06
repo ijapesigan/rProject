@@ -240,5 +240,8 @@
 - [`VignettesPrecompile()`](https://ijapesigan.github.io/rProject/reference/VignettesPrecompile.md)
   : Precompile Vignettes
 
+- [`normal`](https://ijapesigan.github.io/rProject/reference/normal.md)
+  : Sample from a Normal Distribution
+
 - [`z`](https://ijapesigan.github.io/rProject/reference/z.md) : Data
   from the Standard Normal Distribution

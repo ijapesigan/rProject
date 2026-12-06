@@ -85,6 +85,11 @@ The checks, and when each fails:
   (e.g., `.setup/ai/`, `.setup/logs/`, `.setup/repo/`, `AGENTS.md`) or
   larger than 50 MB.
 
+- **Upload folder:** (warning only) the change set's upload folder
+  (`<date>-<project>-<topic>` in the upload folder of
+  [`Upload()`](https://ijapesigan.github.io/rProject/reference/Upload.md))
+  holds a file the log does not list, or one that `make project` writes.
+
 - **Repo info:** `.setup/repo/private-overleaf.md` is not an Overleaf
   project URL (for example, a share link, which grants access). Warning
   only: a file in `.setup/repo/` is missing, `private-github.md` differs

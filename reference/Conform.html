@@ -9,8 +9,10 @@ the stray files Overleaf leaves (main.tex, .tmp-r/),
 the files every package has but the manifest does not keep
 (vignettes/.gitignore, inst/CITATION, tests/testthat.R,
 .setup/pkgdown/_pkgdown.yml),
-the test file of each export (test-&amp;lt;pkg&amp;gt;-&amp;lt;name&amp;gt;.R, as make lint
-names it), the file names and one function per file (locked copies from
+the test file of each export (test-&amp;lt;pkg&amp;gt;-&amp;lt;stem&amp;gt;.R after the R file
+that defines it, or test-&amp;lt;pkg&amp;gt;-&amp;lt;name&amp;gt;.R, as make lint names it),
+a *-zzz-references.Rtex outside rProject (rule references-rtex),
+the file names and one function per file (locked copies from
 .setup/r-dependencies/ and .setup/cpp/ are exempt),
 lint_error &amp;lt;- FALSE, the missing rproject.lock,
 and .setup/repo/ (placeholder text, repository name, Overleaf URL).
@@ -25,8 +27,10 @@ the stray files Overleaf leaves (main.tex, .tmp-r/),
 the files every package has but the manifest does not keep
 (vignettes/.gitignore, inst/CITATION, tests/testthat.R,
 .setup/pkgdown/_pkgdown.yml),
-the test file of each export (test-&amp;lt;pkg&amp;gt;-&amp;lt;name&amp;gt;.R, as make lint
-names it), the file names and one function per file (locked copies from
+the test file of each export (test-&amp;lt;pkg&amp;gt;-&amp;lt;stem&amp;gt;.R after the R file
+that defines it, or test-&amp;lt;pkg&amp;gt;-&amp;lt;name&amp;gt;.R, as make lint names it),
+a *-zzz-references.Rtex outside rProject (rule references-rtex),
+the file names and one function per file (locked copies from
 .setup/r-dependencies/ and .setup/cpp/ are exempt),
 lint_error &amp;lt;- FALSE, the missing rproject.lock,
 and .setup/repo/ (placeholder text, repository name, Overleaf URL).
@@ -39,7 +43,7 @@ A finding that the reference has too is not reported."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.91</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.93</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,8 +88,10 @@ the stray files Overleaf leaves (<code>main.tex</code>, <code>.tmp-r/</code>),
 the files every package has but the manifest does not keep
 (<code>vignettes/.gitignore</code>, <code>inst/CITATION</code>, <code>tests/testthat.R</code>,
 <code>.setup/pkgdown/_pkgdown.yml</code>),
-the test file of each export (<code>test-&lt;pkg&gt;-&lt;name&gt;.R</code>, as <code>make lint</code>
-names it), the file names and one function per file (locked copies from
+the test file of each export (<code>test-&lt;pkg&gt;-&lt;stem&gt;.R</code> after the R file
+that defines it, or <code>test-&lt;pkg&gt;-&lt;name&gt;.R</code>, as <code>make lint</code> names it),
+a <code>*-zzz-references.Rtex</code> outside rProject (rule <code>references-rtex</code>),
+the file names and one function per file (locked copies from
 <code>.setup/r-dependencies/</code> and <code>.setup/cpp/</code> are exempt),
 <code>lint_error &lt;- FALSE</code>, the missing <code>rproject.lock</code>,
 and <code>.setup/repo/</code> (placeholder text, repository name, Overleaf URL).

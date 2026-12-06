@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.91</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.93</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,45 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.93" id="rproject-0093">rProject 0.0.93<a class="anchor" aria-label="anchor" href="#rproject-0093"></a></h2>
+<div class="section level3">
+<h3 id="new-0-0-93">New<a class="anchor" aria-label="anchor" href="#new-0-0-93"></a></h3>
+<ul><li>rProject has an example in the folders that packages and manuscripts use, as one chain that <code>make all</code> runs: <code>.setup/data-raw/normal.csv</code>, <code>data-process-normal.R</code> (the new data set <code>normal</code>), <code>data-analysis-mle-normal.R</code> (saves <code>.setup/data-dependencies/mle_normal.rda</code>), and <code>rProject-011-example.Rtex</code>, which reports the estimates and runs the new external and benchmark tests. <code>.setup/r-dependencies/</code> has one library copy (<code>.Vech()</code> from linearAlgebra). The examples stay in rProject: <code><a href="../reference/Template.html">Template()</a></code> does not copy them.</li>
+<li>
+<code>inst/template/folders.tsv</code> has a column <code>example</code>: the example file in rProject, or the reference project (linearAlgebra for C++, manCTMed for simulations). <code>vignettes/structure.Rmd</code> shows it.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-0-0-93">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-93"></a></h3>
+<ul><li>
+<code>data-analysis-mle-normal.R</code> and <code>data-analysis-mle-exponential.R</code> follow the R style guide (no <code><a href="https://rdrr.io/r/base/function.html" class="external-link">return()</a></code>, <code>pkg::fn()</code>, named arguments).</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.92" id="rproject-0092">rProject 0.0.92<a class="anchor" aria-label="anchor" href="#rproject-0092"></a></h2>
+<div class="section level3">
+<h3 id="fixes-0-0-92">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-92"></a></h3>
+<ul><li>
+<code>make lint</code> (<code>exports</code>) and <code><a href="../reference/Conform.html">Conform()</a></code> (<code>test-name</code>): the test file of an export may be named after the R file that defines it (<code>R/&lt;pkg&gt;-&lt;stem&gt;.R</code> to <code>test-&lt;pkg&gt;-&lt;stem&gt;.R</code>), as well as after the function in kebab case. Acronyms garbled the kebab name (<code>SimSSMVARFixed</code> to <code>sim-ssmvar-fixed</code>), so existing tests were reported missing (11 in simStateSpace; 5 real mismatches remain there). The message names the file-based name first (<code>.LintTestNames()</code>).</li>
+<li>
+<code>make log</code> (<code><a href="../reference/Log.html">Log()</a></code>): the files in <code>.setup/r-dependencies/</code> (library copies and their <code>.gitignore</code>) are regular files and go under “New” or “Edited”; the “Linked from functions (do not upload)” section is gone. <code><a href="../reference/ConformFix.html">ConformFix()</a></code> no longer lists them as links to refresh. bootStateSpace’s push missed <code>.gitignore</code> because of it.</li>
+<li>
+<code>make lint</code> (<code>tex-macro</code>): <code>\renewcommand{\baselinestretch}</code> is a setting, not a macro, and is no longer flagged (6 findings per project, in the session and zzz <code>.Rtex</code>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-0-0-92">New<a class="anchor" aria-label="anchor" href="#new-0-0-92"></a></h3>
+<ul><li>
+<code><a href="../reference/Upload.html">Upload()</a></code> names the files that <code>make project</code> writes and drops them from the folder (“Written by make project, not uploaded”). <code><a href="../reference/Verify.html">Verify()</a></code> has a new check, “Upload folder” (warning only): the change set’s upload folder holds a file the log does not list, or one that <code>make project</code> writes. The global instructions say never to add a file to an upload folder by hand.</li>
+<li>
+<code><a href="../reference/Conform.html">Conform()</a></code>: a <code>*-zzz-references.Rtex</code> outside rProject is a <code>fix</code> row (rule <code>references-rtex</code>, delete in Overleaf): the references PDF of the whole library belongs only in rProject (<code>lib-apa.Rtex</code>, <code>lib-reading.Rtex</code>). Each project deletes its copy with its next change.</li>
+<li>
+<code>make status</code> (<code>repo-status.sh</code>, every template): <code>SET=all</code> (every folder with <code>project.R</code>); the flag <code>unverified</code> (the private <code>main</code> is not the <code>.verify</code> HEAD: a push not verified or pulled) and <code>no-verify</code>; <code>DRIFT=1</code> lists the <code>jeksterslab-psu</code> repositories no project names, public repositories that are missing, moved, or archived, and folders without <code>.setup/repo/</code>; <code>WRITE=1</code> writes the table, with the Overleaf project and the last verified push, to rProject’s <code>.setup/ai/repos.md</code> (private, generated). lib-* are not flagged <code>unpublished</code> (no <code>DESCRIPTION</code>). The global instructions point agents to <code>repos.md</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="removed-0-0-92">Removed<a class="anchor" aria-label="anchor" href="#removed-0-0-92"></a></h3>
+<ul><li>rProject’s own <code>.setup/{cpp,data-analysis,data-dependencies,data-process,data-raw,r-dependencies,r-miscellaneous,tests-benchmark,tests-external,vignettes}/.gitignore</code> and the old <code>.setup/r-miscellaneous/texTools/</code> (in <code>removed.tsv</code> since 0.0.71; texHelper replaced it).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.91" id="rproject-0091">rProject 0.0.91<a class="anchor" aria-label="anchor" href="#rproject-0091"></a></h2>
 <div class="section level3">
