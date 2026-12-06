@@ -38,6 +38,50 @@ lapply(
       }
     )
     testthat::test_that(
+      desc = paste(text, "takes the test name from the defining R file"),
+      code = {
+        rd <- c("\\alias{SimSSMVARFixed}", "\\value{x}", "\\examples{x}")
+        root <- .TestLintProject(
+          files = list(
+            NAMESPACE = "export(SimSSMVARFixed)",
+            "man/SimSSMVARFixed.Rd" = rd,
+            "R/testProject-sim-ssm-var-fixed.R" = c(
+              "SimSSMVARFixed <- function(x) {",
+              "  x",
+              "}"
+            ),
+            "tests/testthat/test-testProject-sim-ssm-var-fixed.R" = "x <- 1"
+          )
+        )
+        testthat::expect_equal(
+          object = .LintTestNames(path = root, name = "SimSSMVARFixed"),
+          expected = c(
+            "test-testProject-sim-ssm-var-fixed.R",
+            "test-testProject-sim-ssmvar-fixed.R"
+          )
+        )
+        rows <- .LintRExports(path = root)
+        testthat::expect_equal(object = nrow(x = rows), expected = 0L)
+        unlink(
+          x = file.path(
+            root,
+            "tests",
+            "testthat",
+            "test-testProject-sim-ssm-var-fixed.R"
+          )
+        )
+        rows <- .LintRExports(path = root)
+        testthat::expect_true(
+          object = grepl(
+            pattern = "no test-testProject-sim-ssm-var-fixed.R",
+            x = rows$message,
+            fixed = TRUE
+          )
+        )
+        unlink(x = dirname(path = root), recursive = TRUE)
+      }
+    )
+    testthat::test_that(
       desc = paste(text, "flags an export without an .Rd"),
       code = {
         root <- .TestLintProject(

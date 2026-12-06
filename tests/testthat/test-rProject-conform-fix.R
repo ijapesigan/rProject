@@ -429,10 +429,16 @@ lapply(
             "(from the upload folder)"
           ) %in% log
         )
-        testthat::expect_true(
+        # library copies are regular files; only the bibliographies link
+        testthat::expect_equal(
           object = .ConformLinked(
-            file = c(".setup/r-dependencies/w/x.R", "R/a.R")
-          )[1]
+            file = c(
+              ".setup/r-dependencies/w/x.R",
+              "R/a.R",
+              ".setup/latex/bib/bib.bib"
+            )
+          ),
+          expected = c(FALSE, FALSE, TRUE)
         )
       }
     )

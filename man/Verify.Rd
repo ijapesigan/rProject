@@ -69,6 +69,9 @@ does not end with \verb{Log: .setup/logs/<log>}.
 \item \strong{Public export:} a file that \verb{make auto} would publish is private
 (e.g., \verb{.setup/ai/}, \verb{.setup/logs/}, \verb{.setup/repo/}, \code{AGENTS.md})
 or larger than 50 MB.
+\item \strong{Upload folder:} (warning only) the change set's upload folder
+(\verb{<date>-<project>-<topic>} in the upload folder of \code{\link[=Upload]{Upload()}}) holds
+a file the log does not list, or one that \verb{make project} writes.
 \item \strong{Repo info:} \code{.setup/repo/private-overleaf.md} is not an Overleaf
 project URL (for example, a share link, which grants access).
 Warning only: a file in \verb{.setup/repo/} is missing,

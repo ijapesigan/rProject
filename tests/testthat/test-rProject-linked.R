@@ -70,26 +70,26 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, "keeps linked files out of the upload lists in a log"),
+      desc = paste(text, "lists library copies in the upload lists of a log"),
       code = {
         testthat::skip_if(condition = Sys.which(names = "git") == "")
         private <- file.path(root, "private")
         dir.create(path = private)
+        # a library copy and the .gitignore are regular files to upload
+        copy <- file.path(deps, "lib-old.R")
+        writeLines(text = "*", con = file.path(path, deps, ".gitignore"))
         section <- .LogSection(
           path = path,
           private = private,
           log = "2026-01-01-topic.md"
         )
-        start <- which(x = grepl(pattern = "^### Linked", x = section))
-        testthat::expect_length(object = start, n = 1L)
-        testthat::expect_true(
-          object = paste0("- ", file.path(deps, "lib-old.R")) %in%
-            section[seq(from = start, to = length(x = section))]
-        )
         testthat::expect_false(
-          object = paste0("- ", file.path(deps, "lib-old.R")) %in%
-            section[seq_len(length.out = start - 1L)]
+          object = any(grepl(pattern = "^### Linked", x = section))
         )
+        for (file in c(copy, file.path(deps, ".gitignore"))) {
+          testthat::expect_true(object = paste0("- ", file) %in% section)
+        }
+        unlink(x = file.path(path, deps, ".gitignore"))
       }
     )
     unlink(x = root, recursive = TRUE)

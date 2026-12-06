@@ -54,8 +54,10 @@ the stray files Overleaf leaves (\code{main.tex}, \verb{.tmp-r/}),
 the files every package has but the manifest does not keep
 (\code{vignettes/.gitignore}, \code{inst/CITATION}, \code{tests/testthat.R},
 \verb{.setup/pkgdown/_pkgdown.yml}),
-the test file of each export (\verb{test-<pkg>-<name>.R}, as \verb{make lint}
-names it), the file names and one function per file (locked copies from
+the test file of each export (\verb{test-<pkg>-<stem>.R} after the R file
+that defines it, or \verb{test-<pkg>-<name>.R}, as \verb{make lint} names it),
+a \verb{*-zzz-references.Rtex} outside rProject (rule \code{references-rtex}),
+the file names and one function per file (locked copies from
 \verb{.setup/r-dependencies/} and \verb{.setup/cpp/} are exempt),
 \code{lint_error <- FALSE}, the missing \code{rproject.lock},
 and \verb{.setup/repo/} (placeholder text, repository name, Overleaf URL).

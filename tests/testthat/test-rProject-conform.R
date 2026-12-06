@@ -116,7 +116,7 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, "test names follow .LintKebab() and skip operators"),
+      desc = paste(text, "test names follow .LintTestNames(), skip operators"),
       code = {
         writeLines(
           text = c(

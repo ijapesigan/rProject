@@ -20,7 +20,11 @@ lapply(
       code = {
         root <- .TestLintProject(
           files = list(
-            ".setup/latex/preamble/a.tex" = c("\\newcommand{\\a}{b}")
+            ".setup/latex/preamble/a.tex" = c("\\newcommand{\\a}{b}"),
+            ".setup/latex/a.Rtex" = c(
+              "\\renewcommand{\\baselinestretch}{1}",
+              "\\renewcommand\\baselinestretch{2}"
+            )
           )
         )
         rows <- .LintTexMacros(path = root)

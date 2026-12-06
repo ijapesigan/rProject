@@ -29,6 +29,9 @@
 #' - **Public export:** a file that `make auto` would publish is private
 #'   (e.g., `.setup/ai/`, `.setup/logs/`, `.setup/repo/`, `AGENTS.md`)
 #'   or larger than 50 MB.
+#' - **Upload folder:** (warning only) the change set's upload folder
+#'   (`<date>-<project>-<topic>` in the upload folder of [Upload()]) holds
+#'   a file the log does not list, or one that `make project` writes.
 #' - **Repo info:** `.setup/repo/private-overleaf.md` is not an Overleaf
 #'   project URL (for example, a share link, which grants access).
 #'   Warning only: a file in `.setup/repo/` is missing,
@@ -320,6 +323,23 @@ Verify <- function(path,
     ),
     stringsAsFactors = FALSE
   )
+  # the upload folder holds only listed files that are not written by make
+  if (!no_list) {
+    folder_check <- .VerifyUploadFolder(
+      path = path,
+      log_file = log_file,
+      upload = upload
+    )
+    checks <- rbind(
+      checks,
+      data.frame(
+        check = "Upload folder",
+        status = folder_check[["status"]],
+        detail = folder_check[["detail"]],
+        stringsAsFactors = FALSE
+      )
+    )
+  }
   # a lib-* project: the full text of the entries this push adds
   if (identical(x = .TemplateType(path = path), y = "lib")) {
     full_text <- .VerifyFullText(

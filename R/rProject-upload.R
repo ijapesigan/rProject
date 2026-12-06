@@ -99,7 +99,17 @@ Upload <- function(path,
   files <- listed$file[listed$action == "upload"]
   delete <- listed$file[listed$action == "delete"]
   files <- files[!grepl(pattern = "^TODO$", x = files)]
-  files <- files[.UploadSet(path = path, files = files)]
+  allowed <- .UploadSet(path = path, files = files)
+  if (any(!allowed)) {
+    message(
+      paste0(
+        "\n\nWritten by make project, not uploaded: ",
+        paste(files[!allowed], collapse = ", "),
+        "\n"
+      )
+    )
+  }
+  files <- files[allowed]
   .UploadLineLength(
     path = path,
     files = files,

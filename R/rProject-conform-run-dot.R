@@ -21,6 +21,7 @@
         skip = c(template$files$path, unique(x = required$file))
       ),
       .ConformNames(path = path),
+      .ConformReferences(path = path),
       .ConformCode(path = path),
       .ConformLintError(path = path),
       .ConformLock(path = path),

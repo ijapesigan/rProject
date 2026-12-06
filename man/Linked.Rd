@@ -20,8 +20,9 @@ Returns a data frame with the columns \code{file} and \code{status},
 invisibly.
 }
 \description{
-The files in \verb{.setup/r-dependencies/} are Overleaf links to the private
-functions repository: \verb{<lib>/<file>} there. They are changed only there.
+The files in \verb{.setup/r-dependencies/} are copies of the private
+functions repository (\verb{<lib>/<file>} there), regular files that go up
+with each upload. They are changed only there.
 \code{Linked()} compares each one, by content, with a local clone of functions.
 }
 \details{

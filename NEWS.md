@@ -1,3 +1,32 @@
+# rProject 0.0.93
+
+## New
+
+- rProject has an example in the folders that packages and manuscripts use, as one chain that `make all` runs: `.setup/data-raw/normal.csv`, `data-process-normal.R` (the new data set `normal`), `data-analysis-mle-normal.R` (saves `.setup/data-dependencies/mle_normal.rda`), and `rProject-011-example.Rtex`, which reports the estimates and runs the new external and benchmark tests. `.setup/r-dependencies/` has one library copy (`.Vech()` from linearAlgebra). The examples stay in rProject: `Template()` does not copy them.
+- `inst/template/folders.tsv` has a column `example`: the example file in rProject, or the reference project (linearAlgebra for C++, manCTMed for simulations). `vignettes/structure.Rmd` shows it.
+
+## Fixes
+
+- `data-analysis-mle-normal.R` and `data-analysis-mle-exponential.R` follow the R style guide (no `return()`, `pkg::fn()`, named arguments).
+
+# rProject 0.0.92
+
+## Fixes
+
+- `make lint` (`exports`) and `Conform()` (`test-name`): the test file of an export may be named after the R file that defines it (`R/<pkg>-<stem>.R` to `test-<pkg>-<stem>.R`), as well as after the function in kebab case. Acronyms garbled the kebab name (`SimSSMVARFixed` to `sim-ssmvar-fixed`), so existing tests were reported missing (11 in simStateSpace; 5 real mismatches remain there). The message names the file-based name first (`.LintTestNames()`).
+- `make log` (`Log()`): the files in `.setup/r-dependencies/` (library copies and their `.gitignore`) are regular files and go under "New" or "Edited"; the "Linked from functions (do not upload)" section is gone. `ConformFix()` no longer lists them as links to refresh. bootStateSpace's push missed `.gitignore` because of it.
+- `make lint` (`tex-macro`): `\renewcommand{\baselinestretch}` is a setting, not a macro, and is no longer flagged (6 findings per project, in the session and zzz `.Rtex`).
+
+## New
+
+- `Upload()` names the files that `make project` writes and drops them from the folder ("Written by make project, not uploaded"). `Verify()` has a new check, "Upload folder" (warning only): the change set's upload folder holds a file the log does not list, or one that `make project` writes. The global instructions say never to add a file to an upload folder by hand.
+- `Conform()`: a `*-zzz-references.Rtex` outside rProject is a `fix` row (rule `references-rtex`, delete in Overleaf): the references PDF of the whole library belongs only in rProject (`lib-apa.Rtex`, `lib-reading.Rtex`). Each project deletes its copy with its next change.
+- `make status` (`repo-status.sh`, every template): `SET=all` (every folder with `project.R`); the flag `unverified` (the private `main` is not the `.verify` HEAD: a push not verified or pulled) and `no-verify`; `DRIFT=1` lists the `jeksterslab-psu` repositories no project names, public repositories that are missing, moved, or archived, and folders without `.setup/repo/`; `WRITE=1` writes the table, with the Overleaf project and the last verified push, to rProject's `.setup/ai/repos.md` (private, generated). lib-* are not flagged `unpublished` (no `DESCRIPTION`). The global instructions point agents to `repos.md`.
+
+## Removed
+
+- rProject's own `.setup/{cpp,data-analysis,data-dependencies,data-process,data-raw,r-dependencies,r-miscellaneous,tests-benchmark,tests-external,vignettes}/.gitignore` and the old `.setup/r-miscellaneous/texTools/` (in `removed.tsv` since 0.0.71; texHelper replaced it).
+
 # rProject 0.0.91
 
 ## Templates
