@@ -96,6 +96,9 @@ The functions that do the work live in \texttt{R}, documented and tested;
 scripts only call them.
 Set the thread counts of OpenMP, MKL, and OpenBLAS to one:
 the job array is the only parallel layer.
+Export the three variables in the shell script that starts R
+(\texttt{sim.sh}), not in \texttt{sim.R}:
+BLAS may read them when it loads, before the script runs.
 
 \section{Seeds}
 

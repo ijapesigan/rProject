@@ -14,6 +14,7 @@
       .ConformManifest(path = path, template = template),
       .ConformFolders(path = path),
       .ConformTop(path = path, template = template),
+      .ConformGitignore(path = path, template = template),
       required,
       .ConformReference(
         path = path,

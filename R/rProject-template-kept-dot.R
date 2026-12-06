@@ -1,10 +1,23 @@
-.TemplateKept <- function(files) {
-  # template files kept in Overleaf as regular files (uploaded): the
-  # files Overleaf needs to compile (tier 1), the Makefile (make needs it
-  # to run at all), and the .gitignore files (a fresh clone keeps its
-  # export rules), but not in .github/, which make writes whole
-  files$tier == "1" | (
-    basename(path = files$path) %in% c("Makefile", ".gitignore") &
-      !startsWith(x = files$path, prefix = ".github/")
+.TemplateKept <- function(path,
+                          files) {
+  # template files kept in Overleaf as regular files (uploaded, compared,
+  # and listed in the log): the files Overleaf needs to compile (tier 1),
+  # the Makefile (make needs it to run at all), the .gitignore files (a
+  # fresh clone keeps its export rules), but not in the folders that make
+  # writes whole, and the texHelper files where a document calls them
+  made <- c(".github", ".setup/repo", ".setup/scripts")
+  kept <- files$tier == "1" | files$path == "Makefile" | (
+    basename(path = files$path) == ".gitignore" &
+      !(dirname(path = files$path) %in% made)
   )
+  helper <- startsWith(
+    x = files$path,
+    prefix = ".setup/r-miscellaneous/texHelper/"
+  )
+  if (any(helper & !kept)) {
+    kept <- kept | (
+      helper & .TemplateHelper(path = path, sources = files$source[helper])
+    )
+  }
+  kept
 }

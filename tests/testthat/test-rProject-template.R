@@ -49,8 +49,12 @@ lapply(
     for (type in setdiff(x = names(x = .TemplateSets()), y = "rProject")) {
       root <- project(type = type)
       files <- .TemplateFiles(type = type)
-      # with the files written once: .sim/make.sh and .sim/.gitignore
-      all_files <- c(files$path, file.path(".sim", c("make.sh", ".gitignore")))
+      # with the files written once: .sim/make.sh, .sim/.gitignore, and the
+      # root .gitignore (a manifest row in some types)
+      all_files <- union(
+        x = files$path,
+        y = c(".gitignore", file.path(".sim", c("make.sh", ".gitignore")))
+      )
       pending <- suppressMessages(
         expr = Template(path = root, check = TRUE)
       )

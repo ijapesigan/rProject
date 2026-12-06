@@ -98,7 +98,7 @@
   # every template file is written (the template wins); the ones kept in
   # Overleaf as regular files are named for upload
   write <- differs
-  kept <- write & .TemplateKept(files = files)
+  kept <- write & .TemplateKept(path = path, files = files)
   edited <- write & exists & !kept
   removed <- .TemplateRemove(
     path = path,
@@ -157,9 +157,10 @@
   if (!any(write) && length(x = removed) == 0L) {
     message("\n\nTemplate files are up to date.\n\n")
   }
-  written <- c(
-    files$path[write],
-    .TemplateOnce(path = path, root = root, check = check)
+  # union: a missing root .gitignore may be a manifest row too
+  written <- union(
+    x = files$path[write],
+    y = .TemplateOnce(path = path, root = root, check = check)
   )
   attr(x = written, which = "removed") <- removed
   written

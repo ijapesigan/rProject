@@ -18,6 +18,26 @@ lapply(
       }
     )
     testthat::test_that(
+      desc = paste(text, "stops before the render without a bib.bib"),
+      code = {
+        root <- .TestProject()
+        dir.create(path = file.path(root, ".setup", "quarto"), recursive = TRUE)
+        writeLines(
+          text = "bibliography: .setup/quarto/bib/quarto.bib",
+          con = file.path(root, ".setup", "quarto", "_quarto.yml")
+        )
+        writeLines(text = "# Home", con = file.path(root, "index.qmd"))
+        testthat::expect_error(
+          object = suppressMessages(expr = Quarto(path = root)),
+          regexp = "No bib.bib"
+        )
+        testthat::expect_false(
+          object = file.exists(file.path(root, "_quarto.yml"))
+        )
+        unlink(x = dirname(path = root), recursive = TRUE)
+      }
+    )
+    testthat::test_that(
       desc = paste(text, "renders a website (slow)"),
       code = {
         .SkipSlow()

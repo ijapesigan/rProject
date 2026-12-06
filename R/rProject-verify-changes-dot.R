@@ -19,7 +19,6 @@
       "^\\.setup/build/",
       "^\\.setup/scripts/rproject\\.lock$",
       "^\\.setup/quarto/bib/",
-      "^latexmkrc$",
       "^man/",
       "^src/",
       "^vignettes/vignettes\\.bib$",
@@ -30,13 +29,11 @@
       # figures/psu/ holds uploaded marks and photos, not generated figures
       "^\\.setup/latex/figures/(?!psu/)",
       "^\\.setup/data-analysis/.*\\.txt$",
-      "^data/.*\\.rda$",
       "^NAMESPACE$",
       "^AGENTS\\.md$",
       "^CLAUDE\\.md$",
       "^\\.github/copilot-instructions\\.md$",
       "^\\.Rbuildignore$",
-      "^project\\.Rproj$",
       "^README\\.md$",
       "^CITATION\\.cff$",
       "^LICENSE",
@@ -73,6 +70,20 @@
       sub(pattern = "\\.orig$", replacement = "", x = orig)
     )
   )
+  # the library copies that Dependencies() writes in R/
+  copies <- list.files(
+    path = file.path(c(path, private), ".setup", "r-dependencies"),
+    pattern = "\\.R$",
+    recursive = TRUE
+  )
+  candidates <- setdiff(
+    x = candidates,
+    y = file.path("R", basename(path = copies))
+  )
+  candidates <- setdiff(
+    x = candidates,
+    y = .VerifyFirst(path = path, private = private, files = candidates)
+  )
   # tier 2 template files are written by make (Template()), not uploaded,
   # but the Makefile and the .gitignore files, kept in Overleaf
   type <- .TemplateType(path = path)
@@ -83,7 +94,7 @@
     )
     candidates <- setdiff(
       x = candidates,
-      y = files$path[!.TemplateKept(files = files)]
+      y = files$path[!.TemplateKept(path = path, files = files)]
     )
   }
   status <- vapply(

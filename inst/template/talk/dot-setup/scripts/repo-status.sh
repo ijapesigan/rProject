@@ -92,7 +92,7 @@ ver_gt() {
 last_verified() {
   local f="$1/.setup/logs/index.md"
   [[ -f "${f}" ]] || return 0
-  awk -F '|' '$6 ~ /^ *✓ Verify/ {
+  awk -F '|' '$6 ~ /Verify\(\): all checks pass/ {
     gsub(/^ +| +$/, "", $2); gsub(/^ +| +$/, "", $3); print $2 " " $3; exit
   }' "${f}"
 }
@@ -186,7 +186,7 @@ if [[ -n "${drift}" ]]; then
   done
   while IFS= read -r repo; do
     [[ -n "${repo}" ]] || continue
-    if ! printf '%s\n' "${named[@]}" | grep -qxF "${repo}"; then
+    if ! grep -qxF "${repo}" <<< "$(printf '%s\n' "${named[@]}")"; then
       drift_lines+=("- ${repo}: no local project names it")
     fi
   done < <(gh repo list jeksterslab-psu --limit 1000 --json nameWithOwner \
