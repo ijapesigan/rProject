@@ -15,19 +15,24 @@
 # Every project type (package, talk, lib, docker) has one.
 #
 # Usage (on the submit node, from .sim/):
-#   sbatch -A open -J <project> make.sh    # build and publish the project
+#   sbatch -A open make.sh                 # build and publish the project
 #   PUSH=0 sbatch make.sh                  # make all only; nothing is pushed
 #   FRESH=1 sbatch make.sh                 # publish a fresh private clone
 #   CLEAN=1 sbatch make.sh                 # make clean first (a full rebuild)
 #   CLEAN_DATA=1 sbatch make.sh            # rerun every data script (slow)
 #   PROJECT=/path/to/clone sbatch make.sh  # build another copy
+#   SBATCH_JOB_NAME=<name> sbatch make.sh  # name the job from the queue on
 #
 # Description:
 #   make project, then make release (make all, the secret scan, make auto),
-#   which stops at the first failure; PUSH=0 runs make all instead. make all
-#   is serial, so one CPU and one BLAS thread keep the CPU busy; more CPUs
-#   would sit idle. After a run, check with seff <jobid>, and set --mem to
-#   the peak plus 10%.
+#   which stops at the first failure; PUSH=0 runs make all instead. The job
+#   waits in the queue as "make" and takes the project folder's name when it
+#   starts (squeue). A name given with SBATCH_JOB_NAME= (read by sbatch, so
+#   it shows in the queue too; it combines with the settings below, as
+#   SBATCH_JOB_NAME=<name> PUSH=0 sbatch make.sh) or sbatch -J is kept.
+#   make all is serial, so one CPU and one BLAS thread keep the CPU busy;
+#   more CPUs would sit idle. After a run, check with seff <jobid>, and set
+#   --mem to the peak plus 10%.
 #
 # Settings (environment variables):
 #   PROJECT      the project folder (default: the folder above .sim/)
@@ -64,6 +69,11 @@ set -Eeuo pipefail
 
 PROJECT=${PROJECT:-${SLURM_SUBMIT_DIR:-${PWD}}/..}
 PROJECT=$(readlink -f "${PROJECT}")
+# name the job after the project, unless sbatch -J gave a name
+if [ -n "${SLURM_JOB_ID:-}" ] && [ "${SLURM_JOB_NAME:-make}" = "make" ]; then
+  scontrol update JobId="${SLURM_JOB_ID}" JobName="$(basename "${PROJECT}")" ||
+    true
+fi
 # the project's image (before FRESH=1: .sif/ is local, not in the clone)
 if [ -z "${SIF:-}" ]; then
   SIF_DIR=${HOME}/work/sif
