@@ -1,9 +1,9 @@
 # How an rProject Project Works
 
 Every project is an R project built from the rProject template: a CRAN
-package, a manuscript, a library of references, a talk, or a container
-image. This vignette describes how such a project is laid out, which
-files `make` writes, and how a change travels from Overleaf to the
+package, a manuscript, a library of references, a talk, a CV, or a
+container image. This vignette describes how such a project is laid out,
+which files `make` writes, and how a change travels from Overleaf to the
 public repository. It is written for the user, for co-authors, and for
 AI agents.
 
@@ -20,6 +20,7 @@ The type is a line in `.setup/scripts/project.R`, for example
 | man | common, package, man | manuscripts (man\*), which are R packages too |
 | lib | common, lib | biblatex libraries (lib-\*) |
 | talk | common, talk | talks |
+| cv | common, cv | the CV (private: no public repository) |
 | docker | docker | container images (docker-\*) |
 
 ## Folders
@@ -47,8 +48,8 @@ copy them.
 | `.sim/` | all |  |  | `make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md` | `manCTMed` |
 | `.sif/` | man, talk |  |  | Apptainer images or links to them (local only; never uploaded) |  |
 | `scripts/` | docker |  |  | the image’s install scripts; `scripts/setup.sh` runs them in order |  |
-| `detritus/` | rProject, cran, man, lib, talk |  |  | LaTeX by-products (the `.tex` knitted from `.Rtex`) |  |
-| `.library/` | rProject, cran, man, lib, talk |  |  | the project’s R library (local only) |  |
+| `detritus/` | rProject, cran, man, lib, talk, cv |  |  | LaTeX by-products (the `.tex` knitted from `.Rtex`) |  |
+| `.library/` | rProject, cran, man, lib, talk, cv |  |  | the project’s R library (local only) |  |
 | `.verify/` | all |  |  | a clone of the private repository, to check pushes (local only) |  |
 | `quarto/` | rProject, cran, man, lib, talk |  |  | the rendered Quarto site ([`Quarto()`](https://ijapesigan.github.io/rProject/reference/Quarto.md)) |  |
 | `.quarto/` | rProject, cran, man, lib, talk |  |  | Quarto’s cache (local only) |  |
@@ -61,16 +62,16 @@ copy them.
 | `.setup/notes/` | all | yes |  | notes and files: `claude.txt` (resume commands); lib-\* keep the reference PDFs here |  |
 | `.setup/todo/` | all | yes |  | `todo.txt`, the user’s to-do list, and its attachments |  |
 | `.setup/readme/` | all |  |  | `README.Rmd`, the source of `README.md` | `.setup/readme/README.Rmd` |
-| `.setup/latex/` | rProject, cran, man, lib, talk |  |  | LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated | `.setup/latex/rProject-011-example.Rtex` |
-| `.setup/latex/clean/` | rProject, cran, man, lib, talk | yes |  | clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip |  |
+| `.setup/latex/` | rProject, cran, man, lib, talk, cv |  |  | LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated | `.setup/latex/rProject-011-example.Rtex` |
+| `.setup/latex/clean/` | rProject, cran, man, lib, talk, cv | yes |  | clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip |  |
 | `.setup/quarto/` | rProject, cran, man, lib, talk |  |  | Quarto site sources |  |
-| `.setup/load/` | rProject, cran, man, lib, talk |  |  | `load.R`, which loads the project for knitr and Quarto |  |
+| `.setup/load/` | rProject, cran, man, lib, talk, cv |  |  | `load.R`, which loads the project for knitr and Quarto |  |
 | `.setup/pkgdown/` | rProject, cran, man, talk |  |  | `_pkgdown.yml` | `.setup/pkgdown/_pkgdown.yml` |
 | `.setup/vignettes/` | rProject, cran, man, talk |  | yes | vignette sources that are precompiled (`*.Rmd.orig`) | `.setup/vignettes/session.Rmd.orig` |
 | `.setup/build/` | rProject, cran, man |  | yes | the package tarball and the PDF manual ([`Build()`](https://ijapesigan.github.io/rProject/reference/Build.md), [`Manual()`](https://ijapesigan.github.io/rProject/reference/Manual.md)) |  |
 | `.setup/cpp/` | rProject, cran, man |  | yes | C++ sources, copied into `src/` | `devel-linearAlgebra` |
 | `.setup/r-dependencies/` | rProject, cran, man |  | yes | R functions shared with other packages, copied into `R/` | `.setup/r-dependencies/linearAlgebra/linearAlgebra-vech-dot.R` |
-| `.setup/r-miscellaneous/` | rProject, cran, man, lib, talk |  | yes | helpers that are not part of the package (for example `texHelper`) | `.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R` |
+| `.setup/r-miscellaneous/` | rProject, cran, man, lib, talk, cv |  | yes | helpers that are not part of the package (for example `texHelper`) | `.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R` |
 | `.setup/tests-benchmark/` | rProject, cran, man |  | yes | benchmark tests, outside the unit tests (`test-benchmark-<pkg>-<name>.R`) | `.setup/tests-benchmark/test-benchmark-rProject-mle-normal.R` |
 | `.setup/tests-external/` | rProject, cran, man |  | yes | external tests, outside the unit tests (`test-external-<pkg>-<name>.R`) | `.setup/tests-external/test-external-rProject-mle-normal.R` |
 | `.setup/data-raw/` | rProject, cran, man |  | yes | shareable raw data | `.setup/data-raw/normal.csv` |
@@ -80,7 +81,8 @@ copy them.
 | `.setup/data-private/` | rProject, man | yes |  | restricted data: never public |  |
 | `.setup/data-external/` | rProject, man | yes |  | data from elsewhere (the source is recorded in the data manifest) |  |
 | `.setup/data-cache/` | rProject, man | yes |  | cached downloads and intermediate data |  |
-| `.setup/bin/` | rProject, cran, man, lib, talk, docker |  |  | optional: R scripts run at `make project` (for example, to build a bespoke binary) |  |
+| `.setup/cv/` | cv | yes |  | the CV’s data, one file per kind (`*.tsv`), and `pipeline.bib`, the unpublished papers |  |
+| `.setup/bin/` | rProject, cran, man, lib, talk, cv, docker |  |  | optional: R scripts run at `make project` (for example, to build a bespoke binary) |  |
 
 The data folders share one example, which `make all` runs:
 `.setup/data-raw/normal.csv` becomes `data/normal.rda` (`data-process`),

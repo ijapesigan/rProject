@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.94</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.95</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,22 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.95" id="rproject-0095">rProject 0.0.95<a class="anchor" aria-label="anchor" href="#rproject-0095"></a></h2>
+<div class="section level3">
+<h3 id="new-0-0-95">New<a class="anchor" aria-label="anchor" href="#new-0-0-95"></a></h3>
+<ul><li>The template type <code>cv</code> (<code>type &lt;- "cv"</code>), for a private CV project: LaTeX and knitr, the entries as data in <code>.setup/cv/</code> (a private folder), no R package, and no public repository. Its <code>Makefile</code> has no package or site targets, and <code>make auto</code>, <code>make release</code>, and <code>make clone</code> stop with a message. <code><a href="../reference/AI.html">AI()</a></code> writes a “CV” section.</li>
+<li>
+<code>.setup/latex/sty/rproject-revision.sty</code> (<code>man</code> and <code>talk</code>, kept in Overleaf): tracked changes and the page numbers of a response letter. <code>\usepackage[clean]{.setup/latex/sty/rproject-revision}</code> (with its path: <code>latexmkrc</code> does not search <code>.setup/</code>) or <code>[tracked]</code> sets the view of the manuscript, <code>\revlabel{&lt;key&gt;}</code> writes the page of a revision, and in the letter (<code>[letter]</code>) <code>\pg{&lt;key&gt;}</code> and <code>\pp{&lt;key&gt;}</code> print it.</li>
+<li>texHelper 0.0.3: <code>.RevisionPages()</code> reads those pages, and <code>.RevisionPagesTex()</code> writes them as LaTeX definitions for the letter, with a note when they are missing or stale.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-0-0-95">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-95"></a></h3>
+<ul><li>
+<code><a href="../reference/LatexClean.html">LatexClean()</a></code>: a document that cites nothing (a supplement) no longer stops it, and a response letter that loads <code>rproject-revision</code> is not one of its documents.</li>
+<li>The tests of <code>.ConformGitignore()</code> are skipped on Windows, as those of <code>.PublicExport()</code> are (<code>git check-ignore --stdin</code>; <code>make</code> runs on Linux). They failed in R-CMD-check-standard and R-CMD-check-full of 0.0.94.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.94" id="rproject-0094">rProject 0.0.94<a class="anchor" aria-label="anchor" href="#rproject-0094"></a></h2>
 <div class="section level3">

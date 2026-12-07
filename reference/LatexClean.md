@@ -49,7 +49,8 @@ stops if a compilation has errors, undefined citations or references, or
 missing files.
 
 The documents are those in `.setup/latex/` (`.Rtex` or `.tex`) that load
-`changes` or `rproject-revision`, or the one named by `file`. The markup
+`changes` or `rproject-revision` (not a response letter, which loads it
+with the option `letter`), or the one named by `file`. The markup
 handled: `\added`, `\deleted`, `\replaced`, `\highlight`, `\comment`,
 `\definechangesauthor`, `\listofchanges` (`changes`), `\todo`
 (`todonotes`), and the revision anchors `\revlabel`; the block from

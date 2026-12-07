@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.94</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.95</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-06 23:22:30</h4>
+            <h4 data-toc-skip class="date">2026-12-07 22:08:10</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -76,7 +76,7 @@ Agaloos Pesigan</h4>
     
     
 <p>Every project is an R project built from the rProject template: a
-CRAN package, a manuscript, a library of references, a talk, or a
+CRAN package, a manuscript, a library of references, a talk, a CV, or a
 container image. This vignette describes how such a project is laid out,
 which files <code>make</code> writes, and how a change travels from
 Overleaf to the public repository. It is written for the user, for
@@ -125,6 +125,11 @@ template files (<code>inst/template/&lt;set&gt;/</code>).</p>
 <td align="left">talks</td>
 </tr>
 <tr class="even">
+<td align="left">cv</td>
+<td align="left">common, cv</td>
+<td align="left">the CV (private: no public repository)</td>
+</tr>
+<tr class="odd">
 <td align="left">docker</td>
 <td align="left">docker</td>
 <td align="left">container images (docker-*)</td>
@@ -148,10 +153,10 @@ not copy them.</p>
 <table class="table">
 <colgroup>
 <col width="8%">
-<col width="11%">
+<col width="12%">
 <col width="2%">
 <col width="2%">
-<col width="57%">
+<col width="56%">
 <col width="18%">
 </colgroup>
 <thead><tr class="header">
@@ -268,7 +273,7 @@ uploaded)</td>
 </tr>
 <tr class="even">
 <td align="left"><code>detritus/</code></td>
-<td align="left">rProject, cran, man, lib, talk</td>
+<td align="left">rProject, cran, man, lib, talk, cv</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">LaTeX by-products (the <code>.tex</code> knitted from
@@ -277,7 +282,7 @@ uploaded)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.library/</code></td>
-<td align="left">rProject, cran, man, lib, talk</td>
+<td align="left">rProject, cran, man, lib, talk, cv</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">the project’s R library (local only)</td>
@@ -395,7 +400,7 @@ attachments</td>
 </tr>
 <tr class="even">
 <td align="left"><code>.setup/latex/</code></td>
-<td align="left">rProject, cran, man, lib, talk</td>
+<td align="left">rProject, cran, man, lib, talk, cv</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">LaTeX sources (<code>.Rtex</code>),
@@ -407,7 +412,7 @@ generated</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/latex/clean/</code></td>
-<td align="left">rProject, cran, man, lib, talk</td>
+<td align="left">rProject, cran, man, lib, talk, cv</td>
 <td align="left">yes</td>
 <td align="left"></td>
 <td align="left">clean copies of the LaTeX documents with tracked
@@ -426,7 +431,7 @@ the tracked PDF, and a zip</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/load/</code></td>
-<td align="left">rProject, cran, man, lib, talk</td>
+<td align="left">rProject, cran, man, lib, talk, cv</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">
@@ -481,7 +486,7 @@ and Quarto</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/r-miscellaneous/</code></td>
-<td align="left">rProject, cran, man, lib, talk</td>
+<td align="left">rProject, cran, man, lib, talk, cv</td>
 <td align="left"></td>
 <td align="left">yes</td>
 <td align="left">helpers that are not part of the package (for example
@@ -567,8 +572,17 @@ manifest)</td>
 <td align="left"></td>
 </tr>
 <tr class="odd">
+<td align="left"><code>.setup/cv/</code></td>
+<td align="left">cv</td>
+<td align="left">yes</td>
+<td align="left"></td>
+<td align="left">the CV’s data, one file per kind (<code>*.tsv</code>),
+and <code>pipeline.bib</code>, the unpublished papers</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
 <td align="left"><code>.setup/bin/</code></td>
-<td align="left">rProject, cran, man, lib, talk, docker</td>
+<td align="left">rProject, cran, man, lib, talk, cv, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">optional: R scripts run at <code>make project</code>

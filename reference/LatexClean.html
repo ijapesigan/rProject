@@ -19,7 +19,7 @@ changes marked). With zip = TRUE, also .setup/latex/clean/&amp;lt;stem&amp;gt;.z
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.94</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.95</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,7 +104,8 @@ file is missing or older than its source. Each copy is compiled without
 the project's <code>latexmkrc</code>, and <code>LatexClean()</code> stops if a compilation
 has errors, undefined citations or references, or missing files.</p>
 <p>The documents are those in <code>.setup/latex/</code> (<code>.Rtex</code> or <code>.tex</code>) that load
-<code>changes</code> or <code>rproject-revision</code>, or the one named by <code>file</code>. The markup
+<code>changes</code> or <code>rproject-revision</code> (not a response letter, which loads it
+with the option <code>letter</code>), or the one named by <code>file</code>. The markup
 handled: <code>\added</code>, <code>\deleted</code>, <code>\replaced</code>, <code>\highlight</code>, <code>\comment</code>,
 <code>\definechangesauthor</code>, <code>\listofchanges</code> (<code>changes</code>), <code>\todo</code>
 (<code>todonotes</code>), and the revision anchors <code>\revlabel</code>; the block from
