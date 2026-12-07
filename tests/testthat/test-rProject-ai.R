@@ -137,6 +137,10 @@ lapply(
         agents <- readLines(con = file.path(root, "AGENTS.md"))
         testthat::expect_true(object = "## Talk" %in% agents)
         testthat::expect_false(object = "## Manuscript" %in% agents)
+        suppressMessages(expr = AI(path = root, type = "cv"))
+        agents <- readLines(con = file.path(root, "AGENTS.md"))
+        testthat::expect_true(object = "## CV" %in% agents)
+        testthat::expect_false(object = "## Talk" %in% agents)
         testthat::expect_equal(
           object = .AIType(path = tempdir(), project = "lib-2010-2019-article"),
           expected = "library"

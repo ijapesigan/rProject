@@ -13,7 +13,7 @@ Project path.}
 \item{type}{Character vector.
 Project types: any of \code{"package"}, \code{"cran"} (a package on CRAN or
 headed there; with \code{"package"}), \code{"manuscript"}, \code{"simulation"},
-\code{"library"}, \code{"talk"}, and \code{"container"}.}
+\code{"library"}, \code{"talk"}, \code{"cv"}, and \code{"container"}.}
 }
 \value{
 Returns the paths of the files that were written, invisibly.

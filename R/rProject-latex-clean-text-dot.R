@@ -48,6 +48,12 @@
       x = text,
       perl = TRUE
     )
+    # the style file is copied next to the document: drop its folder
+    text <- gsub(
+      pattern = "\\{[^},]*/rproject-revision\\}",
+      replacement = "{rproject-revision}",
+      x = text
+    )
     text <- gsub(
       pattern = "\\[clean\\]\\{rproject-revision\\}",
       replacement = "[tracked]{rproject-revision}",
@@ -94,7 +100,7 @@
               split = ","
             )[[1]]
           )
-          kept <- setdiff(x = names, y = drop)
+          kept <- names[!(basename(path = names) %in% drop)]
           if (length(x = kept) == length(x = names)) {
             call
           } else if (length(x = kept) == 0) {

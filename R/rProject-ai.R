@@ -44,7 +44,7 @@
 #' @param type Character vector.
 #'   Project types: any of `"package"`, `"cran"` (a package on CRAN or
 #'   headed there; with `"package"`), `"manuscript"`, `"simulation"`,
-#'   `"library"`, `"talk"`, and `"container"`.
+#'   `"library"`, `"talk"`, `"cv"`, and `"container"`.
 #' @return Returns the paths of the files that were written, invisibly.
 #' @examples
 #' \dontrun{
@@ -113,6 +113,7 @@ AI <- function(path,
             "cran",
             "library",
             "talk",
+            "cv",
             "container"
           ),
           y = type

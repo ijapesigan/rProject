@@ -38,6 +38,8 @@ common	2	.setup/r-miscellaneous/texHelper/texHelper-number-words-dot.R
 common	2	.setup/r-miscellaneous/texHelper/texHelper-okabe-ito-dot.R
 common	2	.setup/r-miscellaneous/texHelper/texHelper-preamble-biblatex-dot.R
 common	1	.setup/r-miscellaneous/texHelper/texHelper-preamble-combined-dot.R
+common	2	.setup/r-miscellaneous/texHelper/texHelper-revision-pages-dot.R
+common	2	.setup/r-miscellaneous/texHelper/texHelper-revision-pages-tex-dot.R
 common	2	.setup/r-miscellaneous/texHelper/texHelper-round-dot.R
 common	2	.setup/r-miscellaneous/texHelper/texHelper-stars-dot.R
 common	2	.setup/r-miscellaneous/texHelper/texHelper-stars-pad-dot.R
@@ -83,6 +85,7 @@ rproject	2	.github/workflows/quarto-gh-pages.yml
 man	2	.github/workflows/make.yml
 man	2	.setup/latex/.gitignore
 man	1	.setup/latex/sty/kbordermatrix.sty
+man	1	.setup/latex/sty/rproject-revision.sty
 man	2	.setup/quarto/r-script/prerender.R
 man	2	.setup/quarto/references/references.qmd
 man	2	.setup/quarto/scss/custom.scss
@@ -115,6 +118,7 @@ talk	2	.github/workflows/pkgdown-gh-pages.yml
 talk	2	.github/workflows/quarto-gh-pages.yml
 talk	1	.setup/latex/preamble/999-preamble-settings.tex
 talk	1	.setup/latex/sty/kbordermatrix.sty
+talk	1	.setup/latex/sty/rproject-revision.sty
 talk	2	.setup/notes/.gitignore
 talk	2	.setup/notes/notes
 talk	2	.setup/quarto/r-script/prerender.R
@@ -128,6 +132,14 @@ talk	2	.setup/scripts/repo-status.sh
 talk	2	.setup/vignettes/session.Rmd.orig
 talk	2	.sif/.gitignore
 talk	2	Makefile
+cv	2	.gitignore
+cv	2	.setup/notes/.gitignore
+cv	2	.setup/notes/notes
+cv	2	.setup/repo/.gitignore
+cv	2	.setup/scripts/make-config.R
+cv	2	.setup/scripts/verify.sh
+cv	2	.setup/scripts/repo-status.sh
+cv	2	Makefile
 docker	2	.github/workflows/make.yml
 docker	2	.github/workflows/non-ascii-check.yml
 docker	2	.github/workflows/shellcheck.yml

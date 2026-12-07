@@ -31,6 +31,13 @@ lapply(
           object = .LatexCleanBib(lines = "% nothing", keys = "a"),
           expected = character(length = 0L)
         )
+        testthat::expect_equal(
+          object = .LatexCleanBib(
+            lines = lines[-1],
+            keys = character(length = 0L)
+          ),
+          expected = character(length = 0L)
+        )
       }
     )
   },

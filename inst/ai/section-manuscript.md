@@ -12,6 +12,8 @@
 - Follow `.setup/ai/style/manuscript.md` for all manuscript prose, abstracts,
   cover letters, and responses to reviewers.
 - Track edits with the `changes` package without an `id`; never use an "AI" id.
+  `.setup/latex/sty/rproject-revision.sty` loads it, and gives the response
+  letter its page numbers (`.setup/ai/style/latex.md`, "Revisions").
 - Every number in the text comes from `make` output; never type results by hand.
 - References come from `bib.bib`, built from the `lib-*` repositories; never
   invent a citation.

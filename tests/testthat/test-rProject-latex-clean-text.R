@@ -72,6 +72,24 @@ lapply(
             fixed = TRUE
           )
         )
+        # loaded by its path, as in a project
+        by_path <- paste0(
+          "\\usepackage[clean]{.setup/latex/sty/rproject-revision}\n",
+          "\\begin{document}"
+        )
+        testthat::expect_true(
+          object = grepl(
+            pattern = "\\usepackage[tracked]{rproject-revision}",
+            x = .LatexCleanText(text = by_path, view = "tracked"),
+            fixed = TRUE
+          )
+        )
+        testthat::expect_false(
+          object = grepl(
+            pattern = "rproject-revision",
+            x = .LatexCleanText(text = by_path, view = "clean")
+          )
+        )
       }
     )
     testthat::test_that(

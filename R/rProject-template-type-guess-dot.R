@@ -19,6 +19,7 @@
       container = "docker",
       library = "lib",
       talk = "talk",
+      cv = "cv",
       manuscript = "man",
       package = "cran",
       cran = "cran"

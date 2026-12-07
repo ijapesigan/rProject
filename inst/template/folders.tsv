@@ -10,8 +10,8 @@ vignettes/	rProject,cran,man,talk	FALSE	FALSE	user, make	R CMD build	vignettes/s
 .sim/	all	FALSE	FALSE	user, make	the user, Slurm	manCTMed	`make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md`
 .sif/	man,talk	FALSE	FALSE	user	`.sim/` scripts		Apptainer images or links to them (local only; never uploaded)
 scripts/	docker	FALSE	FALSE	user	`Dockerfile`		the image's install scripts; `scripts/setup.sh` runs them in order
-detritus/	rProject,cran,man,lib,talk	FALSE	FALSE	make	`Clean()`, `SizeCheck()`		LaTeX by-products (the `.tex` knitted from `.Rtex`)
-.library/	rProject,cran,man,lib,talk	FALSE	FALSE	make	`LibPaths()`		the project's R library (local only)
+detritus/	rProject,cran,man,lib,talk,cv	FALSE	FALSE	make	`Clean()`, `SizeCheck()`		LaTeX by-products (the `.tex` knitted from `.Rtex`)
+.library/	rProject,cran,man,lib,talk,cv	FALSE	FALSE	make	`LibPaths()`		the project's R library (local only)
 .verify/	all	FALSE	FALSE	`verify.sh`	`Verify()`, `Log()`		a clone of the private repository, to check pushes (local only)
 quarto/	rProject,cran,man,lib,talk	FALSE	FALSE	make	the public site		the rendered Quarto site (`Quarto()`)
 .quarto/	rProject,cran,man,lib,talk	FALSE	FALSE	make	`Quarto()`		Quarto's cache (local only)
@@ -24,16 +24,16 @@ pkgdown/	rProject,cran,man,talk	FALSE	FALSE	make	the public site		the rendered p
 .setup/notes/	all	TRUE	FALSE	user, agent	the user		notes and files: `claude.txt` (resume commands); lib-* keep the reference PDFs here
 .setup/todo/	all	TRUE	FALSE	user	agents (read only)		`todo.txt`, the user's to-do list, and its attachments
 .setup/readme/	all	FALSE	FALSE	user	`Readme()`	.setup/readme/README.Rmd	`README.Rmd`, the source of `README.md`
-.setup/latex/	rProject,cran,man,lib,talk	FALSE	FALSE	user, make	`Latex*()`, `Bib()`	.setup/latex/rProject-011-example.Rtex	LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated
-.setup/latex/clean/	rProject,cran,man,lib,talk	TRUE	FALSE	make	co-authors, journals		clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip
+.setup/latex/	rProject,cran,man,lib,talk,cv	FALSE	FALSE	user, make	`Latex*()`, `Bib()`	.setup/latex/rProject-011-example.Rtex	LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated
+.setup/latex/clean/	rProject,cran,man,lib,talk,cv	TRUE	FALSE	make	co-authors, journals		clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip
 .setup/quarto/	rProject,cran,man,lib,talk	FALSE	FALSE	user, make	`Quarto()`		Quarto site sources
-.setup/load/	rProject,cran,man,lib,talk	FALSE	FALSE	make	`.setup/latex/r-scripts/`, `prerender.R`		`load.R`, which loads the project for knitr and Quarto
+.setup/load/	rProject,cran,man,lib,talk,cv	FALSE	FALSE	make	`.setup/latex/r-scripts/`, `prerender.R`		`load.R`, which loads the project for knitr and Quarto
 .setup/pkgdown/	rProject,cran,man,talk	FALSE	FALSE	user	`Site()`	.setup/pkgdown/_pkgdown.yml	`_pkgdown.yml`
 .setup/vignettes/	rProject,cran,man,talk	FALSE	TRUE	user	`VignettesPrecompile()`	.setup/vignettes/session.Rmd.orig	vignette sources that are precompiled (`*.Rmd.orig`)
 .setup/build/	rProject,cran,man	FALSE	TRUE	make	the user, CRAN		the package tarball and the PDF manual (`Build()`, `Manual()`)
 .setup/cpp/	rProject,cran,man	FALSE	TRUE	user	`Build()`	devel-linearAlgebra	C++ sources, copied into `src/`
 .setup/r-dependencies/	rProject,cran,man	FALSE	TRUE	user	`Dependencies()`	.setup/r-dependencies/linearAlgebra/linearAlgebra-vech-dot.R	R functions shared with other packages, copied into `R/`
-.setup/r-miscellaneous/	rProject,cran,man,lib,talk	FALSE	TRUE	user	the user	.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R	helpers that are not part of the package (for example `texHelper`)
+.setup/r-miscellaneous/	rProject,cran,man,lib,talk,cv	FALSE	TRUE	user	the user	.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R	helpers that are not part of the package (for example `texHelper`)
 .setup/tests-benchmark/	rProject,cran,man	FALSE	TRUE	user	`.setup/latex/r-scripts/tests-benchmark.R`	.setup/tests-benchmark/test-benchmark-rProject-mle-normal.R	benchmark tests, outside the unit tests (`test-benchmark-<pkg>-<name>.R`)
 .setup/tests-external/	rProject,cran,man	FALSE	TRUE	user	`.setup/latex/r-scripts/tests-external.R`	.setup/tests-external/test-external-rProject-mle-normal.R	external tests, outside the unit tests (`test-external-<pkg>-<name>.R`)
 .setup/data-raw/	rProject,cran,man	FALSE	TRUE	user	`DataPath()`, `DataManifest()`	.setup/data-raw/normal.csv	shareable raw data
@@ -43,4 +43,5 @@ pkgdown/	rProject,cran,man,talk	FALSE	FALSE	make	the public site		the rendered p
 .setup/data-private/	rProject,man	TRUE	FALSE	user	`DataPath()`, `DataManifest()`		restricted data: never public
 .setup/data-external/	rProject,man	TRUE	FALSE	user	`DataPath()`, `DataManifest()`		data from elsewhere (the source is recorded in the data manifest)
 .setup/data-cache/	rProject,man	TRUE	FALSE	make	`.DataCache()`		cached downloads and intermediate data
-.setup/bin/	rProject,cran,man,lib,talk,docker	FALSE	FALSE	user	`Binary()`		optional: R scripts run at `make project` (for example, to build a bespoke binary)
+.setup/cv/	cv	TRUE	FALSE	user, agent	.setup/latex/*.Rtex		the CV's data, one file per kind (`*.tsv`), and `pipeline.bib`, the unpublished papers
+.setup/bin/	rProject,cran,man,lib,talk,cv,docker	FALSE	FALSE	user	`Binary()`		optional: R scripts run at `make project` (for example, to build a bespoke binary)
