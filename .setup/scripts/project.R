@@ -20,7 +20,7 @@
 #' |                    | Types are detected when omitted.                    |
 #' | `type`             | Template type for `rProject::Template()`: one of    |
 #' |                    | `"rProject"`, `"cran"`, `"man"`, `"lib"`,           |
-#' |                    | `"talk"`, `"docker"`.                               |
+#' |                    | `"talk"`, `"cv"`, `"docker"`.                       |
 #' | `workflows`        | Optional. Workflows from the catalog               |
 #' |                    | (`inst/template/workflows/`), e.g.,                 |
 #' |                    | `c("docker-build-push-multi")`.                     |

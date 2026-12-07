@@ -49,12 +49,15 @@
       )
       keep <- entry_type %in% c("string", "preamble", "comment") |
         entry_key %in% keys
-      unlist(
-        x = lapply(
-          X = which(x = keep),
-          FUN = function(k) {
-            lines[starts[k]:ends[k]]
-          }
+      # no entry is kept when the document cites nothing
+      as.character(
+        x = unlist(
+          x = lapply(
+            X = which(x = keep),
+            FUN = function(k) {
+              lines[starts[k]:ends[k]]
+            }
+          )
         )
       )
     }

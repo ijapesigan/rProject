@@ -1,3 +1,16 @@
+# rProject 0.0.95
+
+## New
+
+- The template type `cv` (`type <- "cv"`), for a private CV project: LaTeX and knitr, the entries as data in `.setup/cv/` (a private folder), no R package, and no public repository. Its `Makefile` has no package or site targets, and `make auto`, `make release`, and `make clone` stop with a message. `AI()` writes a "CV" section.
+- `.setup/latex/sty/rproject-revision.sty` (`man` and `talk`, kept in Overleaf): tracked changes and the page numbers of a response letter. `\usepackage[clean]{.setup/latex/sty/rproject-revision}` (with its path: `latexmkrc` does not search `.setup/`) or `[tracked]` sets the view of the manuscript, `\revlabel{<key>}` writes the page of a revision, and in the letter (`[letter]`) `\pg{<key>}` and `\pp{<key>}` print it.
+- texHelper 0.0.3: `.RevisionPages()` reads those pages, and `.RevisionPagesTex()` writes them as LaTeX definitions for the letter, with a note when they are missing or stale.
+
+## Fixes
+
+- `LatexClean()`: a document that cites nothing (a supplement) no longer stops it, and a response letter that loads `rproject-revision` is not one of its documents.
+- The tests of `.ConformGitignore()` are skipped on Windows, as those of `.PublicExport()` are (`git check-ignore --stdin`; `make` runs on Linux). They failed in R-CMD-check-standard and R-CMD-check-full of 0.0.94.
+
 # rProject 0.0.94
 
 ## Fixes

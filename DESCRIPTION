@@ -1,6 +1,6 @@
 Package: rProject
 Title: Setup R Project
-Version: 0.0.94
+Version: 0.0.95
 Authors@R: 
     person(given = "Ivan Jacob Agaloos",
            family = "Pesigan",

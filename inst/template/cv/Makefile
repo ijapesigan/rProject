@@ -1,0 +1,191 @@
+.PHONY: project upgrade template tree conform pkg dotfiles aiglobal clean cleanpush cleanpkg cleantinytex cleanproj bib bibrproject tinytex tinytexforce style lint agents sizecheck secretscan verify status spec log fixup upload ai tikz latex pdf latexclean local localforce all cleanall clone release auto
+
+project:
+	@echo "\n\nBuilding project...\n\n"
+	@# a project without make-project.R gets the current one from rProject on
+	@# GitHub (it installs the newest rProject first), so an older rProject in
+	@# the image cannot stop the build; Template() of the image only offline
+	@test -f .setup/scripts/make-project.R || Rscript -e "download.file(\"https://raw.githubusercontent.com/ijapesigan/rProject/main/inst/template/common/dot-setup/scripts/make-project.R\", \".setup/scripts/make-project.R\", quiet = TRUE)" || Rscript -e "rProject::Template(\"${PWD}\")"
+	@Rscript .setup/scripts/make-project.R ${PWD} ${LOCK}
+
+upgrade:
+	@echo "\n\nUpgrading rProject (the next make auto updates the lock)...\n\n"
+	@# a project without make-project.R gets the current one from rProject on
+	@# GitHub (it installs the newest rProject first), so an older rProject in
+	@# the image cannot stop the build; Template() of the image only offline
+	@test -f .setup/scripts/make-project.R || Rscript -e "download.file(\"https://raw.githubusercontent.com/ijapesigan/rProject/main/inst/template/common/dot-setup/scripts/make-project.R\", \".setup/scripts/make-project.R\", quiet = TRUE)" || Rscript -e "rProject::Template(\"${PWD}\")"
+	@Rscript .setup/scripts/make-project.R ${PWD} UPGRADE
+
+template:
+	@echo "\n\nWriting template files...\n\n"
+	@Rscript -e "rProject::Template(\"${PWD}\")"
+
+tree:
+	@Rscript -e "rProject::Tree(\"${PWD}\")"
+
+# make conform [REFERENCE=<project>] [REMOTE=TRUE] [LINT=TRUE] [TESTS=TRUE] [FIX=TRUE [TOPIC=<topic>]]
+# compares the project with the standard; FIX=TRUE writes the missing files
+# and removes the strays (main.tex), then updates the log and the upload folder;
+# LINT=TRUE runs make lint and TESTS=TRUE runs the unit tests (findings, logs in tempdir)
+conform:
+	@echo "\n\nChecking the project against the standard...\n\n"
+	@if [ "$(FIX)" = "TRUE" ]; then \
+	Rscript -e "rProject::ConformFix(\"${PWD}\", reference = if (nzchar(\"$(REFERENCE)\")) \"$(REFERENCE)\", topic = \"$(or ${TOPIC},conform)\", remove = TRUE, lint = $(if $(filter TRUE,${LINT}),TRUE,FALSE), tests = $(if $(filter TRUE,${TESTS}),TRUE,FALSE))"; \
+	else \
+	Rscript -e "rProject::Conform(\"${PWD}\", reference = if (nzchar(\"$(REFERENCE)\")) \"$(REFERENCE)\", remote = $(if $(filter TRUE,${REMOTE}),TRUE,FALSE), lint = $(if $(filter TRUE,${LINT}),TRUE,FALSE), tests = $(if $(filter TRUE,${TESTS}),TRUE,FALSE))"; \
+	fi
+
+pkg:
+	@echo "\n\nInstalling packages...\n\n"
+	@Rscript .setup/scripts/make-packages.R ${PWD}
+
+dotfiles:
+	@echo "\n\nBuilding dotfiles...\n\n"
+	@Rscript .setup/scripts/make-config.R ${PWD}
+
+aiglobal:
+	@echo "\n\nInstalling global AI instructions...\n\n"
+	@Rscript -e "rProject::AIGlobal(\"${PWD}\")"
+
+clean:
+	@echo "\n\nCleaning...\n\n"
+	@Rscript -e "rProject::Clean(\"${PWD}\")"
+	@rm -rf "${PWD}/TEMPDIR.*"
+
+cleanpush:
+	@echo "\n\nCleaning in prep for push...\n\n"
+	@Rscript -e "rProject::Clean(\"${PWD}\", push = TRUE)"
+
+cleanpkg:
+	@echo "\n\nCleaning packages...\n\n"
+	@Rscript -e "rProject::CleanPkg(\"${PWD}\")"
+
+cleantinytex:
+	@echo "\n\nCleaning TinyTex...\n\n"
+	@Rscript -e "rProject::CleanTinyTex(\"${PWD}\")"
+
+cleanproj:
+	@echo "\n\nCleaning project...\n\n"
+	@Rscript -e "rProject::CleanProj(\"${PWD}\")"
+
+# rProject (type <- "rProject" in project.R) rebuilds bib.bib
+# from the public lib-* repositories at every build; git runs without
+# the user's config (it may rewrite https to ssh) and never prompts
+bib:
+	@echo "\n\nBuilding bib.bib...\n\n"
+	@GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 Rscript -e "rProject::Bib(\"${PWD}\", bib_lib = $$(grep -q '^type <- \"rProject\"' .setup/scripts/project.R && echo TRUE || echo FALSE))"
+
+bibrproject:
+	@echo "\n\nCleaning project...\n\n"
+	@Rscript -e "rProject::Bib(\"${PWD}\", bib_lib = TRUE)"
+
+tinytex: 
+	@echo "\n\nTinyTex...\n\n"
+	@Rscript -e "rProject::TinyTex(\"${PWD}\", force = FALSE)"
+
+tinytexforce: 
+	@echo "\n\nTinyTex...\n\n"
+	@Rscript -e "rProject::TinyTex(\"${PWD}\", force = TRUE)"
+
+style:
+	@echo "\n\nStyling...\n\n"
+	@Rscript -e "rProject::Style(\"${PWD}\")"
+
+lint: style
+	@echo "\n\nLinting...\n\n"
+	@Rscript -e "rProject::Lint(\"${PWD}\")"
+	@Rscript -e "if (exists('SizeCheck', envir = asNamespace('rProject'))) rProject::SizeCheck(\"${PWD}\")"
+
+# the agents' command line tools, on the host (no R, no Apptainer): installs
+# the missing ones (in ~/work/tools, linked, where ~/work exists); UPDATE=TRUE updates them
+agents:
+	@bash .setup/scripts/agents.sh $(if $(UPDATE),--update,)
+
+sizecheck:
+	@echo "\n\nChecking Overleaf limits...\n\n"
+	@Rscript -e "rProject::SizeCheck(\"${PWD}\", error = TRUE)"
+
+secretscan:
+	@echo "\n\nScanning for secrets...\n\n"
+	@Rscript -e "rProject::SecretScan(\"${PWD}\")"
+
+# apptainer exec -B ~/work:$(readlink -f ~/work) <sif> make verify RECORD=TRUE (on Roar, add -B /scratch/ibp5092)
+# pulls the private repository into .verify (where SSH works in the
+# container), then checks the push; on Roar, first run on the host:
+# bash .setup/scripts/verify.sh
+verify:
+	@echo "\n\nVerifying the Overleaf push...\n\n"
+	@bash .setup/scripts/verify.sh || echo "\n\nWARNING: .verify was not updated (no SSH here). Run bash .setup/scripts/verify.sh on the host, then make verify again.\n\n"
+	@Rscript -e "rProject::Verify(\"${PWD}\", record = $(if $(filter TRUE,${RECORD}),TRUE,FALSE))"
+
+# make status SET=<type>|all PROJECTS="a b" DRIFT=1 WRITE=1 (host; gh)
+status:
+	@echo "\n\nReporting the private and public repositories...\n\n"
+	@SET="$(SET)" DRIFT="$(DRIFT)" WRITE="$(WRITE)" bash .setup/scripts/repo-status.sh $(PROJECTS)
+
+# make spec TOPIC=<topic>
+spec:
+	@echo "\n\nCreating a spec...\n\n"
+	@Rscript -e "rProject::Spec(\"${PWD}\", topic = \"${TOPIC}\")"
+
+# make log TOPIC=<topic> SUMMARY="<first line of the commit message>"
+# make log TOPIC=<topic> UPDATE=TRUE refreshes the file lists
+log:
+	@echo "\n\nWriting the change-set log...\n\n"
+	@Rscript -e "rProject::Log(\"${PWD}\", topic = \"${TOPIC}\", summary = \"${SUMMARY}\", update = $(if $(filter TRUE,${UPDATE}),TRUE,FALSE))"
+
+# make fixup TOPIC=<topic> SUMMARY="<first line of the fix-up's commit message>"
+# adds a fix-up section, a pending Pushes row, and a pending index row to the topic's log
+fixup:
+	@echo "\n\nAdding a fix-up to the change-set log...\n\n"
+	@Rscript -e "rProject::FixUp(\"${PWD}\", topic = \"${TOPIC}\", summary = \"${SUMMARY}\")"
+
+# make upload TOPIC=<topic> [FIXUP=TRUE] builds the upload folder from the log's lists
+upload:
+	@echo "\n\nBuilding the upload folder...\n\n"
+	@Rscript -e "rProject::Upload(\"${PWD}\", topic = \"${TOPIC}\", fixup = $(if $(filter TRUE,${FIXUP}),TRUE,FALSE))"
+
+# project AI instructions: AGENTS.md, CLAUDE.md, .github/copilot-instructions.md
+ai:
+	@echo "\n\nWriting the project's AI instructions...\n\n"
+	@Rscript -e "rProject::AI(\"${PWD}\")"
+
+tikz:
+	@echo "\n\nCompiling TikZ figures...\n\n"
+	@Rscript -e "rProject::LatexTikzCompile(\"${PWD}\")"
+
+latex:
+	@echo "\n\nCompiling latex...\n\n"
+	@Rscript -e "rProject::LatexMake(\"${PWD}\")"
+
+pdf:
+	@echo "\n\nCompiling latex...\n\n"
+	@Rscript -e "rProject::LatexMake(\"${PWD}\", clean = TRUE)"
+
+# make latexclean FILE=<stem>: a folder per document with tracked changes, in
+# .setup/latex/clean/ (private): the .tex with the changes accepted, its
+# figures and styles, the cited references, the PDF, and the tracked PDF
+latexclean:
+	@echo "\n\nWriting the clean LaTeX copies...\n\n"
+	@Rscript -e "rProject::LatexClean(\"${PWD}\", file = if (nzchar(\"$(FILE)\")) \"$(FILE)\")"
+
+local: project dotfiles
+	@echo "\n\nInstalling local applications...\n\n"
+	@Rscript -e "rProject::InstallLocal(all = TRUE)"
+	@Rscript .setup/scripts/make-config.R ${PWD}
+
+localforce: project dotfiles
+	@echo "\n\nInstalling local applications...\n\n"
+	@Rscript -e "rProject::InstallLocal(all = TRUE, force = TRUE)"
+	@Rscript .setup/scripts/make-config.R ${PWD}
+
+# the outputs: .setup/latex/*.Rtex from the data in .setup/cv/ and bib.bib;
+# make latex YEAR=<year> sets the year of the annual report
+all: project pkg tinytex lint bib latex
+
+cleanall: clean cleanpush cleanpkg cleantinytex
+
+# a CV project is private: it has no public repository
+clone release auto:
+	@echo "\n\nA cv project is private: there is no public repository to push to.\n\n"
+	@exit 1

@@ -10,6 +10,8 @@ lapply(
     testthat::test_that(
       desc = paste(text, "writes a missing file, accepts the template's"),
       code = {
+        # git check-ignore --stdin, as in .PublicExport(): make runs on Linux
+        testthat::skip_on_os(os = "windows")
         root <- .TestProject()
         rows <- .ConformGitignore(path = root, template = template)
         testthat::expect_equal(object = rows$file, expected = ".gitignore")
@@ -30,6 +32,8 @@ lapply(
     testthat::test_that(
       desc = paste(text, "names the private folders that are not excluded"),
       code = {
+        # git check-ignore --stdin, as in .PublicExport(): make runs on Linux
+        testthat::skip_on_os(os = "windows")
         root <- .TestProject()
         lines <- .ConformDefault(path = root, file = ".gitignore")
         writeLines(

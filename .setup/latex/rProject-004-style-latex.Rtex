@@ -144,6 +144,26 @@ with the types \texttt{eq}, \texttt{fig}, \texttt{tab}, \texttt{sec}, and \textt
 	\texttt{.FormatCi()}, \texttt{.Stars()}, \texttt{.StarsPad()}, and \texttt{.NumberWords()} (counts below ten in words).
 \end{itemize}
 
+\section{Revisions and Response Letters}
+
+\begin{itemize}
+	\item The manuscript loads \texttt{\textbackslash usepackage[tracked]\{.setup/latex/sty/rproject-revision\}},
+	with its path;
+	\texttt{[clean]} accepts the changes.
+	\item \texttt{\textbackslash revlabel\{<key>\}} marks a revised passage
+	and writes its page to \texttt{<manuscript>-revpages.csv}.
+	\item The response letter loads \texttt{\textbackslash usepackage[letter]\{.setup/latex/sty/rproject-revision\}}.
+	\texttt{\textbackslash pg\{<key>\}} prints the page number,
+	and \texttt{\textbackslash pp\{<key>\}} prints it after \texttt{p.};
+	do not type a page number.
+	\item A chunk with \texttt{results = "asis"} writes the pages:
+	\texttt{.RevisionPagesTex()}, with the output of \texttt{.RevisionPages()}.
+	\item \texttt{\textbackslash revpagenote} prints a note
+	when the pages are missing or stale, or when a cited key has no page.
+	\item The letter reads the previous build of the manuscript:
+	run \texttt{make latex} twice after a change in the manuscript.
+\end{itemize}
+
 \section{Floats}
 
 Figures and tables follow the figures and tables guide.

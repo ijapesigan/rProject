@@ -39,7 +39,8 @@ the project's \code{latexmkrc}, and \code{LatexClean()} stops if a compilation
 has errors, undefined citations or references, or missing files.
 
 The documents are those in \verb{.setup/latex/} (\code{.Rtex} or \code{.tex}) that load
-\code{changes} or \code{rproject-revision}, or the one named by \code{file}. The markup
+\code{changes} or \code{rproject-revision} (not a response letter, which loads it
+with the option \code{letter}), or the one named by \code{file}. The markup
 handled: \verb{\\added}, \verb{\\deleted}, \verb{\\replaced}, \verb{\\highlight}, \verb{\\comment},
 \verb{\\definechangesauthor}, \verb{\\listofchanges} (\code{changes}), \verb{\\todo}
 (\code{todonotes}), and the revision anchors \verb{\\revlabel}; the block from

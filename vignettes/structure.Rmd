@@ -24,7 +24,7 @@ folders <- utils::read.delim(
 ```
 
 Every project is an R project built from the rProject template:
-a CRAN package, a manuscript, a library of references, a talk, or a
+a CRAN package, a manuscript, a library of references, a talk, a CV, or a
 container image.
 This vignette describes how such a project is laid out,
 which files `make` writes,
@@ -56,6 +56,7 @@ knitr::kable(
       "manuscripts (man*), which are R packages too",
       "biblatex libraries (lib-*)",
       "talks",
+      "the CV (private: no public repository)",
       "container images (docker-*)"
     )
   ),

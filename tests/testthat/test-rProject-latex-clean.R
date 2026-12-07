@@ -49,8 +49,9 @@ lapply(
         )
         writeLines(
           text = c(
-            "\\documentclass{article}", "\\begin{document}", "x",
-            "\\end{document}"
+            "\\documentclass{article}",
+            "\\usepackage[letter]{.setup/latex/sty/rproject-revision}",
+            "\\begin{document}", "\\pp{key}", "\\end{document}"
           ),
           con = file.path(latex, "testProject-other.tex")
         )

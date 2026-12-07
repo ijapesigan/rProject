@@ -9,6 +9,7 @@
       man = "manuscript",
       lib = "library",
       talk = "talk",
+      cv = "cv",
       docker = "container"
     )[[template]]
     if (file.exists(file.path(path, ".sim", "README.md"))) {

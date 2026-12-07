@@ -72,7 +72,7 @@ lapply(
         for (f in c("make-config.R", "verify.sh")) {
           testthat::expect_true(
             object = same(
-              paste0(c("package", "talk"), "/dot-setup/scripts/", f)
+              paste0(c("package", "talk", "cv"), "/dot-setup/scripts/", f)
             )
           )
         }
