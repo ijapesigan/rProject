@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.95</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.96</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,17 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.96" id="rproject-0096">rProject 0.0.96<a class="anchor" aria-label="anchor" href="#rproject-0096"></a></h2>
+<div class="section level3">
+<h3 id="new-0-0-96">New<a class="anchor" aria-label="anchor" href="#new-0-0-96"></a></h3>
+<ul><li>One argument per line, a house rule (guide 002, <code>r.md</code>): a call or a function definition that does not fit on one line puts each argument (formal) on its own line. A call that fits keeps its arguments on one line; one argument may hug the parentheses, and the unnamed values of <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> may share a line (matrix rows).</li>
+<li>
+<code>make lint</code> checks it (<code>.LintRArgLines</code>, rule <code>arg-lines</code>; a warning, or an error with <code>lint_error &lt;- TRUE</code>), in <code>.R</code> files and in the R chunks of <code>.Rtex</code>, <code>.Rmd</code>, and <code>.qmd</code> files.</li>
+<li>
+<code>make style</code> (<code><a href="../reference/Style.html">Style()</a></code>) fixes the <code>.R</code> files first (<code>.StyleArgLines()</code>: line breaks after <code>(</code>, after commas, and before <code>)</code>; formals aligned after <code>function(</code>), then styler sets the indent. A call with a tab or a non-ASCII character on a line it would break is left for the lint. Generated files (<code>R/RcppExports.R</code>) are skipped.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.95" id="rproject-0095">rProject 0.0.95<a class="anchor" aria-label="anchor" href="#rproject-0095"></a></h2>
 <div class="section level3">
