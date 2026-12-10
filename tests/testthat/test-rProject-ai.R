@@ -13,10 +13,14 @@ lapply(
     }
     # a manuscript with a simulation, and an image in project.R
     root <- file.path(tempfile(pattern = "ai"), "manTest")
-    write(root = root, file = ".setup/scripts/project.R", text = c(
-      "project <- \"manTest\"",
-      "ai <- list()"
-    ))
+    write(
+      root = root,
+      file = ".setup/scripts/project.R",
+      text = c(
+        "project <- \"manTest\"",
+        "ai <- list()"
+      )
+    )
     write(
       root = root,
       file = ".setup/latex/manTest-manuscript-EDIT-THIS.Rtex",

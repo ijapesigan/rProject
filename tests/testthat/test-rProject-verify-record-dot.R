@@ -29,7 +29,10 @@ lapply(
       )
     )
     .VerifyRecord(
-      path = path, log = "2026-01-01-x.md", sha = "abc1234", result = "ok"
+      path = path,
+      log = "2026-01-01-x.md",
+      sha = "abc1234",
+      result = "ok"
     )
     log <- read(path = path, file = "2026-01-01-x.md")
     index <- read(path = path, file = "index.md")
@@ -60,7 +63,10 @@ lapply(
       )
     )
     .VerifyRecord(
-      path = path, log = "2026-01-01-x.md", sha = "abc1234", result = "ok"
+      path = path,
+      log = "2026-01-01-x.md",
+      sha = "abc1234",
+      result = "ok"
     )
     log <- read(path = path, file = "2026-01-01-x.md")
     index <- read(path = path, file = "index.md")
@@ -92,7 +98,10 @@ lapply(
       index_lines = index_head
     )
     .VerifyRecord(
-      path = path, log = "2026-01-01-x.md", sha = "abc1234", result = "ok"
+      path = path,
+      log = "2026-01-01-x.md",
+      sha = "abc1234",
+      result = "ok"
     )
     log <- read(path = path, file = "2026-01-01-x.md")
     testthat::test_that(
@@ -123,12 +132,20 @@ lapply(
       )
     )
     .VerifyRecord(
-      path = path, log = "2026-01-01-x.md", sha = "bbb2222", result = "ok",
-      summary = "second", subject = "second"
+      path = path,
+      log = "2026-01-01-x.md",
+      sha = "bbb2222",
+      result = "ok",
+      summary = "second",
+      subject = "second"
     )
     .VerifyRecord(
-      path = path, log = "2026-01-01-x.md", sha = "aaa1111", result = "ok",
-      summary = "first", subject = "first"
+      path = path,
+      log = "2026-01-01-x.md",
+      sha = "aaa1111",
+      result = "ok",
+      summary = "first",
+      subject = "first"
     )
     index <- read(path = path, file = "index.md")
     testthat::test_that(

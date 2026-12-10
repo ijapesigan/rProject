@@ -33,7 +33,9 @@
   if (start > n || chars[start] != open) {
     stop(
       paste0(
-        "LatexClean: expected '", open, "' at: ",
+        "LatexClean: expected '",
+        open,
+        "' at: ",
         paste(chars[start:min(n, start + 40L)], collapse = "")
       ),
       call. = FALSE
@@ -62,7 +64,9 @@
   if (is.na(x = end)) {
     stop(
       paste0(
-        "LatexClean: unbalanced '", open, "' at: ",
+        "LatexClean: unbalanced '",
+        open,
+        "' at: ",
         paste(chars[start:min(n, start + 40L)], collapse = "")
       ),
       call. = FALSE

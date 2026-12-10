@@ -77,7 +77,9 @@ LibAdd <- function(doi,
     if (nrow(x = same_doi) > 0L) {
       stop(
         paste0(
-          "\n\n", doi, " is already in the library: ",
+          "\n\n",
+          doi,
+          " is already in the library: ",
           paste0(same_doi$repo, "/", same_doi$file, collapse = ", "),
           "\n\n"
         ),
@@ -93,7 +95,9 @@ LibAdd <- function(doi,
       questions <- c(
         questions,
         paste0(
-          "The key is taken (", paste(taken, collapse = ", "), "): ",
+          "The key is taken (",
+          paste(taken, collapse = ", "),
+          "): ",
           "choose a suffix; renaming an existing key breaks its citations."
         )
       )
@@ -104,7 +108,9 @@ LibAdd <- function(doi,
       questions,
       paste0(
         "Upload the full text in Overleaf as .setup/notes/pdf/",
-        entry$repo, "-", entry$key,
+        entry$repo,
+        "-",
+        entry$key,
         ".pdf (or epub/, -ch01 for parts)."
       )
     )
@@ -120,7 +126,9 @@ LibAdd <- function(doi,
   )
   message(
     paste0(
-      "\n\n", file, "\n\n",
+      "\n\n",
+      file,
+      "\n\n",
       paste(text, collapse = "\n"),
       "\n\nQuestions:\n",
       paste0("- ", questions, collapse = "\n"),

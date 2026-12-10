@@ -12,7 +12,8 @@ lapply(
         profile <- readLines(con = file.path(root, ".Rprofile"))
         testthat::expect_true(
           object = any(grepl(
-            pattern = "Sys.setenv(PROJECT = \"testProject\")", x = profile,
+            pattern = "Sys.setenv(PROJECT = \"testProject\")",
+            x = profile,
             fixed = TRUE
           ))
         )

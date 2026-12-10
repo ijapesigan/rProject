@@ -24,11 +24,15 @@
     rows <- lapply(
       X = exports,
       FUN = function(name) {
-        alias <- paste0("\\alias{", gsub(
-          pattern = "%",
-          replacement = "\\\\%",
-          x = name
-        ), "}")
+        alias <- paste0(
+          "\\alias{",
+          gsub(
+            pattern = "%",
+            replacement = "\\\\%",
+            x = name
+          ),
+          "}"
+        )
         hit <- vapply(
           X = rd,
           FUN = function(lines) {

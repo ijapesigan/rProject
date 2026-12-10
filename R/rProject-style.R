@@ -21,6 +21,8 @@ Style <- function(path) {
       quiet = TRUE
     )
   }
+  # one argument per line: line breaks first, styler sets the indent
+  .StyleArgLines(path = path)
   styler::style_dir(
     path = path,
     exclude_dirs = c(

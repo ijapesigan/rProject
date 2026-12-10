@@ -20,7 +20,8 @@ lapply(
         grDevices::dev.off()
         writeLines(
           text = paste0(
-            "@article{", c("Cited-2020", "Deleted-2021", "Unused-2022"),
+            "@article{",
+            c("Cited-2020", "Deleted-2021", "Unused-2022"),
             ", author = {A}, title = {T}, journal = {J}, year = {2020}}"
           ),
           con = file.path(latex, "bib", "bib.bib")
@@ -32,7 +33,9 @@ lapply(
             "\\usepackage{todonotes, changes}",
             "\\usepackage[backend=biber]{biblatex}",
             paste0(
-              "\\addbibresource{", file.path(latex, "bib", "bib.bib"), "}"
+              "\\addbibresource{",
+              file.path(latex, "bib", "bib.bib"),
+              "}"
             ),
             "\\begin{document}",
             "% a private note",

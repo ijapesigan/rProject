@@ -4,7 +4,7 @@
   code <- .LintRCode(path = path)
   needs_code <- c(
     ".LintRReturn", ".LintRNamespace", ".LintRNamedArgs", ".LintRBraces",
-    ".LintRNolint"
+    ".LintRNolint", ".LintRArgLines"
   )
   rows <- lapply(
     X = .LintChecks(type = type),

@@ -37,7 +37,9 @@
   )
   matches <- gregexpr(
     pattern = paste0(
-      "\\\\(", paste(names(x = spec), collapse = "|"), ")(?![A-Za-z@])"
+      "\\\\(",
+      paste(names(x = spec), collapse = "|"),
+      ")(?![A-Za-z@])"
     ),
     text = text,
     perl = TRUE

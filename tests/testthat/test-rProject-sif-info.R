@@ -11,7 +11,11 @@ lapply(
         text = c(
           "{",
           paste0(
-            "  \"", names(x = labels), "\": \"", labels, "\"",
+            "  \"",
+            names(x = labels),
+            "\": \"",
+            labels,
+            "\"",
             c(rep(x = ",", length(x = labels) - 1), "")
           ),
           "}"

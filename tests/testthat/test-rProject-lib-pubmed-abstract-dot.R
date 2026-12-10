@@ -5,7 +5,8 @@ lapply(
                  text) {
     xml <- function(...) {
       paste0(
-        "<PubmedArticle><Abstract>", paste0(..., collapse = ""),
+        "<PubmedArticle><Abstract>",
+        paste0(..., collapse = ""),
         "</Abstract></PubmedArticle>"
       )
     }

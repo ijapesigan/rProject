@@ -5,7 +5,11 @@ lapply(
                  text) {
     # Load() of the template, in a project with a registered .Call routine
     source <- system.file(
-      "template", "common", "dot-setup", "load", "load.R",
+      "template",
+      "common",
+      "dot-setup",
+      "load",
+      "load.R",
       package = "rProject"
     )
     project <- function() {

@@ -172,9 +172,17 @@ LibCheck <- function(path,
   )
   message(
     paste0(
-      "\n\nLibCheck ", repo, ": ", nrow(x = here), " files; ",
-      counts[["ERROR"]], " errors, ", counts[["WARNING"]], " warnings, ",
-      counts[["STYLE"]], " style",
+      "\n\nLibCheck ",
+      repo,
+      ": ",
+      nrow(x = here),
+      " files; ",
+      counts[["ERROR"]],
+      " errors, ",
+      counts[["WARNING"]],
+      " warnings, ",
+      counts[["STYLE"]],
+      " style",
       ifelse(
         test = is.null(x = root),
         yes = " (this repository only; pass root for keys and DOIs used twice)",

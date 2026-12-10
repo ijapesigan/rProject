@@ -86,8 +86,13 @@ LibFormat <- function(path,
   }
   message(
     paste0(
-      "\n\nLibFormat ", .VerifyProject(path = path), ": ",
-      length(x = changed), " of ", length(x = files), " files ",
+      "\n\nLibFormat ",
+      .VerifyProject(path = path),
+      ": ",
+      length(x = changed),
+      " of ",
+      length(x = files),
+      " files ",
       ifelse(test = write, yes = "rewritten", no = "would change"),
       ".\n\n"
     )
