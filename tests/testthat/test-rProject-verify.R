@@ -626,7 +626,10 @@ lapply(
         write(
           root = x$private,
           file = file.path(
-            ".setup", "notes", "pdf", paste0(repo, "-A-2000.pdf")
+            ".setup",
+            "notes",
+            "pdf",
+            paste0(repo, "-A-2000.pdf")
           ),
           text = "x"
         )

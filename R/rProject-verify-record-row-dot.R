@@ -7,7 +7,8 @@
   cells <- trimws(
     x = strsplit(
       x = gsub(pattern = "^\\||\\|$", replacement = "", x = header),
-      split = "|", fixed = TRUE
+      split = "|",
+      fixed = TRUE
     )[[1]]
   )
   values <- vapply(

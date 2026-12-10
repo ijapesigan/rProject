@@ -47,7 +47,8 @@
       paste0("Crossref type '", crossref_type, "': Misc is a guess; check it.")
     )
   }
-  repo_type <- switch(EXPR = type,
+  repo_type <- switch(
+    EXPR = type,
     Article = "article",
     Unpublished = "article",
     Book = "book",
@@ -76,9 +77,11 @@
   authors <- people(list = record$author)
   editors <- people(list = record$editor)
   families <- vapply(
-    X = c(record$author, if (length(x = record$author) == 0L) {
-      record$editor
-    }),
+    X = c(
+      record$author, if (length(x = record$author) == 0L) {
+        record$editor
+      }
+    ),
     FUN = function(p) {
       c(p$family, p$name, "")[1]
     },
@@ -111,7 +114,9 @@
       questions <- c(
         questions,
         paste0(
-          "No print issue yet: the date is the online date (", date, "). ",
+          "No print issue yet: the date is the online date (",
+          date,
+          "). ",
           "Recheck the year (and key, file, repository) when the issue appears."
         )
       )

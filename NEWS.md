@@ -1,3 +1,11 @@
+# rProject 0.0.96
+
+## New
+
+- One argument per line, a house rule (guide 002, `r.md`): a call or a function definition that does not fit on one line puts each argument (formal) on its own line. A call that fits keeps its arguments on one line; one argument may hug the parentheses, and the unnamed values of `c()` may share a line (matrix rows).
+- `make lint` checks it (`.LintRArgLines`, rule `arg-lines`; a warning, or an error with `lint_error <- TRUE`), in `.R` files and in the R chunks of `.Rtex`, `.Rmd`, and `.qmd` files.
+- `make style` (`Style()`) fixes the `.R` files first (`.StyleArgLines()`: line breaks after `(`, after commas, and before `)`; formals aligned after `function(`), then styler sets the indent. A call with a tab or a non-ASCII character on a line it would break is left for the lint. Generated files (`R/RcppExports.R`) are skipped.
+
 # rProject 0.0.95
 
 ## New

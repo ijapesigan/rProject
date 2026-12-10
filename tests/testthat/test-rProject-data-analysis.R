@@ -16,9 +16,13 @@ lapply(
     )
     writeLines(
       text = paste0(
-        "saveRDS(readRDS(", deparse(
+        "saveRDS(readRDS(",
+        deparse(
           expr = processed
-        ), ") * 3, ", deparse(expr = result), ")"
+        ),
+        ") * 3, ",
+        deparse(expr = result),
+        ")"
       ),
       con = file.path(analysis, "data-analysis-001.R")
     )

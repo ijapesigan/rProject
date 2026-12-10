@@ -64,7 +64,9 @@
     if (length(x = assets$missing) > 0) {
       stop(
         paste0(
-          "LatexClean: ", stem, ": figures not found: ",
+          "LatexClean: ",
+          stem,
+          ": figures not found: ",
           paste(assets$missing, collapse = ", ")
         ),
         call. = FALSE
@@ -96,8 +98,12 @@
       if (length(x = problems) > 0) {
         stop(
           paste0(
-            "LatexClean: ", basename(path = i), " did not compile cleanly",
-            " (see its log in ", folder, "):\n",
+            "LatexClean: ",
+            basename(path = i),
+            " did not compile cleanly",
+            " (see its log in ",
+            folder,
+            "):\n",
             paste(problems, collapse = "\n")
           ),
           call. = FALSE

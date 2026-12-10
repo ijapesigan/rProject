@@ -71,7 +71,9 @@ AI <- function(path,
     private_github = shown(
       x = info$private_github,
       missing = paste0(
-        "`jeksterslab-psu/", project, "` (assumed; see `.setup/repo/`)"
+        "`jeksterslab-psu/",
+        project,
+        "` (assumed; see `.setup/repo/`)"
       )
     ),
     private_overleaf = shown(

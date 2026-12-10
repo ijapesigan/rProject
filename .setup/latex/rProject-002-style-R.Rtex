@@ -122,6 +122,19 @@ which follows this guide and is changed together with it.
 	(\texttt{c(1, 2)}, \texttt{list(a, b)}, \texttt{paste(a, b)}).
 	The description and code of \texttt{testthat::test\_that()} are the one exception
 	(the skeleton in Section~\ref{sec:rProject-tests}).
+	\item one argument per line:
+	when a call or a function definition does not fit on one line,
+	each argument (formal) goes on its own line,
+	with \texttt{(} ending its line and \texttt{)} starting one
+	(in a definition, the first formal follows \texttt{function(}
+	and the others align below it).
+	A call that fits on one line keeps all its arguments there.
+	One argument may hug the parentheses
+	(\texttt{summary(object = stats::lm(} \ldots{} \texttt{))}),
+	and the unnamed values of \texttt{c()} may share a line,
+	so that a matrix keeps its rows.
+	\texttt{make style} fixes the \texttt{.R} files;
+	\texttt{make lint} reports the rest (\texttt{.LintRArgLines})
 	\item do not use \texttt{library()}, \texttt{require()}, or \texttt{attach()}
 	in \texttt{R} or in tests; use \texttt{pkg::fn()}
 	\item do not use pipes (\texttt{|>}, \texttt{\%>\%}) in \texttt{R}.

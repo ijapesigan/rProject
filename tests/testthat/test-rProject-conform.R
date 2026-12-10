@@ -197,7 +197,11 @@ lapply(
         writeLines(
           text = "WaldCiWaldDot <- function() {\n  1\n}",
           con = file.path(
-            root, ".setup", "r-dependencies", "wald", "wald-ci-wald-dot.R"
+            root,
+            ".setup",
+            "r-dependencies",
+            "wald",
+            "wald-ci-wald-dot.R"
           )
         )
         rows <- .TestConformRows(path = root, rule = "file-name")

@@ -126,7 +126,9 @@ for (role in roles) {
           X = differ,
           FUN = function(pkg) {
             paste0(
-              "  - ", pkg, ": ",
+              "  - ",
+              pkg,
+              ": ",
               substr(x = sk[[pkg]], start = 1, stop = 160)
             )
           },

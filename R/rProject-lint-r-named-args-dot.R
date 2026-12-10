@@ -49,7 +49,10 @@
                     X = missed,
                     FUN = function(arg) {
                       paste0(
-                        call$name, "(): name the argument `", arg$formal, " = `"
+                        call$name,
+                        "(): name the argument `",
+                        arg$formal,
+                        " = `"
                       )
                     },
                     FUN.VALUE = character(length = 1)

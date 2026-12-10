@@ -11,17 +11,27 @@
     list(
       folder = "^tests/testthat/[^/]+\\.[Rr]$",
       good = paste0(
-        "^tests/testthat/(test-", pkg, "-[a-z0-9-]+|helper-", pkg, ")\\.R$"
+        "^tests/testthat/(test-",
+        pkg,
+        "-[a-z0-9-]+|helper-",
+        pkg,
+        ")\\.R$"
       ),
       skip = "^$",
       message = paste0(
-        "name it test-", pkg, "-<name>.R or helper-", pkg, ".R"
+        "name it test-",
+        pkg,
+        "-<name>.R or helper-",
+        pkg,
+        ".R"
       )
     ),
     list(
       folder = "^\\.setup/tests-benchmark/[^/]+\\.[Rr]$",
       good = paste0(
-        "^\\.setup/tests-benchmark/test-benchmark-", pkg, "-[a-z0-9-]+\\.R$"
+        "^\\.setup/tests-benchmark/test-benchmark-",
+        pkg,
+        "-[a-z0-9-]+\\.R$"
       ),
       skip = "^$",
       message = paste0("name it test-benchmark-", pkg, "-<name>.R")
@@ -29,7 +39,9 @@
     list(
       folder = "^\\.setup/tests-external/[^/]+\\.[Rr]$",
       good = paste0(
-        "^\\.setup/tests-external/test-external-", pkg, "-[a-z0-9-]+\\.R$"
+        "^\\.setup/tests-external/test-external-",
+        pkg,
+        "-[a-z0-9-]+\\.R$"
       ),
       skip = "^$",
       message = paste0("name it test-external-", pkg, "-<name>.R")

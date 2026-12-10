@@ -75,7 +75,17 @@
         lines = lines,
         heading = NULL,
         row = paste(
-          "|", date, "|", sha, "|", log, "|", summary, "|", result, "|"
+          "|",
+          date,
+          "|",
+          sha,
+          "|",
+          log,
+          "|",
+          summary,
+          "|",
+          result,
+          "|"
         ),
         last = FALSE
       )
