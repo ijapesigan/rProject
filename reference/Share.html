@@ -19,7 +19,7 @@ bib.bib are shared; the PDFs, the .bbl, and the tracked view are not
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.98</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.100</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,10 @@ If <code>FALSE</code>, share the existing clean copy.</p></dd>
     <p><code>Share()</code> refuses when the share repository changed <code>&lt;stem&gt;/</code> after the
 last share or port (<code>.setup/repo/share-state.tsv</code>): run <code><a href="SharePull.html">SharePull()</a></code>
 first, port the edits into the source, and mark them with
-<code>SharePull(done = TRUE)</code>. It commits but does not push:
+<code>SharePull(done = TRUE)</code>. After a document is renamed or archived (no
+source in <code>.setup/latex/</code>), the next <code>Share()</code> of any document removes
+its old folder, unless the co-authors changed it.</p>
+<p>It commits but does not push:
 <code>.setup/scripts/share.sh</code>, on the host, fetches the clone first and
 pushes after. Then click "Pull GitHub changes into Overleaf" in the
 share project.</p>

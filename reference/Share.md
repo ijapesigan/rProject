@@ -47,10 +47,13 @@ changed).
 last share or port (`.setup/repo/share-state.tsv`): run
 [`SharePull()`](https://ijapesigan.github.io/rProject/reference/SharePull.md)
 first, port the edits into the source, and mark them with
-`SharePull(done = TRUE)`. It commits but does not push:
-`.setup/scripts/share.sh`, on the host, fetches the clone first and
-pushes after. Then click "Pull GitHub changes into Overleaf" in the
-share project.
+`SharePull(done = TRUE)`. After a document is renamed or archived (no
+source in `.setup/latex/`), the next `Share()` of any document removes
+its old folder, unless the co-authors changed it.
+
+It commits but does not push: `.setup/scripts/share.sh`, on the host,
+fetches the clone first and pushes after. Then click "Pull GitHub
+changes into Overleaf" in the share project.
 
 ## Author
 

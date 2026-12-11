@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.98</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.100</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,33 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.100" id="rproject-00100">rProject 0.0.100<a class="anchor" aria-label="anchor" href="#rproject-00100"></a></h2>
+<div class="section level3">
+<h3 id="new-0-0-100">New<a class="anchor" aria-label="anchor" href="#new-0-0-100"></a></h3>
+<ul><li>Word copies for co-authors who do not use LaTeX: <code><a href="../reference/LatexWord.html">LatexWord()</a></code> (<code>make word FILE=&lt;stem&gt;</code>) converts the <code><a href="../reference/LatexClean.html">LatexClean()</a></code> copy of a document with pandoc, with the title page, APA citations and references, equations, numbered tables and figures (as PNG, TikZ pictures too), and the numbers of cross-references. An apa7 document in journal mode is converted in manuscript mode. It stops when a table, a figure, or a citation is missing from the Word file. The output is in <code>.setup/latex/clean/&lt;stem&gt;-word/</code>, with the PDF, which is the real version.</li>
+<li>
+<code><a href="../reference/WordPull.html">WordPull()</a></code> (<code>make wordpull FILE=&lt;stem&gt; DOCX=&lt;file&gt;</code>) lists the tracked changes and comments of a returned Word copy, and the edits made without Track Changes, to be ported into the source.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-0-0-100">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-100"></a></h3>
+<ul><li>
+<code><a href="../reference/LatexClean.html">LatexClean()</a></code> drops the markup settings of the <code>changes</code> package (<code>\setdeletedmarkup{}</code> and the like), and inlines only the body of a standalone TikZ file. A manuscript with either did not compile as a clean copy.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.99" id="rproject-0099">rProject 0.0.99<a class="anchor" aria-label="anchor" href="#rproject-0099"></a></h2>
+<div class="section level3">
+<h3 id="patch-0-0-99">Patch<a class="anchor" aria-label="anchor" href="#patch-0-0-99"></a></h3>
+<ul><li>
+<code><a href="../reference/Verify.html">Verify()</a></code> accepts <code>none</code> in <code>.setup/repo/private-overleaf.md</code> (a project without an Overleaf mirror). It failed the Repo info check.</li>
+<li>
+<code><a href="../reference/LatexClean.html">LatexClean()</a></code> writes the page numbers in the clean copy of a response letter (<code>\pg{&lt;key&gt;}</code> and <code>\pp{&lt;key&gt;}</code>) and drops their definitions. The clean letter did not compile, because the copy does not load <code>rproject-revision</code>.</li>
+<li>
+<code><a href="../reference/Share.html">Share()</a></code> removes the folder of a document that was renamed or archived (no source in <code>.setup/latex/</code>) from the share repository, unless the co-authors changed it after the last share, and drops its row in <code>share-state.tsv</code>.</li>
+<li>The logs write a file name with a space in backticks, and <code><a href="../reference/Verify.html">Verify()</a></code>, <code><a href="../reference/Upload.html">Upload()</a></code>, and <code><a href="../reference/Send.html">Send()</a></code> read a name in backticks whole. They cut it at the first space.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.98" id="rproject-0098">rProject 0.0.98<a class="anchor" aria-label="anchor" href="#rproject-0098"></a></h2>
 <div class="section level3">

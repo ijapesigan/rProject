@@ -261,6 +261,15 @@ Overleaf project the user and the co-authors edit.
 `.setup/latex/clean/<stem>-incoming/`; once they are ported into the
 source as tracked changes, `share.sh <image> <stem> done` records them.
 
+Co-authors who do not use LaTeX get a Word copy: `make word FILE=<stem>`
+([`LatexWord()`](https://ijapesigan.github.io/rProject/reference/LatexWord.md))
+converts the clean copy with pandoc, and the user sends the `.docx` with
+the PDF, which is the real version.
+`make wordpull FILE=<stem> DOCX=<file>`
+([`WordPull()`](https://ijapesigan.github.io/rProject/reference/WordPull.md))
+lists the edits and comments in the file that comes back, to be ported
+into the source.
+
 ## Make targets
 
 | Target | Does |

@@ -1,6 +1,6 @@
 # rProject
 
-Ivan Jacob Agaloos Pesigan 2026-12-11 01:21:09
+Ivan Jacob Agaloos Pesigan 2026-12-11 04:36:51
 
 ## Description
 
@@ -159,6 +159,11 @@ computing*. R Foundation for Statistical Computing.
 - [`LatexTikzCompile()`](https://ijapesigan.github.io/rProject/reference/LatexTikzCompile.md)
   : Compile Tikz
 
+- [`LatexWord()`](https://ijapesigan.github.io/rProject/reference/LatexWord.md)
+  :
+
+  Write a Word Copy of a Manuscript (`make word`)
+
 - [`LibAbstractReport()`](https://ijapesigan.github.io/rProject/reference/LibAbstractReport.md)
   : Report the Articles Missing an Abstract in the lib-\* Library
 
@@ -287,6 +292,11 @@ computing*. R Foundation for Statistical Computing.
 
 - [`VignettesPrecompile()`](https://ijapesigan.github.io/rProject/reference/VignettesPrecompile.md)
   : Precompile Vignettes
+
+- [`WordPull()`](https://ijapesigan.github.io/rProject/reference/WordPull.md)
+  :
+
+  List the Edits in a Returned Word Copy (`make wordpull`)
 
 - [`normal`](https://ijapesigan.github.io/rProject/reference/normal.md)
   : Sample from a Normal Distribution

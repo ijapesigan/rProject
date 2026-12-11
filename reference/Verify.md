@@ -91,10 +91,11 @@ The checks, and when each fails:
   holds a file the log does not list, or one that `make project` writes.
 
 - **Repo info:** `.setup/repo/private-overleaf.md` is not an Overleaf
-  project URL (for example, a share link, which grants access). Warning
-  only: a file in `.setup/repo/` is missing, `private-github.md` differs
-  from the `.verify` remote, or `public-github.md` differs from the
-  repository in `clone.sh`.
+  project URL (for example, a share link, which grants access) or `none`
+  (the project has no Overleaf mirror). Warning only: a file in
+  `.setup/repo/` is missing, `private-github.md` differs from the
+  `.verify` remote, or `public-github.md` differs from the repository in
+  `clone.sh`.
 
 - **Line length:** (package projects) a pushed `.R` file has a line over
   80 characters; the public CI lint fails on one.

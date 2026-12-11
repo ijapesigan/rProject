@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.98</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.100</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-11 01:34:23</h4>
+            <h4 data-toc-skip class="date">2026-12-11 04:50:42</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -935,6 +935,13 @@ user and the co-authors edit.
 <code>.setup/latex/clean/&lt;stem&gt;-incoming/</code>; once they are
 ported into the source as tracked changes,
 <code>share.sh &lt;image&gt; &lt;stem&gt; done</code> records them.</p>
+<p>Co-authors who do not use LaTeX get a Word copy:
+<code>make word FILE=&lt;stem&gt;</code> (<code><a href="../reference/LatexWord.html">LatexWord()</a></code>)
+converts the clean copy with pandoc, and the user sends the
+<code>.docx</code> with the PDF, which is the real version.
+<code>make wordpull FILE=&lt;stem&gt; DOCX=&lt;file&gt;</code>
+(<code><a href="../reference/WordPull.html">WordPull()</a></code>) lists the edits and comments in the file that
+comes back, to be ported into the source.</p>
 </div>
 <div class="section level2">
 <h2 id="make-targets">Make targets<a class="anchor" aria-label="anchor" href="#make-targets"></a>

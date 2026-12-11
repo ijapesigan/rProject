@@ -125,6 +125,11 @@
 - [`LatexTikzCompile()`](https://ijapesigan.github.io/rProject/reference/LatexTikzCompile.md)
   : Compile Tikz
 
+- [`LatexWord()`](https://ijapesigan.github.io/rProject/reference/LatexWord.md)
+  :
+
+  Write a Word Copy of a Manuscript (`make word`)
+
 - [`LibAbstractReport()`](https://ijapesigan.github.io/rProject/reference/LibAbstractReport.md)
   : Report the Articles Missing an Abstract in the lib-\* Library
 
@@ -253,6 +258,11 @@
 
 - [`VignettesPrecompile()`](https://ijapesigan.github.io/rProject/reference/VignettesPrecompile.md)
   : Precompile Vignettes
+
+- [`WordPull()`](https://ijapesigan.github.io/rProject/reference/WordPull.md)
+  :
+
+  List the Edits in a Returned Word Copy (`make wordpull`)
 
 - [`normal`](https://ijapesigan.github.io/rProject/reference/normal.md)
   : Sample from a Normal Distribution
