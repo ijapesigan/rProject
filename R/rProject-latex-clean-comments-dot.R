@@ -4,7 +4,8 @@
 #' reads it as nothing), and a trailing comment is cut after its `%`, which
 #' stays (it still joins the line to the next). An escaped `\%`, a `%`
 #' inside `\url{}` or `\href{}`, and the lines of verbatim environments
-#' are kept.
+#' are kept. A note for the co-authors, a line that holds only a comment
+#' starting with `NOTE` (`% NOTE (Ivan): ...`), is kept whole.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
@@ -14,7 +15,9 @@
 #'
 #' @examples
 #' \dontrun{
-#' .LatexCleanComments(lines = c("% note", "a 50\\% b % note", "c"))
+#' .LatexCleanComments(
+#'   lines = c("% note", "% NOTE: kept", "a 50\\% b % note", "c")
+#' )
 #' }
 #'
 #' @keywords internal
@@ -59,7 +62,10 @@
       if (length(x = percent) > 0) {
         before <- substr(x = line, start = 1L, stop = percent[1] - 1L)
         if (grepl(pattern = "^[[:space:]]*$", x = before)) {
-          keep[j] <- FALSE
+          keep[j] <- grepl(
+            pattern = "^[[:space:]]*%[[:space:]]*NOTE([^A-Za-z]|$)",
+            x = line
+          )
         } else {
           lines[j] <- paste0(before, "%")
         }
