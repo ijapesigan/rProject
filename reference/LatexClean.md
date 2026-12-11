@@ -3,10 +3,11 @@
 Writes, for each LaTeX document with tracked changes, a folder that
 compiles on its own, for co-authors or a journal:
 `.setup/latex/clean/<stem>/` holds the `.tex` with the changes accepted
-and without comments or `\todo` notes, its figures (`figures/`) and
-local style files, a `bib.bib` with the cited entries only, the `.bbl`,
-and the PDF; with `tracked = TRUE`, also `<stem>-tracked.pdf` (the
-changes marked). With `zip = TRUE`, also
+(the text of `\added` and the new text of `\replaced` in blue, as
+`\new{...}`) and without comments or `\todo` notes, its figures
+(`figures/`) and local style files, a `bib.bib` with the cited entries
+only, the `.bbl`, and the PDF; with `tracked = TRUE`, also
+`<stem>-tracked.pdf` (the changes marked). With `zip = TRUE`, also
 `.setup/latex/clean/<stem>.zip`.
 
 ## Usage
