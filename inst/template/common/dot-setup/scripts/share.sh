@@ -10,6 +10,7 @@
 #   (the edits in .setup/latex/clean/<stem>-incoming/).
 # done: after the edits are ported, make sharepull FILE=<stem> DONE=TRUE.
 # The clone is <work>/share/<project>, outside the project.
+# For co-authors who do not use LaTeX: make word FILE=<stem>, in the container.
 
 set -Eeuo pipefail
 

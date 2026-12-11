@@ -47,6 +47,8 @@ maintains (aims, data, notation, co-authors, open issues).
 | `make send TOPIC=<topic>` | commit the log's files to `.verify`; on the host, `bash .setup/scripts/send.sh <image> <topic>` also pushes and verifies (after the user's approval) |
 | `make share FILE=<stem>` | the clean copy of a manuscript to the share repository; on the host, `bash .setup/scripts/share.sh <image> <stem>` also pushes |
 | `make sharepull FILE=<stem>` | the co-authors' edits in `.setup/latex/clean/<stem>-incoming/`; `DONE=TRUE` once they are ported (`share.sh <image> <stem> pull` / `done`) |
+| `make word FILE=<stem>` | a Word copy of the clean document in `.setup/latex/clean/<stem>-word/`, for co-authors who do not use LaTeX; the user sends it with the PDF |
+| `make wordpull FILE=<stem> DOCX=<file>` | the edits and comments in a returned Word copy (`incoming-<name>.md`), to port into the `.Rtex`; never convert the Word file back |
 | `make linked` | compare `.setup/r-dependencies/` with the functions clone |
 | `make auto` | publish to the public repository (checks the remote and the export first) |
 | `make release` | `make all`, the secret scan, then `make auto`; stops at the first failure |

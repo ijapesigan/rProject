@@ -4,7 +4,8 @@
 #' revision anchors: `\added{new}` and `\highlight{text}` keep their text,
 #' `\replaced{new}{old}` keeps the new text, and `\deleted{old}`,
 #' `\comment{...}`, `\todo{...}`, `\revlabel{key}`,
-#' `\definechangesauthor{...}`, and `\listofchanges` are dropped.
+#' `\definechangesauthor{...}`, `\listofchanges`, and the settings
+#' of the markup (`\setdeletedmarkup{...}` and the like) are dropped.
 #' Optional arguments (`[...]`) are dropped, and the kept text is resolved
 #' in turn (a `\todo` inside `\added` is dropped too).
 #' Comments must be stripped first (`.LatexCleanComments()`).
@@ -33,6 +34,11 @@
     todo = FALSE,
     revlabel = FALSE,
     definechangesauthor = FALSE,
+    setaddedmarkup = FALSE,
+    setdeletedmarkup = FALSE,
+    sethighlightmarkup = FALSE,
+    setcommentmarkup = FALSE,
+    setauthormarkup = FALSE,
     listofchanges = logical(length = 0L)
   )
   matches <- gregexpr(

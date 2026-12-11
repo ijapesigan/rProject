@@ -445,6 +445,25 @@ lapply(
         )
       }
     )
+    for (dir in c(x$path, x$private)) {
+      write(
+        root = dir,
+        file = ".setup/repo/private-overleaf.md",
+        text = "none"
+      )
+    }
+    checks <- suppressMessages(
+      expr = Verify(path = x$path, private = x$private, error = FALSE)
+    )
+    testthat::test_that(
+      desc = paste(text, "passes with no Overleaf mirror (none)"),
+      code = {
+        testthat::expect_equal(
+          object = status(checks, "Repo info"),
+          expected = "pass"
+        )
+      }
+    )
     unlink(x = file.path(x$path, ".setup/repo/public-github.md"))
     unlink(x = file.path(x$private, ".setup/repo/public-github.md"))
     for (dir in c(x$path, x$private)) {

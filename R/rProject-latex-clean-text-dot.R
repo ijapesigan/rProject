@@ -3,6 +3,7 @@
 #' `view = "clean"`: drops the revision-support block (from
 #' `% begin revision support` to `% end revision support`) and the lines
 #' that redefine `\added`, `\deleted`, or `\replaced`, strips the comments,
+#' writes the page numbers of a response letter (`.LatexCleanLetter()`),
 #' accepts the tracked changes (`.LatexCleanResolve()`), and drops the
 #' `changes`, `todonotes`, and `rproject-revision` packages and the
 #' `\marginparwidth` setting. It stops if any markup is left.
@@ -79,6 +80,7 @@
       fixed = TRUE
     )
   } else {
+    text <- .LatexCleanLetter(text = text)
     text <- .LatexCleanResolve(text = text)
     # \usepackage[...]{a, changes, b}: drop the revision packages
     drop <- c("changes", "todonotes", "rproject-revision")

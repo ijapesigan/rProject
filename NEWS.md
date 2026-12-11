@@ -1,3 +1,23 @@
+# rProject 0.0.100
+
+## New
+
+- Word copies for co-authors who do not use LaTeX: `LatexWord()` (`make word FILE=<stem>`) converts the `LatexClean()` copy of a document with pandoc, with the title page, APA citations and references, equations, numbered tables and figures (as PNG, TikZ pictures too), and the numbers of cross-references. An apa7 document in journal mode is converted in manuscript mode. It stops when a table, a figure, or a citation is missing from the Word file. The output is in `.setup/latex/clean/<stem>-word/`, with the PDF, which is the real version.
+- `WordPull()` (`make wordpull FILE=<stem> DOCX=<file>`) lists the tracked changes and comments of a returned Word copy, and the edits made without Track Changes, to be ported into the source.
+
+## Fixes
+
+- `LatexClean()` drops the markup settings of the `changes` package (`\setdeletedmarkup{}` and the like), and inlines only the body of a standalone TikZ file. A manuscript with either did not compile as a clean copy.
+
+# rProject 0.0.99
+
+## Patch
+
+- `Verify()` accepts `none` in `.setup/repo/private-overleaf.md` (a project without an Overleaf mirror). It failed the Repo info check.
+- `LatexClean()` writes the page numbers in the clean copy of a response letter (`\pg{<key>}` and `\pp{<key>}`) and drops their definitions. The clean letter did not compile, because the copy does not load `rproject-revision`.
+- `Share()` removes the folder of a document that was renamed or archived (no source in `.setup/latex/`) from the share repository, unless the co-authors changed it after the last share, and drops its row in `share-state.tsv`.
+- The logs write a file name with a space in backticks, and `Verify()`, `Upload()`, and `Send()` read a name in backticks whole. They cut it at the first space.
+
 # rProject 0.0.98
 
 ## Patch

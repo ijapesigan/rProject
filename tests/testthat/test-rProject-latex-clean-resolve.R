@@ -26,7 +26,7 @@ lapply(
             text = paste0(
               "\\revlabel{k}\\added{x \\todo[inline]{note {n}}}",
               "\\comment{c} \\listofchanges[style=summary]",
-              "\\definechangesauthor[color=red]{A}y"
+              "\\definechangesauthor[color=red]{A}\\setdeletedmarkup{#1}y"
             )
           ),
           expected = "x  y"
