@@ -156,6 +156,7 @@ docker	2	.setup/scripts/make-config.R
 docker	2	.setup/scripts/make-install.R
 docker	2	.setup/scripts/make-packages.R
 docker	2	.setup/scripts/make-project.R
+docker	2	.setup/scripts/send.sh
 docker	2	.setup/scripts/verify.sh
 docker	2	.setup/scripts/repo-status.sh
 docker	2	Makefile

@@ -17,7 +17,9 @@ Project name.}
 Called for its side effects; the value is not meaningful.
 }
 \description{
-Setup \code{.Rprofile}
+Writes \code{.Rprofile} for every project, with or without a \code{DESCRIPTION}, so
+that \code{.library} comes first in \code{\link[=.libPaths]{.libPaths()}} and \code{make} runs the project's
+rProject, not the one in the image.
 }
 \examples{
 \dontrun{

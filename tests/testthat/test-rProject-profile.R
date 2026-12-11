@@ -33,15 +33,21 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, "skips folders that are not packages"),
+      desc = paste(text, "puts .library first without a DESCRIPTION"),
       code = {
+        # lib-*, docker-*, and the CV have none
         root <- .TestProject(description = FALSE)
-        testthat::expect_message(
-          object = Profile(path = root, project = "testProject"),
-          regexp = "is not an R package"
+        Profile(path = root, project = "testProject")
+        profile <- readLines(con = file.path(root, ".Rprofile"))
+        libs <- grep(
+          pattern = "^\\.libPaths\\(",
+          x = profile,
+          value = TRUE
         )
-        testthat::expect_false(
-          object = file.exists(file.path(root, ".Rprofile"))
+        testthat::expect_length(object = libs, n = 1)
+        testthat::expect_match(
+          object = libs,
+          regexp = "^\\.libPaths\\((c\\()?\"[^\"]*/\\.library\""
         )
         unlink(x = dirname(path = root), recursive = TRUE)
       }
