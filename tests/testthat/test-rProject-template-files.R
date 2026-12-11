@@ -69,6 +69,19 @@ lapply(
             )
           )
         }
+        testthat::expect_true(
+          object = same(
+            paste0(c("common", "docker"), "/dot-setup/scripts/send.sh")
+          )
+        )
+        testthat::expect_true(
+          object = same(
+            paste0(
+              c("package", "talk", "cv", "lib", "docker"),
+              "/dot-setup/scripts/verify.sh"
+            )
+          )
+        )
         for (f in c("make-config.R", "verify.sh")) {
           testthat::expect_true(
             object = same(
@@ -76,6 +89,109 @@ lapply(
             )
           )
         }
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "every type can send"),
+      code = {
+        for (type in names(x = .TemplateSets())) {
+          path <- .TemplateFiles(type = type)$path
+          testthat::expect_true(object = ".setup/scripts/send.sh" %in% path)
+          testthat::expect_true(object = ".setup/scripts/verify.sh" %in% path)
+        }
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "verify.sh puts .verify on the default branch"),
+      code = {
+        testthat::skip_on_cran()
+        testthat::skip_on_os(os = "windows")
+        testthat::skip_if(condition = Sys.which(names = "git") == "")
+        project <- .TestProject(pattern = "verify with space ")
+        origin <- file.path(dirname(path = project), "origin")
+        clone <- file.path(project, ".verify")
+        git <- function(dir, ...) {
+          suppressWarnings(
+            expr = system2(
+              command = "git",
+              args = c(
+                "-C",
+                shQuote(string = dir),
+                "-c",
+                "user.name=test",
+                "-c",
+                "user.email=test@example.com",
+                ...
+              ),
+              stdout = TRUE,
+              stderr = TRUE
+            )
+          )
+        }
+        commit <- function(value) {
+          writeLines(text = value, con = file.path(origin, "a.txt"))
+          git(origin, "add", "a.txt")
+          git(origin, "commit", "-q", "-m", value)
+        }
+        dir.create(path = origin)
+        git(origin, "init", "-q")
+        # not main: the branch comes from the repository
+        git(origin, "symbolic-ref", "HEAD", "refs/heads/trunk")
+        commit(value = "one")
+        git(
+          project,
+          "clone",
+          "-q",
+          shQuote(string = origin),
+          shQuote(string = clone)
+        )
+        # on no branch, with a local change, and behind
+        git(clone, "checkout", "-q", "--detach")
+        writeLines(text = "local", con = file.path(clone, "a.txt"))
+        commit(value = "two")
+        script <- file.path(
+          root,
+          "package",
+          "dot-setup",
+          "scripts",
+          "verify.sh"
+        )
+        out <- system2(
+          command = "bash",
+          args = c(
+            "-c",
+            shQuote(
+              string = paste(
+                "cd",
+                shQuote(string = project),
+                "&& bash",
+                shQuote(string = script)
+              )
+            )
+          ),
+          stdout = TRUE,
+          stderr = TRUE
+        )
+        testthat::expect_null(object = attr(x = out, which = "status"))
+        testthat::expect_equal(
+          object = git(clone, "symbolic-ref", "--short", "HEAD"),
+          expected = "trunk"
+        )
+        testthat::expect_equal(
+          object = readLines(con = file.path(clone, "a.txt")),
+          expected = "two"
+        )
+        # send.sh lists the commits to push with the upstream branch
+        testthat::expect_equal(
+          object = git(
+            clone,
+            "rev-parse",
+            "--abbrev-ref",
+            shQuote(string = "@{upstream}")
+          ),
+          expected = "origin/trunk"
+        )
+        unlink(x = dirname(path = project), recursive = TRUE)
       }
     )
     testthat::test_that(
