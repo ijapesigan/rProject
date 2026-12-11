@@ -29,8 +29,9 @@ returned copy, to be ported into the source.
 \details{
 The text, citations (APA), reference list, equations, tables, figures
 (as PNG, TikZ pictures too), and the numbers of cross-references are
-kept. The layout is simple: double spaced, with the tables and figures
-where the source has them. An apa7 document in journal mode (\code{jou}) is
+kept; the blue of added text is only in the PDF. The layout is simple:
+double spaced, with the tables and figures where the source has them.
+An apa7 document in journal mode (\code{jou}) is
 converted in manuscript mode (\code{man}), also in the PDF next to the Word
 file; the source keeps its mode. \code{LatexWord()} stops when a table, a
 figure, or a citation is missing from the Word file, and lists smaller

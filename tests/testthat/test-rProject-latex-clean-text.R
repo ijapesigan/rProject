@@ -37,8 +37,8 @@ lapply(
               "\\documentclass{article}",
               "\\usepackage{amsmath}",
               "\\usepackage[final]{booktabs}",
-              "\\begin{document}",
-              "a b.",
+              paste0(.LatexCleanBlue(), "\\begin{document}"),
+              "a \\new{b}.",
               "",
               "d",
               "\\end{document}"
@@ -98,6 +98,28 @@ lapply(
         testthat::expect_error(
           object = .LatexCleanText(text = "a \\added b", view = "clean"),
           regexp = "expected"
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "clean: no color without added text"),
+      code = {
+        plain <- "\\begin{document}\na \\new{x}\\deleted{b} \\highlight{c}."
+        testthat::expect_equal(
+          object = .LatexCleanText(text = plain, view = "clean"),
+          expected = "\\begin{document}\na \\new{x} c."
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "clean: stops when the document has its own new"),
+      code = {
+        testthat::expect_error(
+          object = .LatexCleanText(
+            text = "\\newcommand{\\new}{x}\\begin{document}\\added{a}",
+            view = "clean"
+          ),
+          regexp = "rename it"
         )
       }
     )

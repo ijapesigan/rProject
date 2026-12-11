@@ -89,7 +89,7 @@ lapply(
         testthat::expect_true(
           object = any(
             grepl(
-              pattern = "Text added \\parencite{Cited-2020}.",
+              pattern = "Text \\new{added \\parencite{Cited-2020}}.",
               x = tex,
               fixed = TRUE
             )

@@ -4,9 +4,11 @@
 #' `% begin revision support` to `% end revision support`) and the lines
 #' that redefine `\added`, `\deleted`, or `\replaced`, strips the comments,
 #' writes the page numbers of a response letter (`.LatexCleanLetter()`),
-#' accepts the tracked changes (`.LatexCleanResolve()`), and drops the
+#' accepts the tracked changes (`.LatexCleanResolve()`), with the added text
+#' in blue (`\new{...}`, see `.LatexCleanBlue()`), and drops the
 #' `changes`, `todonotes`, and `rproject-revision` packages and the
-#' `\marginparwidth` setting. It stops if any markup is left.
+#' `\marginparwidth` setting. It stops if any markup is left, or if a
+#' document with added text has a `\new` of its own.
 #'
 #' `view = "tracked"`: keeps the markup, switches the view to tracked
 #' (`\revcleantrue` removed, `[clean]{rproject-revision}` to `[tracked]`),
@@ -81,7 +83,26 @@
     )
   } else {
     text <- .LatexCleanLetter(text = text)
-    text <- .LatexCleanResolve(text = text)
+    own <- grepl(pattern = "\\\\new(?![A-Za-z@])", x = text, perl = TRUE)
+    black <- .LatexCleanResolve(text = text)
+    text <- .LatexCleanResolve(text = text, blue = TRUE)
+    if (!identical(x = text, y = black)) {
+      if (own) {
+        stop(
+          paste0(
+            "LatexClean: the document has a command \\new, which the clean",
+            " copy uses for added text: rename it."
+          ),
+          call. = FALSE
+        )
+      }
+      text <- sub(
+        pattern = "\\begin{document}",
+        replacement = paste0(.LatexCleanBlue(), "\\begin{document}"),
+        x = text,
+        fixed = TRUE
+      )
+    }
     # \usepackage[...]{a, changes, b}: drop the revision packages
     drop <- c("changes", "todonotes", "rproject-revision")
     calls <- gregexpr(

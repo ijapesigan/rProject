@@ -8,12 +8,16 @@
 #' of the markup (`\setdeletedmarkup{...}` and the like) are dropped.
 #' Optional arguments (`[...]`) are dropped, and the kept text is resolved
 #' in turn (a `\todo` inside `\added` is dropped too).
+#' With `blue = TRUE`, the kept text of `\added` and `\replaced` is written
+#' as `\new{text}` (`.LatexCleanBlue()` defines it), once for nested changes.
 #' Comments must be stripped first (`.LatexCleanComments()`).
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
 #' @param text Character string.
 #'   The LaTeX text (one string).
+#' @param blue Logical.
+#'   If `TRUE`, mark the kept text of `\added` and `\replaced` with `\new`.
 #' @return Returns the resolved text (character string).
 #'
 #' @examples
@@ -23,7 +27,8 @@
 #'
 #' @keywords internal
 #' @noRd
-.LatexCleanResolve <- function(text) {
+.LatexCleanResolve <- function(text,
+                               blue = FALSE) {
   # TRUE: the argument is kept; FALSE: dropped
   spec <- list(
     added = TRUE,
@@ -97,10 +102,15 @@
         i <- skip(i = i)
         end <- .LatexCleanGroup(chars = chars, start = i)
         if (keep) {
-          out <- c(
-            out,
-            .LatexCleanResolve(text = piece(from = i + 1L, to = end - 1L))
+          mark <- blue && name %in% c("added", "replaced")
+          kept <- .LatexCleanResolve(
+            text = piece(from = i + 1L, to = end - 1L),
+            blue = blue && !mark
           )
+          if (mark && nzchar(x = trimws(x = kept))) {
+            kept <- paste0("\\new{", kept, "}")
+          }
+          out <- c(out, kept)
         }
         i <- end + 1L
       }
