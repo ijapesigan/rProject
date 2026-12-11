@@ -2,13 +2,13 @@
 % letter. Written by rProject (Template()); change it there.
 %
 % Manuscript: \usepackage[clean]{.setup/latex/sty/rproject-revision}
-%   (changes accepted) or [tracked] (the default).
+%   (changes accepted, the added text in blue) or [tracked] (the default).
 %   \revlabel{<key>} writes <key>,<page> to <jobname>-revpages.csv.
 % Letter: \usepackage[letter]{.setup/latex/sty/rproject-revision}.
 %   \pg{<key>} prints the page and \pp{<key>} "p. <page>", from the
 %   definitions that texHelper's .RevisionPagesTex() writes.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{rproject-revision}[2026/12/06 rProject revision support]
+\ProvidesPackage{rproject-revision}[2026/12/11 rProject revision support]
 
 \newif\ifrevclean
 \newif\ifrevletter
@@ -29,9 +29,9 @@
   % the option `final' of changes 4.2.1 fails on \textit and \boldsymbol
   % inside \added, so the clean view redefines the commands
   \ifrevclean
-    \renewcommand{\added}[2][]{#2}
+    \renewcommand{\added}[2][]{\begingroup\color{blue}\relax#2\endgroup}
     \renewcommand{\deleted}[2][]{\ignorespaces}
-    \renewcommand{\replaced}[3][]{#2}
+    \renewcommand{\replaced}[3][]{\begingroup\color{blue}\relax#2\endgroup}
   \fi
   \newwrite\revpages
   \immediate\openout\revpages=\jobname-revpages.csv

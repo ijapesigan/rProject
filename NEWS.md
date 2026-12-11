@@ -1,3 +1,9 @@
+# rProject 0.0.102
+
+## New
+
+- The clean copy of a manuscript (`LatexClean()`, `Share()`) shows the text of `\added` and the new text of `\replaced` in blue, for co-authors and reviewers. The `.tex` has it as `\new{...}`, defined in the preamble. Once the changes are accepted in the source, the copy is black. The `[clean]` view of `rproject-revision` shows the same blue. The Word copy stays black.
+
 # rProject 0.0.101
 
 ## Fixes

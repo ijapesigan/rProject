@@ -53,6 +53,21 @@ lapply(
         )
       }
     )
+    testthat::test_that(
+      desc = paste(text, "marks added and replaced text once, not highlight"),
+      code = {
+        testthat::expect_equal(
+          object = .LatexCleanResolve(
+            text = paste0(
+              "\\added{a \\replaced{b}{c}} \\replaced{d}{e}",
+              "\\added{ \\todo{f}}\\highlight{g \\added{h}}"
+            ),
+            blue = TRUE
+          ),
+          expected = "\\new{a b} \\new{d} g \\new{h}"
+        )
+      }
+    )
   },
   text = "test-rProject-latex-clean-resolve"
 )

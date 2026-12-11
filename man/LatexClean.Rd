@@ -26,7 +26,9 @@ Returns the paths of the folders (invisibly).
 Writes, for each LaTeX document with tracked changes, a folder that
 compiles on its own, for co-authors or a journal:
 \verb{.setup/latex/clean/<stem>/} holds the \code{.tex} with the changes accepted
-and without comments or \verb{\\todo} notes, its figures (\verb{figures/}) and
+(the text of \verb{\\added} and the new text of \verb{\\replaced} in blue, as
+\verb{\\new\{...\}}) and without comments or \verb{\\todo} notes, its figures
+(\verb{figures/}) and
 local style files, a \code{bib.bib} with the cited entries only, the \code{.bbl},
 and the PDF; with \code{tracked = TRUE}, also \verb{<stem>-tracked.pdf} (the
 changes marked). With \code{zip = TRUE}, also \verb{.setup/latex/clean/<stem>.zip}.
