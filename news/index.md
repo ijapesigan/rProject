@@ -1,5 +1,25 @@
 # Changelog
 
+## rProject 0.0.98
+
+### Patch
+
+- [`Send()`](https://ijapesigan.github.io/rProject/reference/Send.md)
+  runs
+  [`SecretScan()`](https://ijapesigan.github.io/rProject/reference/SecretScan.md)
+  on the listed files before it copies or commits anything, and stops if
+  one holds a token or is a secret file by its name (`.Renviron`,
+  `*secrets*`). `make verify` scans only after the push.
+- [`Send()`](https://ijapesigan.github.io/rProject/reference/Send.md)
+  adds the log’s files by name, so a new log, spec, or note is sent
+  although the `.gitignore` (which shapes the public export) lists its
+  folder, and it stops when git did not add a listed file. In 0.0.97
+  such files were left out without a message.
+  [`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md)
+  adds the figures although a global `.gitignore` lists PDFs.
+- A literal non-ASCII character in a test is now an escape (the
+  Non-ASCII Check failed on it).
+
 ## rProject 0.0.97
 
 ### New

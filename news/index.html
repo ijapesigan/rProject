@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.97</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.98</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,17 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.98" id="rproject-0098">rProject 0.0.98<a class="anchor" aria-label="anchor" href="#rproject-0098"></a></h2>
+<div class="section level3">
+<h3 id="patch-0-0-98">Patch<a class="anchor" aria-label="anchor" href="#patch-0-0-98"></a></h3>
+<ul><li>
+<code><a href="../reference/Send.html">Send()</a></code> runs <code><a href="../reference/SecretScan.html">SecretScan()</a></code> on the listed files before it copies or commits anything, and stops if one holds a token or is a secret file by its name (<code>.Renviron</code>, <code>*secrets*</code>). <code>make verify</code> scans only after the push.</li>
+<li>
+<code><a href="../reference/Send.html">Send()</a></code> adds the log’s files by name, so a new log, spec, or note is sent although the <code>.gitignore</code> (which shapes the public export) lists its folder, and it stops when git did not add a listed file. In 0.0.97 such files were left out without a message. <code><a href="../reference/Share.html">Share()</a></code> adds the figures although a global <code>.gitignore</code> lists PDFs.</li>
+<li>A literal non-ASCII character in a test is now an escape (the Non-ASCII Check failed on it).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.97" id="rproject-0097">rProject 0.0.97<a class="anchor" aria-label="anchor" href="#rproject-0097"></a></h2>
 <div class="section level3">

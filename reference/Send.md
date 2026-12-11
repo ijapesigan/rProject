@@ -42,9 +42,12 @@ Returns the SHA of the new commit invisibly (`NA` when nothing changed).
 
 `Send()` does not push: SSH keys may not be visible in the container.
 `.setup/scripts/send.sh`, on the host, pulls `.verify` first, runs
-`make send`, pushes, and runs `make verify RECORD=TRUE`. `Send()`
-refuses when `.verify` has changes that are not committed, or commits
-that are not pushed.
+`make send`, pushes, and runs `make verify RECORD=TRUE`. Before it
+copies anything, `Send()` runs
+[`SecretScan()`](https://ijapesigan.github.io/rProject/reference/SecretScan.md)
+on the listed files and stops if one holds a token or is a secret file
+by its name. `Send()` refuses when `.verify` has changes that are not
+committed, or commits that are not pushed.
 
 ## Author
 

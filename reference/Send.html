@@ -15,7 +15,7 @@ files and the template files that make writes are left out."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.97</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.98</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,6 +99,8 @@ Path to the clone of the private repository.</p></dd>
     <p><code>Send()</code> does not push: SSH keys may not be visible in the container.
 <code>.setup/scripts/send.sh</code>, on the host, pulls <code>.verify</code> first, runs
 <code>make send</code>, pushes, and runs <code>make verify RECORD=TRUE</code>.
+Before it copies anything, <code>Send()</code> runs <code><a href="SecretScan.html">SecretScan()</a></code> on the listed files
+and stops if one holds a token or is a secret file by its name.
 <code>Send()</code> refuses when <code>.verify</code> has changes that are not committed, or
 commits that are not pushed.</p>
     </div>
