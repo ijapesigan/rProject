@@ -1,3 +1,15 @@
+# rProject 0.0.97
+
+## New
+
+- GitHub primary (spec `2026-12-10-github-primary.md`): the agent commits and pushes a change set to the private repository after the user's approval, so there is no upload folder to upload by hand. `Send()` (`make send TOPIC=<topic> [FIXUP=TRUE]`) commits the log's files to `.verify` with the log's commit message; `.setup/scripts/send.sh <image> <topic> [--fixup]` runs it on the host: pull, `make send`, push, `make verify RECORD=TRUE`. A project with an Overleaf mirror then pulls in Overleaf.
+- Clean copies for co-authors: `Share()` (`make share FILE=<stem>`) puts the `LatexClean()` copy of a manuscript in the share repository (`.setup/repo/share-github.md`; clone in `<work>/share/<project>/`), and `SharePull()` (`make sharepull FILE=<stem> [DONE=TRUE]`) writes the co-authors' edits to `.setup/latex/clean/<stem>-incoming/` (diff, commits, their version, a latexdiff PDF) and records them as ported. `.setup/repo/share-state.tsv` holds the share commit each manuscript is in step with; `Share()` refuses while edits are unported. `.setup/scripts/share.sh <image> <stem> [share|pull|done]` runs them on the host.
+- The rules (global `AGENTS.md`, `keywords.md`, the project `AGENTS.md` template): hard rule 2 allows pushes to the private repositories after approval; "send" and the sharing round; upload folders only for projects not yet on 0.0.97.
+
+## Changes
+
+- `Upload()` shares its file selection with `Send()` (`.UploadListed()`).
+
 # rProject 0.0.96
 
 ## New

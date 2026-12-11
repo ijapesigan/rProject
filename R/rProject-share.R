@@ -1,0 +1,161 @@
+#' Share the Clean Copy of a Manuscript (`make share`)
+#'
+#' Writes the clean copy of one manuscript with [LatexClean()] and puts it
+#' in the clone of the share repository, in the folder `<stem>/`, for the
+#' Overleaf project that the co-authors edit. The share repository is named
+#' in `.setup/repo/share-github.md`; its clone is `<work>/share/<project>/`,
+#' outside the project. The clean `.tex`, its figures and styles, and
+#' `bib.bib` are shared; the PDFs, the `.bbl`, and the tracked view are not
+#' (Overleaf compiles the copy).
+#'
+#' `Share()` refuses when the share repository changed `<stem>/` after the
+#' last share or port (`.setup/repo/share-state.tsv`): run [SharePull()]
+#' first, port the edits into the source, and mark them with
+#' `SharePull(done = TRUE)`. It commits but does not push:
+#' `.setup/scripts/share.sh`, on the host, fetches the clone first and
+#' pushes after. Then click "Pull GitHub changes into Overleaf" in the
+#' share project.
+#'
+#' @author Ivan Jacob Agaloos Pesigan
+#'
+#' @param path Path to the project root.
+#' @param file Character string.
+#'   One document (`<stem>`, `<stem>.Rtex`, or `<stem>.tex`).
+#' @param clone Character string.
+#'   Path to the clone of the share repository.
+#' @param latexclean Logical.
+#'   If `TRUE`, run [LatexClean()] first.
+#'   If `FALSE`, share the existing clean copy.
+#' @return Returns the SHA of the share commit invisibly
+#'   (`NA` when nothing changed).
+#' @examples
+#' \dontrun{
+#' Share(path = getwd(), file = "manuscript")
+#' }
+#' @export
+Share <- function(path,
+                  file,
+                  clone = .ShareDir(path = path),
+                  latexclean = TRUE) {
+  path <- normalizePath(path = path)
+  stem <- .ShareStem(file = file)
+  clone <- .ShareClone(clone = clone)
+  base <- .ShareState(path = path, stem = stem)
+  if (!is.na(x = base)) {
+    changed <- .VerifyGit(
+      private = clone,
+      args = c("diff", "--name-only", base, "@{upstream}", "--", stem)
+    )
+    if (length(x = changed) > 0L) {
+      stop(
+        paste0(
+          "\n\nThe share repository changed ",
+          stem,
+          "/ after ",
+          base,
+          ": ",
+          paste(changed, collapse = ", "),
+          ".\nRun make sharepull FILE=",
+          stem,
+          ", port the edits, then make sharepull FILE=",
+          stem,
+          " DONE=TRUE.\n\n"
+        ),
+        call. = FALSE
+      )
+    }
+  }
+  if (latexclean) {
+    LatexClean(path = path, file = stem, zip = FALSE, tracked = FALSE)
+  }
+  clean <- file.path(path, ".setup", "latex", "clean", stem)
+  if (!file.exists(file.path(clean, paste0(stem, ".tex")))) {
+    stop(
+      paste0("\n\nNo clean copy: ", clean, ". Run make latexclean.\n\n"),
+      call. = FALSE
+    )
+  }
+  files <- list.files(path = clean, recursive = TRUE, all.files = TRUE)
+  skip <- grepl(pattern = "\\.(bbl|zip)$", x = files) |
+    files %in% paste0(stem, ".pdf") |
+    startsWith(x = files, prefix = paste0(stem, "-tracked."))
+  files <- files[!skip]
+  target <- file.path(clone, stem)
+  unlink(x = target, recursive = TRUE)
+  for (i in files) {
+    dir.create(
+      path = dirname(path = file.path(target, i)),
+      showWarnings = FALSE,
+      recursive = TRUE
+    )
+    file.copy(from = file.path(clean, i), to = file.path(target, i))
+  }
+  .VerifyGit(private = clone, args = c("add", "--all", "--", stem))
+  staged <- .VerifyGit(
+    private = clone,
+    args = c("diff", "--cached", "--name-only")
+  )
+  sha <- NA_character_
+  if (length(x = staged) == 0L) {
+    message("\n\nNothing to share: the share repository has this copy.\n")
+  } else {
+    private <- file.path(path, ".verify")
+    at <- if (dir.exists(paths = file.path(private, ".git"))) {
+      .VerifyGit(
+        private = private,
+        args = c("rev-parse", "--short", "HEAD")
+      )
+    } else {
+      character(length = 0)
+    }
+    subject <- paste0(
+      "Share ",
+      stem,
+      ": the clean copy of ",
+      .VerifyProject(path = path),
+      if (length(x = at) == 1L) {
+        paste0(" at ", at)
+      }
+    )
+    .VerifyGit(
+      private = clone,
+      args = c(
+        "commit", "-q", "-m", .ShellQuote(x = subject),
+        "-m", .ShellQuote(
+          x = paste(
+            "Written by rProject::Share(). Edit it in Overleaf;",
+            "the edits are ported to the source by SharePull()."
+          )
+        )
+      )
+    )
+    sha <- .VerifyGit(private = clone, args = c("rev-parse", "HEAD"))
+    if (length(x = .VerifyGit(
+      private = clone,
+      args = c("diff", "--cached", "--name-only")
+    )) > 0L) {
+      stop(
+        paste0("\n\ngit commit failed in ", clone, ".\n\n"),
+        call. = FALSE
+      )
+    }
+    .ShareState(path = path, stem = stem, base = sha)
+    message(
+      paste0(
+        "\n\nCommitted ",
+        substr(x = sha, start = 1L, stop = 7L),
+        " in ",
+        clone,
+        ": ",
+        subject,
+        "\n",
+        length(x = staged),
+        " file(s) changed. Push it (share.sh does), then click",
+        " \"Pull GitHub changes into Overleaf\" in the share project.",
+        "\n.setup/repo/share-state.tsv changed: it goes with the next",
+        " make send.\n\n"
+      )
+    )
+  }
+  invisible(x = sha)
+}
