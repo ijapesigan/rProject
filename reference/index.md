@@ -205,6 +205,20 @@
 - [`SecretScan()`](https://ijapesigan.github.io/rProject/reference/SecretScan.md)
   : Scan Project for Secrets
 
+- [`Send()`](https://ijapesigan.github.io/rProject/reference/Send.md) :
+
+  Commit a Change Set to the Private Repository (`make send`)
+
+- [`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md)
+  :
+
+  Share the Clean Copy of a Manuscript (`make share`)
+
+- [`SharePull()`](https://ijapesigan.github.io/rProject/reference/SharePull.md)
+  :
+
+  Read the Co-Authors' Edits to a Shared Manuscript (`make sharepull`)
+
 - [`Site()`](https://ijapesigan.github.io/rProject/reference/Site.md) :
   Build Website
 

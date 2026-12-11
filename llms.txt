@@ -1,6 +1,6 @@
 # rProject
 
-Ivan Jacob Agaloos Pesigan 2026-12-10 19:18:48
+Ivan Jacob Agaloos Pesigan 2026-12-11 00:19:01
 
 ## Description
 
@@ -238,6 +238,20 @@ computing*. R Foundation for Statistical Computing.
 
 - [`SecretScan()`](https://ijapesigan.github.io/rProject/reference/SecretScan.md)
   : Scan Project for Secrets
+
+- [`Send()`](https://ijapesigan.github.io/rProject/reference/Send.md) :
+
+  Commit a Change Set to the Private Repository (`make send`)
+
+- [`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md)
+  :
+
+  Share the Clean Copy of a Manuscript (`make share`)
+
+- [`SharePull()`](https://ijapesigan.github.io/rProject/reference/SharePull.md)
+  :
+
+  Read the Co-Authors' Edits to a Shared Manuscript (`make sharepull`)
 
 - [`Site()`](https://ijapesigan.github.io/rProject/reference/Site.md) :
   Build Website

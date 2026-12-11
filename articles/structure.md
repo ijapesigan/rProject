@@ -232,21 +232,34 @@ in it) and names them, so that they can be deleted in Overleaf too.
 | `.setup/r-miscellaneous/texTools/texTools-round-dot.R` | 0.0.71 |
 | `.setup/r-miscellaneous/texTools/texTools-tabular-dot.R` | 0.0.71 |
 
-## From Overleaf to the public repository
+## From the private to the public repository
 
-1.  **Edit on Overleaf.** Overleaf is the main editor. Co-authors edit
-    there. Agents edit a local clone; the user uploads the changed
-    files.
-2.  **Log.** Every change set (one Overleaf push) has a log in
+1.  **Edit locally.** The private GitHub repository is primary (rProject
+    0.0.97 or later). Agents edit a local copy; a project without a
+    manuscript to share keeps its Overleaf project as a mirror (the user
+    pulls from GitHub in Overleaf, and pushes to GitHub after editing
+    there: “O2G”).
+2.  **Log.** Every change set (one push) has a log in
     `.setup/logs/YYYY-MM-DD-<topic>.md` (`make log`), with the commit
-    message and the files to upload or delete.
-3.  **O2G.** The user pushes from Overleaf to the private GitHub
-    repository. `make verify RECORD=TRUE` checks that the private
-    repository matches the local clone and records the push in the log
+    message and the files to send or delete.
+3.  **Send.** After the user’s approval,
+    `bash .setup/scripts/send.sh <image> <topic>` (on the host) commits
+    the log’s files to the private repository (`make send`), pushes, and
+    runs `make verify RECORD=TRUE`, which checks that the private
+    repository matches the local copy and records the push in the log
     and in `.setup/logs/index.md`.
 4.  **PUB.** `make all` builds and checks everything; `make auto` checks
     the public export (no private files, nothing over 50 MB, no tokens)
     and pushes to the public repository.
+
+Manuscripts reach co-authors as clean copies only:
+`bash .setup/scripts/share.sh <image> <stem>` writes the
+[`LatexClean()`](https://ijapesigan.github.io/rProject/reference/LatexClean.md)
+copy to the share repository (`.setup/repo/share-github.md`), whose
+Overleaf project the user and the co-authors edit.
+`share.sh <image> <stem> pull` (`make sharepull`) writes their edits to
+`.setup/latex/clean/<stem>-incoming/`; once they are ported into the
+source as tracked changes, `share.sh <image> <stem> done` records them.
 
 ## Make targets
 
@@ -330,6 +343,7 @@ Short messages from the user to an AI agent:
 
 | Keyword | Means |
 |----|----|
+| “send” | the user approves the change set: push it to the private repository (`send.sh`) and verify |
 | “O2G” | the user pushed from Overleaf to GitHub: verify and record the push |
 | “PUB” | the user ran `make all` and `make auto`: check the public repository and its CI |
 | “build docs” | publish the docker images in order and rebuild the `docs` images |

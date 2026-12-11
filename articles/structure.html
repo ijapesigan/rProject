@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.96</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.97</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-10 20:35:12</h4>
+            <h4 data-toc-skip class="date">2026-12-11 00:34:05</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -897,29 +897,44 @@ too.</p>
 </table>
 </div>
 <div class="section level2">
-<h2 id="from-overleaf-to-the-public-repository">From Overleaf to the public repository<a class="anchor" aria-label="anchor" href="#from-overleaf-to-the-public-repository"></a>
+<h2 id="from-the-private-to-the-public-repository">From the private to the public repository<a class="anchor" aria-label="anchor" href="#from-the-private-to-the-public-repository"></a>
 </h2>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Edit on Overleaf.</strong> Overleaf is the main editor.
-Co-authors edit there. Agents edit a local clone; the user uploads the
-changed files.</li>
+<strong>Edit locally.</strong> The private GitHub repository is
+primary (rProject 0.0.97 or later). Agents edit a local copy; a project
+without a manuscript to share keeps its Overleaf project as a mirror
+(the user pulls from GitHub in Overleaf, and pushes to GitHub after
+editing there: “O2G”).</li>
 <li>
-<strong>Log.</strong> Every change set (one Overleaf push) has a log
-in <code>.setup/logs/YYYY-MM-DD-&lt;topic&gt;.md</code>
-(<code>make log</code>), with the commit message and the files to upload
+<strong>Log.</strong> Every change set (one push) has a log in
+<code>.setup/logs/YYYY-MM-DD-&lt;topic&gt;.md</code>
+(<code>make log</code>), with the commit message and the files to send
 or delete.</li>
 <li>
-<strong>O2G.</strong> The user pushes from Overleaf to the private
-GitHub repository. <code>make verify RECORD=TRUE</code> checks that the
-private repository matches the local clone and records the push in the
-log and in <code>.setup/logs/index.md</code>.</li>
+<strong>Send.</strong> After the user’s approval,
+<code>bash .setup/scripts/send.sh &lt;image&gt; &lt;topic&gt;</code> (on
+the host) commits the log’s files to the private repository
+(<code>make send</code>), pushes, and runs
+<code>make verify RECORD=TRUE</code>, which checks that the private
+repository matches the local copy and records the push in the log and in
+<code>.setup/logs/index.md</code>.</li>
 <li>
 <strong>PUB.</strong> <code>make all</code> builds and checks
 everything; <code>make auto</code> checks the public export (no private
 files, nothing over 50 MB, no tokens) and pushes to the public
 repository.</li>
 </ol>
+<p>Manuscripts reach co-authors as clean copies only:
+<code>bash .setup/scripts/share.sh &lt;image&gt; &lt;stem&gt;</code>
+writes the <code><a href="../reference/LatexClean.html">LatexClean()</a></code> copy to the share repository
+(<code>.setup/repo/share-github.md</code>), whose Overleaf project the
+user and the co-authors edit.
+<code>share.sh &lt;image&gt; &lt;stem&gt; pull</code>
+(<code>make sharepull</code>) writes their edits to
+<code>.setup/latex/clean/&lt;stem&gt;-incoming/</code>; once they are
+ported into the source as tracked changes,
+<code>share.sh &lt;image&gt; &lt;stem&gt; done</code> records them.</p>
 </div>
 <div class="section level2">
 <h2 id="make-targets">Make targets<a class="anchor" aria-label="anchor" href="#make-targets"></a>
@@ -1115,62 +1130,67 @@ their results come from caches (knitr cache,
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td>“send”</td>
+<td>the user approves the change set: push it to the private repository
+(<code>send.sh</code>) and verify</td>
+</tr>
+<tr class="even">
 <td>“O2G”</td>
 <td>the user pushed from Overleaf to GitHub: verify and record the
 push</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“PUB”</td>
 <td>the user ran <code>make all</code> and <code>make auto</code>: check
 the public repository and its CI</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“build docs”</td>
 <td>publish the docker images in order and rebuild the <code>docs</code>
 images</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“build rProject”</td>
 <td>build and publish rProject from a verified private push</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“CI <project>”</project>
 </td>
 <td>wait for the last push’s runs and read the failed logs</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“rollout <set><target>”</target></set>
 </td>
 <td>run a make target across projects, stopping at the first
 failure</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“sim status <project>”</project>
 </td>
 <td>count a simulation’s jobs against its design</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“status <set>”</set>
 </td>
 <td>report each project’s private and public version, tag, and flags
 (<code>make status</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“build lib”</td>
 <td>publish the lib-* libraries, then rebuild <code>bib.bib</code> on
 rProject’s <code>main</code> and <code>latex</code> branches from
 them</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“EX”</td>
 <td>the user is leaving: update <code>.setup/notes/claude.txt</code> and
 the handoff</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“handoff”</td>
 <td>rewrite <code>.setup/ai/handoff.md</code> without leaving</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“start”</td>
 <td>a fresh session: read the handoff and <code>todo.txt</code>, check
 pending pushes, report, and wait</td>

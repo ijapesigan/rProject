@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.96</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.97</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,20 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.97" id="rproject-0097">rProject 0.0.97<a class="anchor" aria-label="anchor" href="#rproject-0097"></a></h2>
+<div class="section level3">
+<h3 id="new-0-0-97">New<a class="anchor" aria-label="anchor" href="#new-0-0-97"></a></h3>
+<ul><li>GitHub primary (spec <code>2026-12-10-github-primary.md</code>): the agent commits and pushes a change set to the private repository after the user’s approval, so there is no upload folder to upload by hand. <code><a href="../reference/Send.html">Send()</a></code> (<code>make send TOPIC=&lt;topic&gt; [FIXUP=TRUE]</code>) commits the log’s files to <code>.verify</code> with the log’s commit message; <code>.setup/scripts/send.sh &lt;image&gt; &lt;topic&gt; [--fixup]</code> runs it on the host: pull, <code>make send</code>, push, <code>make verify RECORD=TRUE</code>. A project with an Overleaf mirror then pulls in Overleaf.</li>
+<li>Clean copies for co-authors: <code><a href="../reference/Share.html">Share()</a></code> (<code>make share FILE=&lt;stem&gt;</code>) puts the <code><a href="../reference/LatexClean.html">LatexClean()</a></code> copy of a manuscript in the share repository (<code>.setup/repo/share-github.md</code>; clone in <code>&lt;work&gt;/share/&lt;project&gt;/</code>), and <code><a href="../reference/SharePull.html">SharePull()</a></code> (<code>make sharepull FILE=&lt;stem&gt; [DONE=TRUE]</code>) writes the co-authors’ edits to <code>.setup/latex/clean/&lt;stem&gt;-incoming/</code> (diff, commits, their version, a latexdiff PDF) and records them as ported. <code>.setup/repo/share-state.tsv</code> holds the share commit each manuscript is in step with; <code><a href="../reference/Share.html">Share()</a></code> refuses while edits are unported. <code>.setup/scripts/share.sh &lt;image&gt; &lt;stem&gt; [share|pull|done]</code> runs them on the host.</li>
+<li>The rules (global <code>AGENTS.md</code>, <code>keywords.md</code>, the project <code>AGENTS.md</code> template): hard rule 2 allows pushes to the private repositories after approval; “send” and the sharing round; upload folders only for projects not yet on 0.0.97.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-0-0-97">Changes<a class="anchor" aria-label="anchor" href="#changes-0-0-97"></a></h3>
+<ul><li>
+<code><a href="../reference/Upload.html">Upload()</a></code> shares its file selection with <code><a href="../reference/Send.html">Send()</a></code> (<code>.UploadListed()</code>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.96" id="rproject-0096">rProject 0.0.96<a class="anchor" aria-label="anchor" href="#rproject-0096"></a></h2>
 <div class="section level3">

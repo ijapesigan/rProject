@@ -1,0 +1,65 @@
+# Share the Clean Copy of a Manuscript (`make share`)
+
+Writes the clean copy of one manuscript with
+[`LatexClean()`](https://ijapesigan.github.io/rProject/reference/LatexClean.md)
+and puts it in the clone of the share repository, in the folder
+`<stem>/`, for the Overleaf project that the co-authors edit. The share
+repository is named in `.setup/repo/share-github.md`; its clone is
+`<work>/share/<project>/`, outside the project. The clean `.tex`, its
+figures and styles, and `bib.bib` are shared; the PDFs, the `.bbl`, and
+the tracked view are not (Overleaf compiles the copy).
+
+## Usage
+
+``` r
+Share(path, file, clone = .ShareDir(path = path), latexclean = TRUE)
+```
+
+## Arguments
+
+- path:
+
+  Path to the project root.
+
+- file:
+
+  Character string. One document (`<stem>`, `<stem>.Rtex`, or
+  `<stem>.tex`).
+
+- clone:
+
+  Character string. Path to the clone of the share repository.
+
+- latexclean:
+
+  Logical. If `TRUE`, run
+  [`LatexClean()`](https://ijapesigan.github.io/rProject/reference/LatexClean.md)
+  first. If `FALSE`, share the existing clean copy.
+
+## Value
+
+Returns the SHA of the share commit invisibly (`NA` when nothing
+changed).
+
+## Details
+
+`Share()` refuses when the share repository changed `<stem>/` after the
+last share or port (`.setup/repo/share-state.tsv`): run
+[`SharePull()`](https://ijapesigan.github.io/rProject/reference/SharePull.md)
+first, port the edits into the source, and mark them with
+`SharePull(done = TRUE)`. It commits but does not push:
+`.setup/scripts/share.sh`, on the host, fetches the clone first and
+pushes after. Then click "Pull GitHub changes into Overleaf" in the
+share project.
+
+## Author
+
+Ivan Jacob Agaloos Pesigan
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+Share(path = getwd(), file = "manuscript")
+} # }
+```
