@@ -11,10 +11,11 @@ maintains (aims, data, notation, co-authors, open issues).
 
 - Name: `{{project}}`
 - Type: {{types}}
-- Private repository: {{private_github}} (Overleaf pushes here)
-- Overleaf project: {{private_overleaf}}
+- Private repository: {{private_github}} (primary: `send.sh` pushes here)
+- Overleaf mirror: {{private_overleaf}} (`none`: no mirror; a manuscript is shared through
+  the share repository in `.setup/repo/share-github.md`, `share.sh`)
 - Public repository: {{public_github}} (`make auto` pushes here)
-- These come from `.setup/repo/` (private). O2G checks the private
+- These come from `.setup/repo/` (private). `make verify` checks the private
   repository; PUB checks the public one.
 - The standards are rProject as pushed, in `$RPROJECT/.verify` (where `RPROJECT` is set). Read its
   `vignettes/structure.Rmd`, `NEWS.md`, and `.setup/ai/specs/` only when a task touches structure.
@@ -43,6 +44,9 @@ maintains (aims, data, notation, co-authors, open issues).
 | `make spec TOPIC=<topic>` | start a spec for a change set |
 | `make log TOPIC=<topic> SUMMARY="..."` | write the change-set log and its file list (`UPDATE=TRUE` refreshes the list) |
 | `make verify RECORD=TRUE` | after the user pushes from Overleaf (O2G): verify and record the push. On Roar, run `bash .setup/scripts/verify.sh` on the host first to pull. |
+| `make send TOPIC=<topic>` | commit the log's files to `.verify`; on the host, `bash .setup/scripts/send.sh <image> <topic>` also pushes and verifies (after the user's approval) |
+| `make share FILE=<stem>` | the clean copy of a manuscript to the share repository; on the host, `bash .setup/scripts/share.sh <image> <stem>` also pushes |
+| `make sharepull FILE=<stem>` | the co-authors' edits in `.setup/latex/clean/<stem>-incoming/`; `DONE=TRUE` once they are ported (`share.sh <image> <stem> pull` / `done`) |
 | `make linked` | compare `.setup/r-dependencies/` with the functions clone |
 | `make auto` | publish to the public repository (checks the remote and the export first) |
 | `make release` | `make all`, the secret scan, then `make auto`; stops at the first failure |
@@ -62,8 +66,8 @@ maintains (aims, data, notation, co-authors, open issues).
 
 ## Overleaf and generated files
 
-- Generated files may stay in Overleaf as regular files; a template change reaches
-  Overleaf with the project's next upload (`Verify()` skips them).
+- Generated files may stay in the private repository and the Overleaf mirror as regular files; a
+  template change reaches them with the project's next send (`Verify()` skips them).
 - Keep the `Makefile`, `project.Rproj`, the `.gitignore` files, and the scripts the project's own build
   uses. Remove only `.setup/scripts/*` except `project.R`.
 - A copy without the `Makefile`: `Rscript -e 'rProject::Template(getwd())'` once, then `make`.
@@ -76,8 +80,8 @@ They are regular files, not links.
 
 - Keep them identical, byte by byte, to the library's files (`cmp`).
 - To change one, change it in the library project first (its own spec, log, and
-  upload folder); then copy it into each project that has it and put the
-  copies in that project's upload folder. The reply and the log name them.
+  send); then copy it into each project that has it and send the copies with
+  that project's next change set. The reply and the log name them.
 - Copy only a library's pushed and verified state.
 - `make linked` compares the files with a local clone (`FUNCTIONS=<path>`).
 

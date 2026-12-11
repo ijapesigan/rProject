@@ -1,7 +1,7 @@
 ---
 title: "rProject: Session"
 author: "Ivan Jacob Agaloos Pesigan"
-date: "2026-12-10 18:47:33 UTC"
+date: "2026-12-10 23:59:15 UTC"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{rProject: Session}
@@ -44,7 +44,7 @@ utils::sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] rProject_0.0.96
+#> [1] rProject_0.0.97
 #> 
 #> loaded via a namespace (and not attached):
 #> [1] compiler_4.6.2 cli_3.6.6.9000 tools_4.6.2    otel_0.3.0     knitr_1.52    
@@ -57,7 +57,7 @@ utils::sessionInfo()
 ``` r
 utils::installed.packages()[, c("Package", "Version")]
 #>                   Package             Version     
-#> rProject          "rProject"          "0.0.96"    
+#> rProject          "rProject"          "0.0.97"    
 #> abind             "abind"             "1.4-8"     
 #> Amelia            "Amelia"            "1.8.3"     
 #> arm               "arm"               "1.15-4"    
@@ -480,7 +480,7 @@ utils::installed.packages()[, c("Package", "Version")]
 #> Socket(s):                               1
 #> Stepping:                                0
 #> Frequency boost:                         enabled
-#> CPU(s) scaling MHz:                      52%
+#> CPU(s) scaling MHz:                      70%
 #> CPU max MHz:                             5060.9761
 #> CPU min MHz:                             1219.5129
 #> BogoMIPS:                                4990.76
@@ -518,7 +518,7 @@ utils::installed.packages()[, c("Package", "Version")]
 
 ```
 #>                total        used        free      shared  buff/cache   available
-#> Mem:            44Gi       3.6Gi        37Gi        14Mi       3.6Gi        40Gi
+#> Mem:            44Gi        24Gi        11Gi        14Mi       9.5Gi        20Gi
 #> Swap:           22Gi          0B        22Gi
-#> Total:          66Gi       3.6Gi        60Gi
+#> Total:          66Gi        24Gi        33Gi
 ```

@@ -236,7 +236,7 @@ lapply(
         testthat::expect_true(
           object = any(
             grepl(
-              pattern = "Overleaf project: not recorded",
+              pattern = "Overleaf mirror: not recorded",
               x = agents,
               fixed = TRUE
             )

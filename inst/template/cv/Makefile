@@ -1,4 +1,4 @@
-.PHONY: project upgrade template tree conform pkg dotfiles aiglobal clean cleanpush cleanpkg cleantinytex cleanproj bib bibrproject tinytex tinytexforce style lint agents sizecheck secretscan verify status spec log fixup upload ai tikz latex pdf latexclean local localforce all cleanall clone release auto
+.PHONY: project upgrade template tree conform pkg dotfiles aiglobal clean cleanpush cleanpkg cleantinytex cleanproj bib bibrproject tinytex tinytexforce style lint agents sizecheck secretscan verify status spec log fixup upload send share sharepull ai tikz latex pdf latexclean local localforce all cleanall clone release auto
 
 project:
 	@echo "\n\nBuilding project...\n\n"
@@ -144,6 +144,24 @@ fixup:
 upload:
 	@echo "\n\nBuilding the upload folder...\n\n"
 	@Rscript -e "rProject::Upload(\"${PWD}\", topic = \"${TOPIC}\", fixup = $(if $(filter TRUE,${FIXUP}),TRUE,FALSE))"
+
+# make send TOPIC=<topic> [FIXUP=TRUE] commits the log's files to the private
+# repository clone (.verify); bash .setup/scripts/send.sh pushes (on the host)
+send:
+	@echo "\n\nCommitting the change set to .verify...\n\n"
+	@Rscript -e "rProject::Send(\"${PWD}\", topic = \"${TOPIC}\", fixup = $(if $(filter TRUE,${FIXUP}),TRUE,FALSE))"
+
+# make share FILE=<stem> puts the clean copy in the share clone
+# (<work>/share/<project>); bash .setup/scripts/share.sh pushes (on the host)
+share:
+	@echo "\n\nSharing the clean copy...\n\n"
+	@Rscript -e "rProject::Share(\"${PWD}\", file = \"$(FILE)\")"
+
+# make sharepull FILE=<stem> [DONE=TRUE] writes the co-authors' edits to
+# .setup/latex/clean/<stem>-incoming/; DONE=TRUE records them as ported
+sharepull:
+	@echo "\n\nReading the share repository...\n\n"
+	@Rscript -e "rProject::SharePull(\"${PWD}\", file = \"$(FILE)\", done = $(if $(filter TRUE,${DONE}),TRUE,FALSE))"
 
 # project AI instructions: AGENTS.md, CLAUDE.md, .github/copilot-instructions.md
 ai:
