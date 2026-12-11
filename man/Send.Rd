@@ -37,6 +37,8 @@ files and the template files that make writes are left out.
 \code{Send()} does not push: SSH keys may not be visible in the container.
 \code{.setup/scripts/send.sh}, on the host, pulls \code{.verify} first, runs
 \verb{make send}, pushes, and runs \verb{make verify RECORD=TRUE}.
+Before it copies anything, \code{Send()} runs \code{\link[=SecretScan]{SecretScan()}} on the listed files
+and stops if one holds a token or is a secret file by its name.
 \code{Send()} refuses when \code{.verify} has changes that are not committed, or
 commits that are not pushed.
 }

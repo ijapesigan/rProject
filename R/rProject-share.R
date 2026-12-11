@@ -90,7 +90,11 @@ Share <- function(path,
     )
     file.copy(from = file.path(clean, i), to = file.path(target, i))
   }
-  .VerifyGit(private = clone, args = c("add", "--all", "--", stem))
+  # forced: a global .gitignore may list PDFs, and the figures are PDFs
+  .VerifyGit(
+    private = clone,
+    args = c("add", "--all", "--force", "--", stem)
+  )
   staged <- .VerifyGit(
     private = clone,
     args = c("diff", "--cached", "--name-only")
