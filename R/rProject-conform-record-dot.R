@@ -130,7 +130,7 @@
     section,
     "",
     "### Files to update in Overleaf (from the upload folder)",
-    paste0("- ", listed[!.ConformLinked(file = listed)]),
+    .LogItem(x = listed[!.ConformLinked(file = listed)]),
     if (any(.ConformLinked(file = listed))) {
       paste0("- refresh the link: ", listed[.ConformLinked(file = listed)])
     },

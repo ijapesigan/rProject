@@ -25,10 +25,12 @@
       paste(missing, collapse = ", ")
     )
   }
-  # a share link grants access: only the project URL belongs here
+  # a share link grants access: only the project URL belongs here, or
+  # "none" (no Overleaf mirror, on purpose)
   overleaf <- info$private_overleaf
   if (
     !is.na(x = overleaf) &&
+      !identical(x = overleaf, y = "none") &&
       !grepl(
         pattern = "^https://www\\.overleaf\\.com/project/[0-9a-f]+/?$",
         x = overleaf

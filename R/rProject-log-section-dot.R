@@ -33,7 +33,7 @@
   bullets <- function(x) {
     ifelse(
       test = length(x = x) > 0L,
-      yes = list(paste("-", x)),
+      yes = list(.LogItem(x = x)),
       no = list("- (none)")
     )[[1]]
   }

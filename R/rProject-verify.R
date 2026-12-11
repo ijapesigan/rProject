@@ -33,7 +33,8 @@
 #'   (`<date>-<project>-<topic>` in the upload folder of [Upload()]) holds
 #'   a file the log does not list, or one that `make project` writes.
 #' - **Repo info:** `.setup/repo/private-overleaf.md` is not an Overleaf
-#'   project URL (for example, a share link, which grants access).
+#'   project URL (for example, a share link, which grants access) or `none`
+#'   (the project has no Overleaf mirror).
 #'   Warning only: a file in `.setup/repo/` is missing,
 #'   `private-github.md` differs from the `.verify` remote,
 #'   or `public-github.md` differs from the repository in `clone.sh`.

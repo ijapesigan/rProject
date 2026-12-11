@@ -11,7 +11,11 @@
 #' `Share()` refuses when the share repository changed `<stem>/` after the
 #' last share or port (`.setup/repo/share-state.tsv`): run [SharePull()]
 #' first, port the edits into the source, and mark them with
-#' `SharePull(done = TRUE)`. It commits but does not push:
+#' `SharePull(done = TRUE)`. After a document is renamed or archived (no
+#' source in `.setup/latex/`), the next `Share()` of any document removes
+#' its old folder, unless the co-authors changed it.
+#'
+#' It commits but does not push:
 #' `.setup/scripts/share.sh`, on the host, fetches the clone first and
 #' pushes after. Then click "Pull GitHub changes into Overleaf" in the
 #' share project.
@@ -90,6 +94,7 @@ Share <- function(path,
     )
     file.copy(from = file.path(clean, i), to = file.path(target, i))
   }
+  gone <- .ShareRenamed(path = path, clone = clone, stem = stem)
   # forced: a global .gitignore may list PDFs, and the figures are PDFs
   .VerifyGit(
     private = clone,
@@ -144,6 +149,9 @@ Share <- function(path,
       )
     }
     .ShareState(path = path, stem = stem, base = sha)
+    for (i in gone) {
+      .ShareState(path = path, stem = i, base = NA_character_)
+    }
     message(
       paste0(
         "\n\nCommitted ",

@@ -36,7 +36,11 @@ outside the project. The clean \code{.tex}, its figures and styles, and
 \code{Share()} refuses when the share repository changed \verb{<stem>/} after the
 last share or port (\code{.setup/repo/share-state.tsv}): run \code{\link[=SharePull]{SharePull()}}
 first, port the edits into the source, and mark them with
-\code{SharePull(done = TRUE)}. It commits but does not push:
+\code{SharePull(done = TRUE)}. After a document is renamed or archived (no
+source in \verb{.setup/latex/}), the next \code{Share()} of any document removes
+its old folder, unless the co-authors changed it.
+
+It commits but does not push:
 \code{.setup/scripts/share.sh}, on the host, fetches the clone first and
 pushes after. Then click "Pull GitHub changes into Overleaf" in the
 share project.

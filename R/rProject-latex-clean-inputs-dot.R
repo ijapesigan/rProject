@@ -4,7 +4,9 @@
 #' project (`.LatexCleanFind()`) with the file's text, so the clean copy is
 #' one `.tex` file; `\include` gets its `\clearpage` before and after.
 #' Inputs of the TeX distribution are left as they are.
-#' Nested inputs are inlined to a depth of ten.
+#' Nested inputs are inlined to a depth of ten. Of a standalone document
+#' (a TikZ figure with its own `\documentclass`) only the body is inlined,
+#' as the `standalone` package does.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
@@ -55,11 +57,30 @@
           if (is.na(x = found)) {
             call
           } else {
+            inner <- paste(
+              readLines(con = found, warn = FALSE, encoding = "UTF-8"),
+              collapse = "\n"
+            )
+            # a standalone document: only its body, as the package does
+            if (
+              grepl(
+                pattern = "(?m)^[^%\n]*\\\\documentclass",
+                x = inner,
+                perl = TRUE
+              )
+            ) {
+              inner <- sub(
+                pattern = paste0(
+                  "(?s)^.*?\\\\begin\\{document\\}[ \t]*\n?",
+                  "(.*)\\\\end\\{document\\}.*$"
+                ),
+                replacement = "\\1",
+                x = inner,
+                perl = TRUE
+              )
+            }
             inner <- .LatexCleanInputs(
-              text = paste(
-                readLines(con = found, warn = FALSE, encoding = "UTF-8"),
-                collapse = "\n"
-              ),
+              text = inner,
               path = path,
               files = files,
               depth = depth + 1L

@@ -35,6 +35,14 @@
     "records", "record", "spec", "image", "template", "note", "notes",
     "generated", "see", "also", "log", "logs"
   )
+  # the first word, or a whole name in backticks (it may hold spaces)
+  first <- function(x) {
+    if (grepl(pattern = "^`[^`]+`", x = x)) {
+      sub(pattern = "^`([^`]+)`.*$", replacement = "\\1", x = x)
+    } else {
+      strsplit(x = x, split = " ", fixed = TRUE)[[1]][1]
+    }
+  }
   file <- character(length = 0)
   action <- character(length = 0)
   for (start in starts) {
@@ -73,18 +81,15 @@
             )
           )
         } else if (grepl(pattern = "^- ", x = lines[i])) {
-          tokens <- strsplit(
-            x = sub(pattern = "^- ", replacement = "", x = lines[i]),
-            split = " "
-          )[[1]]
-          item <- tokens[1]
+          bullet <- sub(pattern = "^- ", replacement = "", x = lines[i])
+          item <- first(x = bullet)
           item_action <- current
           # a label such as "Delete:" or "New:" names the action of the
           # next token; other labels ("Records:", "Spec:") name no file
           label <- tolower(x = sub(pattern = ":$", replacement = "", x = item))
           if (grepl(pattern = ":$", x = item) && label %in% labels) {
             item <- if (label %in% labels_file) {
-              tokens[2]
+              first(x = sub(pattern = "^[^ ]+ *", replacement = "", x = bullet))
             } else {
               NA_character_
             }
@@ -96,7 +101,14 @@
           if (
             current != "skip" &&
               !is.na(x = item) &&
-              grepl(pattern = "^[A-Za-z0-9._][A-Za-z0-9._/-]*$", x = item)
+              (
+                grepl(
+                  pattern = "^[A-Za-z0-9._][A-Za-z0-9._/-]*$",
+                  x = item
+                ) ||
+                  grepl(pattern = "^[A-Za-z0-9._].* .*$", x = item) &&
+                    grepl(pattern = "[./]", x = item)
+              )
           ) {
             file <- c(file, item)
             action <- c(action, item_action)

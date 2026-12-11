@@ -73,7 +73,8 @@ or larger than 50 MB.
 (\verb{<date>-<project>-<topic>} in the upload folder of \code{\link[=Upload]{Upload()}}) holds
 a file the log does not list, or one that \verb{make project} writes.
 \item \strong{Repo info:} \code{.setup/repo/private-overleaf.md} is not an Overleaf
-project URL (for example, a share link, which grants access).
+project URL (for example, a share link, which grants access) or \code{none}
+(the project has no Overleaf mirror).
 Warning only: a file in \verb{.setup/repo/} is missing,
 \code{private-github.md} differs from the \code{.verify} remote,
 or \code{public-github.md} differs from the repository in \code{clone.sh}.
