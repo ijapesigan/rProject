@@ -1,3 +1,9 @@
+# rProject 0.0.104
+
+## Fixes
+
+- A slow test of `LatexClean()` expected no `changes` package in the clean copy; since 0.0.103 the copy loads it again for the co-authors. The test now checks that it does. Only the tests changed.
+
 # rProject 0.0.103
 
 ## New
