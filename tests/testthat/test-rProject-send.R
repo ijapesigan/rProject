@@ -38,6 +38,7 @@ lapply(
       stderr = FALSE
     )
     writeLines(text = "old", con = file.path(private, "gone.R"))
+    writeLines(text = ".setup/logs/", con = file.path(private, ".gitignore"))
     git(private, "add", "--all")
     git(private, "commit", "-q", "-m", "first")
     git(private, "push", "-q", "-u", "origin", "HEAD")
@@ -46,7 +47,8 @@ lapply(
         "# t", "", "## Commit message", "",
         "```", "Change set", "", "- a.R", "",
         "Log: .setup/logs/2026-01-01-topic.md", "```",
-        "", "## Files to update in Overleaf", "", "### New", "- R/a.R", "",
+        "", "## Files to update in Overleaf", "", "### New", "- R/a.R",
+        "- .setup/logs/2026-01-01-topic.md", "",
         "### Delete in Overleaf", "- gone.R"
       ),
       con = file.path(logs, "2026-01-01-topic.md")
@@ -59,10 +61,29 @@ lapply(
         GIT_COMMITTER_EMAIL = "t@t"
       )
     )
+    # a token in a listed file: nothing is copied or committed
+    writeLines(
+      text = paste0("ghp_", strrep(x = "a", times = 36)),
+      con = file.path(path, "R", "a.R")
+    )
+    secret <- tryCatch(
+      expr = suppressMessages(expr = Send(path = path, topic = "topic")),
+      error = conditionMessage
+    )
+    untouched <- !file.exists(file.path(private, "R", "a.R"))
+    writeLines(text = "a", con = file.path(path, "R", "a.R"))
     sha <- suppressMessages(expr = Send(path = path, topic = "topic"))
     body <- system2(
       command = "git",
       args = c("-C", shQuote(string = private), "log", "-1", "--format=%B"),
+      stdout = TRUE
+    )
+    sent <- system2(
+      command = "git",
+      args = c(
+        "-C", shQuote(string = private),
+        "show", "--name-only", "--format="
+      ),
       stdout = TRUE
     )
     again <- suppressMessages(
@@ -76,12 +97,19 @@ lapply(
     testthat::test_that(
       desc = text,
       code = {
+        testthat::expect_match(object = secret, regexp = "Possible secrets")
+        testthat::expect_true(object = untouched)
         testthat::expect_false(object = is.na(x = sha))
         testthat::expect_true(object = file.exists(file.path(private, "R/a.R")))
         testthat::expect_false(
           object = file.exists(file.path(private, "gone.R"))
         )
         testthat::expect_equal(object = body[1], expected = "Change set")
+        # the log is sent although the .gitignore lists its folder
+        testthat::expect_setequal(
+          object = sent,
+          expected = c(".setup/logs/2026-01-01-topic.md", "R/a.R", "gone.R")
+        )
         testthat::expect_true(
           object = "Log: .setup/logs/2026-01-01-topic.md" %in% body
         )

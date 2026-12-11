@@ -9,6 +9,8 @@
 #' `Send()` does not push: SSH keys may not be visible in the container.
 #' `.setup/scripts/send.sh`, on the host, pulls `.verify` first, runs
 #' `make send`, pushes, and runs `make verify RECORD=TRUE`.
+#' Before it copies anything, `Send()` runs [SecretScan()] on the listed files
+#' and stops if one holds a token or is a secret file by its name.
 #' `Send()` refuses when `.verify` has changes that are not committed, or
 #' commits that are not pushed.
 #'
@@ -78,6 +80,7 @@ Send <- function(path,
       call. = FALSE
     )
   }
+  .SendScan(path = path, files = files)
   for (file in files) {
     target <- file.path(private, file)
     dir.create(
@@ -94,7 +97,39 @@ Send <- function(path,
   }
   delete <- listed$delete[file.exists(file.path(private, listed$delete))]
   unlink(x = file.path(private, delete))
-  .VerifyGit(private = private, args = c("add", "--all"))
+  # by name and forced: the .gitignore (which shapes the public export) lists
+  # the private folders, so a plain add skips a new log or spec
+  .VerifyGit(private = private, args = c("add", "--update"))
+  if (length(x = files) > 0L) {
+    .VerifyGit(
+      private = private,
+      args = c("add", "--force", "--", .ShellQuote(x = files))
+    )
+  }
+  untracked <- files[
+    !vapply(
+      X = files,
+      FUN = function(file) {
+        length(
+          x = .VerifyGit(
+            private = private,
+            args = c("ls-files", "--", .ShellQuote(x = file))
+          )
+        ) > 0L
+      },
+      FUN.VALUE = logical(length = 1L)
+    )
+  ]
+  if (length(x = untracked) > 0L) {
+    stop(
+      paste0(
+        "\n\ngit did not add: ",
+        paste(untracked, collapse = ", "),
+        "\n\n"
+      ),
+      call. = FALSE
+    )
+  }
   staged <- .VerifyGit(
     private = private,
     args = c("diff", "--cached", "--name-only")

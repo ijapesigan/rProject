@@ -28,6 +28,11 @@ lapply(
     run("init", "-q", "--bare", shQuote(string = origin))
     clone <- file.path(root, "share", "proj")
     run("clone", "-q", shQuote(string = origin), shQuote(string = clone))
+    # figures are shared although git is told to ignore PDFs
+    writeLines(
+      text = "*.pdf",
+      con = file.path(clone, ".git", "info", "exclude")
+    )
     push <- function() {
       run("-C", shQuote(string = clone), "push", "-q", "-u", "origin", "HEAD")
     }
@@ -36,7 +41,11 @@ lapply(
     )
     push()
     shared <- sort(
-      x = list.files(path = file.path(clone, "ms"), recursive = TRUE)
+      x = system2(
+        command = "git",
+        args = c("-C", shQuote(string = clone), "ls-files"),
+        stdout = TRUE
+      )
     )
     # a co-author edits in Overleaf (a commit in another clone)
     other <- file.path(root, "other")
@@ -76,7 +85,7 @@ lapply(
       code = {
         testthat::expect_equal(
           object = shared,
-          expected = c("bib.bib", "figures/f.pdf", "ms.tex")
+          expected = c("ms/bib.bib", "ms/figures/f.pdf", "ms/ms.tex")
         )
         testthat::expect_equal(
           object = .ShareState(path = path, stem = "ms"),
