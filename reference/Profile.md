@@ -1,6 +1,9 @@
 # Setup `.Rprofile`
 
-Setup `.Rprofile`
+Writes `.Rprofile` for every project, with or without a `DESCRIPTION`,
+so that `.library` comes first in
+[`.libPaths()`](https://rdrr.io/r/base/libPaths.html) and `make` runs
+the project's rProject, not the one in the image.
 
 ## Usage
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## rProject 0.0.101
+
+### Fixes
+
+- [`Profile()`](https://ijapesigan.github.io/rProject/reference/Profile.md)
+  writes `.Rprofile` for every project. Without a `DESCRIPTION`
+  (`lib-*`, `docker-*`, the CV) it wrote none, so `make` ran the
+  rProject in the image, not the one in the project’s `.library`.
+- The docker template includes `send.sh`, which `make send` needs.
+- `verify.sh` puts `.verify` on the default branch of the private
+  repository. `send.sh` stopped when the clone was on no branch.
+- `make-install.R`, `make-project.R`, and three texHelper files have one
+  argument per line, so
+  [`Lint()`](https://ijapesigan.github.io/rProject/reference/Lint.md)
+  passes on them in the projects, and `make lint` does not rewrite them.
+
 ## rProject 0.0.100
 
 ### New

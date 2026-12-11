@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.100</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.101</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,19 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.101" id="rproject-00101">rProject 0.0.101<a class="anchor" aria-label="anchor" href="#rproject-00101"></a></h2>
+<div class="section level3">
+<h3 id="fixes-0-0-101">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-101"></a></h3>
+<ul><li>
+<code><a href="../reference/Profile.html">Profile()</a></code> writes <code>.Rprofile</code> for every project. Without a <code>DESCRIPTION</code> (<code>lib-*</code>, <code>docker-*</code>, the CV) it wrote none, so <code>make</code> ran the rProject in the image, not the one in the project’s <code>.library</code>.</li>
+<li>The docker template includes <code>send.sh</code>, which <code>make send</code> needs.</li>
+<li>
+<code>verify.sh</code> puts <code>.verify</code> on the default branch of the private repository. <code>send.sh</code> stopped when the clone was on no branch.</li>
+<li>
+<code>make-install.R</code>, <code>make-project.R</code>, and three texHelper files have one argument per line, so <code><a href="../reference/Lint.html">Lint()</a></code> passes on them in the projects, and <code>make lint</code> does not rewrite them.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.100" id="rproject-00100">rProject 0.0.100<a class="anchor" aria-label="anchor" href="#rproject-00100"></a></h2>
 <div class="section level3">
