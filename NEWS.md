@@ -1,3 +1,16 @@
+# rProject 0.0.104
+
+## Fixes
+
+- A slow test of `LatexClean()` expected no `changes` package in the clean copy; since 0.0.103 the copy loads it again for the co-authors. The test now checks that it does. Only the tests changed.
+
+# rProject 0.0.103
+
+## New
+
+- The clean copy of a document (`LatexClean()`, `Share()`) keeps notes for the co-authors: a line that holds only a comment starting with `NOTE` (`% NOTE (Ivan): ...`) stays whole, in the clean and the tracked copy. Its text is not read as markup, so a note can name `\added` or `\todo`. All other comments are dropped as before.
+- The clean copy of a document that loads `changes`, `todonotes`, or `rproject-revision` loads `changes` and `todonotes` again, with their default settings, so that the co-authors' `\added`, `\deleted`, `\replaced`, and `\todo` compile in the share project. The copy compiled only without them.
+
 # rProject 0.0.102
 
 ## New

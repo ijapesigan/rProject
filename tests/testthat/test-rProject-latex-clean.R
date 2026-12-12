@@ -83,9 +83,12 @@ lapply(
           object = dir.exists(paths = file.path(clean, "testProject-other"))
         )
         tex <- readLines(con = file.path(folder, "testProject-paper.tex"))
+        # the notes and the deletion are gone; changes and todonotes are
+        # loaded again, for the co-authors' markup
         testthat::expect_false(
-          object = any(grepl(pattern = "note|changes|gone", x = tex))
+          object = any(grepl(pattern = "a (private )?note|gone", x = tex))
         )
+        testthat::expect_true(object = "\\usepackage{changes}" %in% tex)
         testthat::expect_true(
           object = any(
             grepl(

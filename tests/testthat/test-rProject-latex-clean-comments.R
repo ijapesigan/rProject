@@ -28,6 +28,27 @@ lapply(
       }
     )
     testthat::test_that(
+      desc = paste(text, "keeps notes for the co-authors whole"),
+      code = {
+        testthat::expect_equal(
+          object = .LatexCleanComments(
+            lines = c(
+              "% NOTE (Ivan): read \\added{this} first.",
+              "  %NOTE: indented",
+              "% NOTES are not notes",
+              "% a NOTE in the middle",
+              "text % NOTE trailing"
+            )
+          ),
+          expected = c(
+            "% NOTE (Ivan): read \\added{this} first.",
+            "  %NOTE: indented",
+            "text %"
+          )
+        )
+      }
+    )
+    testthat::test_that(
       desc = paste(text, "keeps verbatim environments"),
       code = {
         testthat::expect_equal(

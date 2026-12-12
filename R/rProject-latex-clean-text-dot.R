@@ -2,12 +2,16 @@
 #'
 #' `view = "clean"`: drops the revision-support block (from
 #' `% begin revision support` to `% end revision support`) and the lines
-#' that redefine `\added`, `\deleted`, or `\replaced`, strips the comments,
+#' that redefine `\added`, `\deleted`, or `\replaced`, strips the comments
+#' (a note for the co-authors, `% NOTE ...`, stays whole and untouched),
 #' writes the page numbers of a response letter (`.LatexCleanLetter()`),
 #' accepts the tracked changes (`.LatexCleanResolve()`), with the added text
 #' in blue (`\new{...}`, see `.LatexCleanBlue()`), and drops the
 #' `changes`, `todonotes`, and `rproject-revision` packages and the
-#' `\marginparwidth` setting. It stops if any markup is left, or if a
+#' `\marginparwidth` setting; when the source loaded them, `changes` and
+#' `todonotes` are loaded again with their default settings, so that the
+#' co-authors can mark edits and notes (`.LatexCleanCoauthor()`). It stops
+#' if any markup is left, or if a
 #' document with added text has a `\new` of its own.
 #'
 #' `view = "tracked"`: keeps the markup, switches the view to tracked
@@ -35,6 +39,15 @@
   redefine <- paste0(
     "(?m)^[ \t]*\\\\renewcommand",
     "\\{\\\\(added|deleted|replaced)\\}.*\n"
+  )
+  # does the source load the revision packages (read before the revision
+  # support block is dropped)?
+  revision <- grepl(
+    pattern = paste0(
+      "\\\\usepackage(\\[[^]]*\\])?\\{([^}]*[,/ \t])?",
+      "(changes|todonotes|rproject-revision)[ \t]*[,}]"
+    ),
+    x = text
   )
   if (view == "clean") {
     text <- gsub(
@@ -69,6 +82,15 @@
   lines <- .LatexCleanComments(
     lines = strsplit(x = text, split = "\n", fixed = TRUE)[[1]]
   )
+  # notes for the co-authors (`% NOTE ...`) stay as they are: set aside, so
+  # that their text is not read as markup, and put back at the end
+  note_index <- grep(
+    pattern = "^[[:space:]]*%[[:space:]]*NOTE([^A-Za-z]|$)",
+    x = lines
+  )
+  notes <- lines[note_index]
+  holders <- paste0("%rProjectNote", seq_along(along.with = note_index), "%")
+  lines[note_index] <- holders
   text <- paste(lines, collapse = "\n")
   if (view == "tracked") {
     sub(
@@ -153,6 +175,17 @@
       replacement = "\n\n",
       x = text
     )
+    # the copy is for co-authors: when the source loaded the revision
+    # packages, load changes and todonotes again, with their default
+    # settings, so that their \added, \deleted, \replaced, and \todo compile
+    if (revision) {
+      text <- sub(
+        pattern = "\\begin{document}",
+        replacement = .LatexCleanCoauthor(),
+        x = text,
+        fixed = TRUE
+      )
+    }
     left <- regmatches(
       x = text,
       m = gregexpr(
@@ -171,6 +204,14 @@
           paste(unique(x = left), collapse = ", ")
         ),
         call. = FALSE
+      )
+    }
+    for (k in seq_along(along.with = notes)) {
+      text <- sub(
+        pattern = holders[k],
+        replacement = notes[k],
+        x = text,
+        fixed = TRUE
       )
     }
     text

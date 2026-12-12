@@ -37,7 +37,7 @@ lapply(
               "\\documentclass{article}",
               "\\usepackage{amsmath}",
               "\\usepackage[final]{booktabs}",
-              paste0(.LatexCleanBlue(), "\\begin{document}"),
+              paste0(.LatexCleanBlue(), .LatexCleanCoauthor()),
               "a \\new{b}.",
               "",
               "d",
@@ -98,6 +98,53 @@ lapply(
         testthat::expect_error(
           object = .LatexCleanText(text = "a \\added b", view = "clean"),
           regexp = "expected"
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "clean: loads the packages for the co-authors"),
+      code = {
+        support <- paste0(
+          "% begin revision support\n",
+          "\\usepackage[clean]{.setup/latex/sty/rproject-revision}\n",
+          "% end revision support\n",
+          "\\begin{document}\na \\added{b}."
+        )
+        testthat::expect_true(
+          object = grepl(
+            pattern = .LatexCleanCoauthor(),
+            x = .LatexCleanText(text = support, view = "clean"),
+            fixed = TRUE
+          )
+        )
+        testthat::expect_false(
+          object = grepl(
+            pattern = "usepackage{changes}",
+            x = .LatexCleanText(
+              text = "\\usepackage{mychanges}\n\\begin{document}\na",
+              view = "clean"
+            ),
+            fixed = TRUE
+          )
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "clean: keeps notes for the co-authors whole"),
+      code = {
+        plain <- paste0(
+          "\\begin{document}\n",
+          "% NOTE (Ivan): use \\added{...} or \\todo{...}; {unbalanced\n",
+          "% private\n",
+          "a \\new{x}\\deleted{b}."
+        )
+        testthat::expect_equal(
+          object = .LatexCleanText(text = plain, view = "clean"),
+          expected = paste0(
+            "\\begin{document}\n",
+            "% NOTE (Ivan): use \\added{...} or \\todo{...}; {unbalanced\n",
+            "a \\new{x}."
+          )
         )
       }
     )
