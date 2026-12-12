@@ -15,7 +15,7 @@ returned copy, to be ported into the source."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.104</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.105</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,7 +89,10 @@ If <code>FALSE</code>, convert the existing clean copy.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The text, citations (APA), reference list, equations, tables, figures
 (as PNG, TikZ pictures too), and the numbers of cross-references are
-kept; the blue of added text is only in the PDF. The layout is simple:
+kept; the blue of added text is only in the PDF. The notes for the
+co-authors (lines <code>% NOTE (name): ...</code>, which <code><a href="LatexClean.html">LatexClean()</a></code> keeps) become
+Word comments by that name on the next paragraph; <code><a href="WordPull.html">WordPull()</a></code> leaves
+them out of its list. The layout is simple:
 double spaced, with the tables and figures where the source has them.
 An apa7 document in journal mode (<code>jou</code>) is
 converted in manuscript mode (<code>man</code>), also in the PDF next to the Word

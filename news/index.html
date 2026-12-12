@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.104</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.105</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,15 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.105" id="rproject-00105">rProject 0.0.105<a class="anchor" aria-label="anchor" href="#rproject-00105"></a></h2>
+<div class="section level3">
+<h3 id="new-0-0-105">New<a class="anchor" aria-label="anchor" href="#new-0-0-105"></a></h3>
+<ul><li>
+<code><a href="../reference/Share.html">Share()</a></code> (<code>share.sh &lt;image&gt; &lt;stem&gt;</code>) also shares the Word copy (<code><a href="../reference/LatexWord.html">LatexWord()</a></code>) and its PDF, in <code>&lt;stem&gt;/word/</code> of the share repository, for co-authors who edit in Word. Both are made at every share, from the same clean copy; the share stops before it commits when the Word copy is not complete. <code>share.sh &lt;image&gt; &lt;stem&gt; noword</code> (the environment variable <code>RPROJECT_SHARE_WORD=FALSE</code>) shares without them. <code><a href="../reference/SharePull.html">SharePull()</a></code> and the check in <code><a href="../reference/Share.html">Share()</a></code> ignore <code>word/</code>: a returned Word copy goes through <code><a href="../reference/WordPull.html">WordPull()</a></code>.</li>
+<li>The Word copy writes the notes for the co-authors (<code>% NOTE (name): ...</code> lines) as Word comments by that name, on the next paragraph; consecutive lines of one author make one comment. <code><a href="../reference/WordPull.html">WordPull()</a></code> leaves those comments out of its list.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.104" id="rproject-00104">rProject 0.0.104<a class="anchor" aria-label="anchor" href="#rproject-00104"></a></h2>
 <div class="section level3">

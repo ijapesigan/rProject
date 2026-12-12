@@ -19,7 +19,7 @@ bib.bib are shared; the PDFs, the .bbl, and the tracked view are not
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.104</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.105</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,13 @@ outside the project. The clean <code>.tex</code>, its figures and styles, and
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">Share</span><span class="op">(</span><span class="va">path</span>, <span class="va">file</span>, clone <span class="op">=</span> <span class="fu">.ShareDir</span><span class="op">(</span>path <span class="op">=</span> <span class="va">path</span><span class="op">)</span>, latexclean <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">Share</span><span class="op">(</span></span>
+<span>  <span class="va">path</span>,</span>
+<span>  <span class="va">file</span>,</span>
+<span>  clone <span class="op">=</span> <span class="fu">.ShareDir</span><span class="op">(</span>path <span class="op">=</span> <span class="va">path</span><span class="op">)</span>,</span>
+<span>  latexclean <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  word <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -91,6 +97,13 @@ Path to the clone of the share repository.</p></dd>
 If <code>TRUE</code>, run <code><a href="LatexClean.html">LatexClean()</a></code> first.
 If <code>FALSE</code>, share the existing clean copy.</p></dd>
 
+
+<dt id="arg-word">word<a class="anchor" aria-label="anchor" href="#arg-word"></a></dt>
+<dd><p>Logical.
+If <code>TRUE</code>, share the Word copy and its PDF in <code>&lt;stem&gt;/word/</code>.
+If <code>NULL</code> (the default), <code>TRUE</code> unless the environment variable
+<code>RPROJECT_SHARE_WORD</code> is <code>FALSE</code> (<code>share.sh &lt;image&gt; &lt;stem&gt; noword</code>).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -99,7 +112,13 @@ If <code>FALSE</code>, share the existing clean copy.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>Share()</code> refuses when the share repository changed <code>&lt;stem&gt;/</code> after the
+    <p>With <code>word = TRUE</code> (the default), <code>Share()</code> also writes the Word copy
+(<code><a href="LatexWord.html">LatexWord()</a></code>) and puts it with its PDF in <code>&lt;stem&gt;/word/</code>, for
+co-authors who edit in Word; both are made at every share, from the same
+clean copy. It stops before it commits when the Word copy is not
+complete. The folder <code>word/</code> is not an edit to port: <code><a href="SharePull.html">SharePull()</a></code> and the
+check below ignore it.</p>
+<p><code>Share()</code> refuses when the share repository changed <code>&lt;stem&gt;/</code> after the
 last share or port (<code>.setup/repo/share-state.tsv</code>): run <code><a href="SharePull.html">SharePull()</a></code>
 first, port the edits into the source, and mark them with
 <code>SharePull(done = TRUE)</code>. After a document is renamed or archived (no

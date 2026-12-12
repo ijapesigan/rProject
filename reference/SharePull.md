@@ -6,7 +6,11 @@ with the commit the working copy of the manuscript is in step with
 `.setup/latex/clean/<stem>-incoming/` (private): `commits.txt` (who
 changed what, and when), `incoming.diff` (the changes to `<stem>/`),
 `new/` (the co-authors' version), and `new/<stem>-latexdiff.tex` with
-its PDF when it compiles (the changes marked by latexdiff).
+its PDF when it compiles (the changes marked by latexdiff). The Word
+copy in `<stem>/word/`
+([`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md))
+is left out: a returned Word copy goes through
+[`WordPull()`](https://ijapesigan.github.io/rProject/reference/WordPull.md).
 
 ## Usage
 

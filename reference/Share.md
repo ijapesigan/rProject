@@ -12,7 +12,13 @@ the tracked view are not (Overleaf compiles the copy).
 ## Usage
 
 ``` r
-Share(path, file, clone = .ShareDir(path = path), latexclean = TRUE)
+Share(
+  path,
+  file,
+  clone = .ShareDir(path = path),
+  latexclean = TRUE,
+  word = NULL
+)
 ```
 
 ## Arguments
@@ -36,12 +42,27 @@ Share(path, file, clone = .ShareDir(path = path), latexclean = TRUE)
   [`LatexClean()`](https://ijapesigan.github.io/rProject/reference/LatexClean.md)
   first. If `FALSE`, share the existing clean copy.
 
+- word:
+
+  Logical. If `TRUE`, share the Word copy and its PDF in `<stem>/word/`.
+  If `NULL` (the default), `TRUE` unless the environment variable
+  `RPROJECT_SHARE_WORD` is `FALSE` (`share.sh <image> <stem> noword`).
+
 ## Value
 
 Returns the SHA of the share commit invisibly (`NA` when nothing
 changed).
 
 ## Details
+
+With `word = TRUE` (the default), `Share()` also writes the Word copy
+([`LatexWord()`](https://ijapesigan.github.io/rProject/reference/LatexWord.md))
+and puts it with its PDF in `<stem>/word/`, for co-authors who edit in
+Word; both are made at every share, from the same clean copy. It stops
+before it commits when the Word copy is not complete. The folder `word/`
+is not an edit to port:
+[`SharePull()`](https://ijapesigan.github.io/rProject/reference/SharePull.md)
+and the check below ignore it.
 
 `Share()` refuses when the share repository changed `<stem>/` after the
 last share or port (`.setup/repo/share-state.tsv`): run

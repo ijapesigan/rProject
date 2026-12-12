@@ -39,7 +39,11 @@ Returns the path of the list
 
 An edit in a table or to a number is flagged, since R may write it:
 change it in the R code. Edits to formatting and images, and replies to
-comments, are not listed.
+comments, are not listed. Nor are the comments that came from the notes
+for the co-authors
+([`LatexWord()`](https://ijapesigan.github.io/rProject/reference/LatexWord.md)):
+those in the copy that was sent, or with the author and text of a note
+in the clean copy.
 
 ## Author
 
