@@ -9,7 +9,8 @@ lapply(
         GIT_AUTHOR_NAME = "t",
         GIT_AUTHOR_EMAIL = "t@t",
         GIT_COMMITTER_NAME = "t",
-        GIT_COMMITTER_EMAIL = "t@t"
+        GIT_COMMITTER_EMAIL = "t@t",
+        RPROJECT_SHARE_WORD = "FALSE"
       )
     )
     root <- tempfile(pattern = "share")
@@ -117,4 +118,115 @@ lapply(
     unlink(x = root, recursive = TRUE)
   },
   text = "test-rProject-share"
+)
+
+## ---- test-rProject-share-word
+lapply(
+  X = 1,
+  FUN = function(i,
+                 text) {
+    testthat::skip_if(condition = !nzchar(x = Sys.which(names = "git")))
+    withr::local_envvar(
+      .new = c(
+        GIT_AUTHOR_NAME = "t",
+        GIT_AUTHOR_EMAIL = "t@t",
+        GIT_COMMITTER_NAME = "t",
+        GIT_COMMITTER_EMAIL = "t@t",
+        RPROJECT_SHARE_WORD = NA
+      )
+    )
+    root <- tempfile(pattern = "share")
+    path <- file.path(root, "proj")
+    clean <- file.path(path, ".setup", "latex", "clean")
+    dir.create(path = file.path(clean, "ms"), recursive = TRUE)
+    writeLines(text = "one", con = file.path(clean, "ms", "ms.tex"))
+    # LatexWord() needs pandoc and LaTeX: its output, as it writes it
+    testthat::local_mocked_bindings(
+      LatexWord = function(path,
+                           file,
+                           latexclean) {
+        out <- file.path(path, ".setup", "latex", "clean", "ms-word")
+        dir.create(
+          path = file.path(out, "versions"),
+          showWarnings = FALSE,
+          recursive = TRUE
+        )
+        writeLines(text = "docx", con = file.path(out, "ms.docx"))
+        writeLines(text = "pdf", con = file.path(out, "ms.pdf"))
+        writeLines(text = "report", con = file.path(out, "report.txt"))
+        invisible(x = file.path(out, "ms.docx"))
+      }
+    )
+    run <- function(...) {
+      system2(command = "git", args = c(...), stdout = FALSE, stderr = FALSE)
+    }
+    files <- function(dir) {
+      sort(
+        x = system2(
+          command = "git",
+          args = c("-C", shQuote(string = dir), "ls-files"),
+          stdout = TRUE
+        )
+      )
+    }
+    origin <- file.path(root, "origin.git")
+    run("init", "-q", "--bare", shQuote(string = origin))
+    clone <- file.path(root, "share", "proj")
+    run("clone", "-q", shQuote(string = origin), shQuote(string = clone))
+    push <- function() {
+      run("-C", shQuote(string = clone), "push", "-q", "-u", "origin", "HEAD")
+    }
+    suppressMessages(
+      expr = Share(path = path, file = "ms", clone = clone, latexclean = FALSE)
+    )
+    push()
+    shared <- files(dir = clone)
+    # a co-author replaces the Word copy in Overleaf: not an edit to port
+    other <- file.path(root, "other")
+    run("clone", "-q", shQuote(string = origin), shQuote(string = other))
+    writeLines(text = "edited", con = file.path(other, "ms", "word", "ms.docx"))
+    run("-C", shQuote(string = other), "commit", "-q", "-am", "word")
+    run("-C", shQuote(string = other), "push", "-q")
+    run("-C", shQuote(string = clone), "fetch", "-q")
+    run("-C", shQuote(string = clone), "reset", "-q", "--hard", "@{upstream}")
+    incoming <- suppressMessages(
+      expr = SharePull(path = path, file = "ms", clone = clone)
+    )
+    writeLines(text = "two", con = file.path(clean, "ms", "ms.tex"))
+    again <- suppressMessages(
+      expr = Share(path = path, file = "ms", clone = clone, latexclean = FALSE)
+    )
+    push()
+    docx <- readLines(con = file.path(clone, "ms", "word", "ms.docx"))
+    withr::local_envvar(.new = c(RPROJECT_SHARE_WORD = "FALSE"))
+    writeLines(text = "three", con = file.path(clean, "ms", "ms.tex"))
+    suppressMessages(
+      expr = Share(path = path, file = "ms", clone = clone, latexclean = FALSE)
+    )
+    testthat::test_that(
+      desc = text,
+      code = {
+        testthat::expect_equal(
+          object = shared,
+          expected = c("ms/ms.tex", "ms/word/ms.docx", "ms/word/ms.pdf")
+        )
+        testthat::expect_length(
+          object = readLines(con = file.path(incoming, "commits.txt")),
+          n = 0L
+        )
+        testthat::expect_false(
+          object = dir.exists(paths = file.path(incoming, "new", "word"))
+        )
+        testthat::expect_equal(object = nchar(x = again), expected = 40L)
+        # made fresh at the share, over the co-author's file
+        testthat::expect_equal(object = docx, expected = "docx")
+        testthat::expect_equal(
+          object = files(dir = clone),
+          expected = "ms/ms.tex"
+        )
+      }
+    )
+    unlink(x = root, recursive = TRUE)
+  },
+  text = "test-rProject-share-word"
 )

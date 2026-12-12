@@ -10,7 +10,9 @@
 #'
 #' An edit in a table or to a number is flagged, since R may write it: change
 #' it in the R code. Edits to formatting and images, and replies to
-#' comments, are not listed.
+#' comments, are not listed. Nor are the comments that came from the notes
+#' for the co-authors ([LatexWord()]): those in the copy that was sent, or
+#' with the author and text of a note in the clean copy.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
@@ -57,7 +59,80 @@ WordPull <- function(path,
       no = ""
     )
   }
+  versions <- sort(
+    x = list.files(
+      path = file.path(out, "versions"),
+      pattern = "\\.docx$",
+      full.names = TRUE
+    ),
+    decreasing = TRUE
+  )
+  if (length(x = versions) > 0L) {
+    back <- .WordRead(docx = docx, changes = "reject")$text
+    sent <- lapply(
+      X = versions,
+      FUN = function(version) {
+        .WordRead(docx = version, changes = "accept")$text
+      }
+    )
+    # the copy that was sent: the fewest paragraphs that differ
+    distance <- vapply(
+      X = sent,
+      FUN = function(text) {
+        length(x = setdiff(x = text, y = back)) +
+          length(x = setdiff(x = back, y = text))
+      },
+      FUN.VALUE = integer(length = 1L)
+    )
+    best <- which.min(x = distance)
+    compared <- paste0("Compared with `", basename(path = versions[best]), "`.")
+    untracked <- .WordUntracked(sent = sent[[best]], back = back)
+  } else {
+    compared <- "No copy in `versions/`: edits without Track Changes not read."
+    untracked <- character(length = 0L)
+  }
   marked <- .WordRead(docx = docx, changes = "all")
+  # comments that came from the notes for the co-authors (LatexWord()):
+  # in the copy that was sent, or notes in the clean copy
+  key <- function(author,
+                  text) {
+    paste(
+      tolower(x = author),
+      gsub(pattern = "[^[:alnum:]]", replacement = "", x = tolower(x = text))
+    )
+  }
+  notes <- character(length = 0L)
+  tex <- file.path(path, ".setup", "latex", "clean", stem, paste0(stem, ".tex"))
+  if (file.exists(tex)) {
+    found <- .LatexWordNotes(
+      text = paste(readLines(con = tex, warn = FALSE), collapse = "\n")
+    )
+    notes <- key(author = found$author, text = found$text)
+  }
+  if (length(x = versions) > 0L) {
+    sent_edits <- do.call(
+      what = rbind,
+      args = .WordRead(docx = versions[best], changes = "all")$edits
+    )
+    if (!is.null(x = sent_edits)) {
+      sent_edits <- sent_edits[sent_edits$type == "comment", , drop = FALSE]
+      notes <- c(notes, key(author = sent_edits$author, text = sent_edits$text))
+    }
+  }
+  marked$edits <- lapply(
+    X = marked$edits,
+    FUN = function(edits) {
+      if (!is.null(x = edits)) {
+        note <- edits$type == "comment" &
+          key(author = edits$author, text = edits$text) %in% notes
+        edits <- edits[!note, , drop = FALSE]
+        if (nrow(x = edits) == 0L) {
+          edits <- NULL
+        }
+      }
+      edits
+    }
+  )
   edited <- which(
     x = !vapply(
       X = marked$edits,
@@ -102,38 +177,6 @@ WordPull <- function(path,
       paste(">", marked$text[i]),
       ""
     )
-  }
-  versions <- sort(
-    x = list.files(
-      path = file.path(out, "versions"),
-      pattern = "\\.docx$",
-      full.names = TRUE
-    ),
-    decreasing = TRUE
-  )
-  if (length(x = versions) > 0L) {
-    back <- .WordRead(docx = docx, changes = "reject")$text
-    sent <- lapply(
-      X = versions,
-      FUN = function(version) {
-        .WordRead(docx = version, changes = "accept")$text
-      }
-    )
-    # the copy that was sent: the fewest paragraphs that differ
-    distance <- vapply(
-      X = sent,
-      FUN = function(text) {
-        length(x = setdiff(x = text, y = back)) +
-          length(x = setdiff(x = back, y = text))
-      },
-      FUN.VALUE = integer(length = 1L)
-    )
-    best <- which.min(x = distance)
-    compared <- paste0("Compared with `", basename(path = versions[best]), "`.")
-    untracked <- .WordUntracked(sent = sent[[best]], back = back)
-  } else {
-    compared <- "No copy in `versions/`: edits without Track Changes not read."
-    untracked <- character(length = 0L)
   }
   name <- sub(
     pattern = "\\.docx$",

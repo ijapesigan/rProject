@@ -4,7 +4,13 @@
 \alias{Share}
 \title{Share the Clean Copy of a Manuscript (\verb{make share})}
 \usage{
-Share(path, file, clone = .ShareDir(path = path), latexclean = TRUE)
+Share(
+  path,
+  file,
+  clone = .ShareDir(path = path),
+  latexclean = TRUE,
+  word = NULL
+)
 }
 \arguments{
 \item{path}{Path to the project root.}
@@ -18,6 +24,11 @@ Path to the clone of the share repository.}
 \item{latexclean}{Logical.
 If \code{TRUE}, run \code{\link[=LatexClean]{LatexClean()}} first.
 If \code{FALSE}, share the existing clean copy.}
+
+\item{word}{Logical.
+If \code{TRUE}, share the Word copy and its PDF in \verb{<stem>/word/}.
+If \code{NULL} (the default), \code{TRUE} unless the environment variable
+\code{RPROJECT_SHARE_WORD} is \code{FALSE} (\verb{share.sh <image> <stem> noword}).}
 }
 \value{
 Returns the SHA of the share commit invisibly
@@ -33,6 +44,13 @@ outside the project. The clean \code{.tex}, its figures and styles, and
 (Overleaf compiles the copy).
 }
 \details{
+With \code{word = TRUE} (the default), \code{Share()} also writes the Word copy
+(\code{\link[=LatexWord]{LatexWord()}}) and puts it with its PDF in \verb{<stem>/word/}, for
+co-authors who edit in Word; both are made at every share, from the same
+clean copy. It stops before it commits when the Word copy is not
+complete. The folder \verb{word/} is not an edit to port: \code{\link[=SharePull]{SharePull()}} and the
+check below ignore it.
+
 \code{Share()} refuses when the share repository changed \verb{<stem>/} after the
 last share or port (\code{.setup/repo/share-state.tsv}): run \code{\link[=SharePull]{SharePull()}}
 first, port the edits into the source, and mark them with

@@ -20,6 +20,8 @@ lapply(
       "\\author{Ann Lee}",
       "\\begin{document}",
       "\\maketitle",
+      "% NOTE (Ann): Check \\added{this}",
+      "% NOTE (Ann): and 50%.",
       "See Table~\\ref{tab:a} and Equation~\\ref{eq:a}.",
       "\\begin{equation}\\label{eq:a} a = b \\end{equation}",
       "\\begin{table}\\caption{Cap}\\label{tab:a}",
@@ -63,6 +65,24 @@ lapply(
           )
         )
         testthat::expect_true(object = any(read$table))
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "writes the notes as a Word comment"),
+      code = {
+        edits <- do.call(
+          what = rbind,
+          args = .WordRead(docx = docx, changes = "all")$edits
+        )
+        testthat::expect_equal(object = edits$type, expected = "comment")
+        testthat::expect_equal(object = edits$author, expected = "Ann")
+        testthat::expect_equal(
+          object = edits$text,
+          expected = "Check \\added{this} and 50%."
+        )
+        testthat::expect_false(
+          object = any(grepl(pattern = "Check", x = read$text, fixed = TRUE))
+        )
       }
     )
     testthat::test_that(

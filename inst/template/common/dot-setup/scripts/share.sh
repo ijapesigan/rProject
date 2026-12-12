@@ -3,19 +3,20 @@
 # Share the clean copy of a manuscript with the co-authors, through the
 # share repository (.setup/repo/share-github.md) and its Overleaf project.
 # Run it on the host, in the project, where SSH keys work:
-#   bash .setup/scripts/share.sh <image> <stem> [share|pull|done]
-# share (default): make share FILE=<stem> (LatexClean, commit), then push;
-#   then click "Pull GitHub changes into Overleaf" in the share project.
+#   bash .setup/scripts/share.sh <image> <stem> [share|noword|pull|done]
+# share (default): make share FILE=<stem> (LatexClean, the Word copy and its
+#   PDF in <stem>/word/, commit), then push; then click "Pull GitHub changes
+#   into Overleaf" in the share project. noword: the same, without word/.
 # pull: after "Push Overleaf changes to GitHub", make sharepull FILE=<stem>
 #   (the edits in .setup/latex/clean/<stem>-incoming/).
 # done: after the edits are ported, make sharepull FILE=<stem> DONE=TRUE.
 # The clone is <work>/share/<project>, outside the project.
-# For co-authors who do not use LaTeX: make word FILE=<stem>, in the container.
+# A Word copy that comes back: make wordpull FILE=<stem> DOCX=<file>.
 
 set -Eeuo pipefail
 
 if [[ $# -lt 2 ]]; then
-  sed -n '3,12p' "$0" >&2
+  sed -n '3,14p' "$0" >&2
   exit 2
 fi
 image="$1"
@@ -41,8 +42,12 @@ binds=(-B "${HOME}/work:$(readlink -f "${HOME}/work")")
 if [[ -d /scratch/ibp5092 ]]; then
   binds+=(-B /scratch/ibp5092)
 fi
+envs=()
+if [[ "${action}" == "noword" ]]; then
+  envs=(--env RPROJECT_SHARE_WORD=FALSE)
+fi
 run() {
-  apptainer exec "${binds[@]}" "${image}" "$@"
+  apptainer exec "${binds[@]}" ${envs[@]+"${envs[@]}"} "${image}" "$@"
 }
 
 # the clone, at the share repository's head
@@ -57,7 +62,7 @@ else
 fi
 
 case "${action}" in
-  share)
+  share | noword)
     run make share FILE="${stem}"
     if git -C "${clone}" rev-parse -q --verify '@{upstream}' > /dev/null &&
       [[ -z "$(git -C "${clone}" log --oneline '@{upstream}..HEAD')" ]]; then
@@ -75,7 +80,7 @@ case "${action}" in
     run make sharepull FILE="${stem}" DONE=TRUE
     ;;
   *)
-    echo "share.sh: action must be share, pull, or done" >&2
+    echo "share.sh: action must be share, noword, pull, or done" >&2
     exit 2
     ;;
 esac
