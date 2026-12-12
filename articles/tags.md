@@ -1,6 +1,6 @@
 # Library Tags
 
-    ## Ignoring entry 'Pesigan-2022'  (line15777) because:
+    ## Ignoring entry 'Pesigan-2022'  (line15844) because:
     ##  A bibentry of bibtype 'PhdThesis' has to specify the fields: school, year
 
 |  | key | annotation | keywords |
@@ -31,6 +31,7 @@
 | Quenouille-1956 | Quenouille-1956 | jackknife | NULL |
 | Wolfowitz-1952 | Wolfowitz-1952 | wald | NULL |
 | Browne-1969 | Browne-1969 | NULL | NULL |
+| Culver-1966 | Culver-1966 | NULL | NULL |
 | Darlington-1968 | Darlington-1968 | regression, standardized-regression | NULL |
 | Duncan-1969 | Duncan-1969 | NULL | NULL |
 | Goodman-1960 | Goodman-1960 | mediation, mediation-delta | NULL |
@@ -65,6 +66,7 @@
 | Nesselroade-Cable-1974 | Nesselroade-Cable-1974 | NULL | NULL |
 | Osborne-Suddick-1972 | Osborne-Suddick-1972 | NULL | NULL |
 | Pearson-Please-1975 | Pearson-Please-1975 | nonnormality | NULL |
+| Phillips-1973 | Phillips-1973 | NULL | NULL |
 | Rubin-1976 | Rubin-1976 | NULL | NULL |
 | Sampson-1974 | Sampson-1974 | regression, regression-stochastic-regressors | NULL |
 | VanLoan-1978 | VanLoan-1978 | NULL | NULL |
@@ -212,6 +214,7 @@
 | Fay-1994 | Fay-1994 | missing, missing-mi | NULL |
 | Graf-Alf-1999 | Graf-Alf-1999 | correlation | NULL |
 | Greenland-Maclure-Schlesselman-etal-1991 | Greenland-Maclure-Schlesselman-etal-1991 | regression, standardized-regression | NULL |
+| Hamerle-Nagl-Singer-1991 | Hamerle-Nagl-Singer-1991 | NULL | NULL |
 | Harwell-Stone-Hsu-etal-1996 | Harwell-Stone-Hsu-etal-1996 | simulation, simulation-design | NULL |
 | Headrick-Sawilowsky-1999 | Headrick-Sawilowsky-1999 | simulation, simulation-nonnormal | NULL |
 | Hernandez-Ramirez-Sanchez-1997 | Hernandez-Ramirez-Sanchez-1997 | sem, sem-adf, sem-gls | NULL |
@@ -897,6 +900,7 @@
 | Zhang-Browne-2010 | Zhang-Browne-2010 | NULL | NULL |
 | Zhang-Pesigan-Kahler-etal-2019 | Zhang-Pesigan-Kahler-etal-2019 | NULL | NULL |
 | Zhang-Wang-2013 | Zhang-Wang-2013 | mediation, mediation-missing, mediation-bootstrap | mediation analysis, missing data, MI, TS-ML, bootstrap, auxiliary variables |
+| Zygalakis-2011 | Zygalakis-2011 | NULL | NULL |
 | AmericanEducationalResearchAssociation-AmericanPsychologicalAssociation-NationalCouncilonMeasurementinEducation-2014 | AmericanEducationalResearchAssociation-AmericanPsychologicalAssociation-NationalCouncilonMeasurementinEducation-2014 | reporting, reporting-standards | NULL |
 | AmericanPsychologicalAssociation-2010 | AmericanPsychologicalAssociation-2010 | reporting, reporting-standards | NULL |
 | Best-Wolf-2015 | Best-Wolf-2015 | causal, causal-book | NULL |
@@ -1130,6 +1134,7 @@
 | Savalei-Rosseel-2022 | Savalei-Rosseel-2022 | NULL | incomplete data, nonnormal data, robust corrections, software implementation |
 | Schneider-Junghaenel-2023 | Schneider-Junghaenel-2023 | NULL | NULL |
 | Schouten-Vink-2021 | Schouten-Vink-2021 | missing | NULL |
+| Schurz-2024 | Schurz-2024 | NULL | NULL |
 | Shao-Ong-2026 | Shao-Ong-2026 | NULL | NULL |
 | Shaygan-Karami-2020 | Shaygan-Karami-2020 | NULL | NULL |
 | Sladekova-Poupa-Field-2026 | Sladekova-Poupa-Field-2026 | NULL | NULL |
@@ -1187,6 +1192,8 @@
 | Pesigan-2026a | Pesigan-2026a | r, r-package | NULL |
 | Pesigan-2026b | Pesigan-2026b | r, r-package | NULL |
 | Pesigan-2026c | Pesigan-2026c | osf, emotion | NULL |
+| Pesigan-2026d | Pesigan-2026d | r, r-package | NULL |
+| Pesigan-2026e | Pesigan-2026e | r, r-package | NULL |
 | RCoreTeam-2021 | RCoreTeam-2021 | r, r-manual | NULL |
 | RCoreTeam-2022 | RCoreTeam-2022 | r, r-manual | NULL |
 | RCoreTeam-2023 | RCoreTeam-2023 | r, r-manual | NULL |
