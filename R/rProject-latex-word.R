@@ -8,7 +8,10 @@
 #'
 #' The text, citations (APA), reference list, equations, tables, figures
 #' (as PNG, TikZ pictures too), and the numbers of cross-references are
-#' kept; the blue of added text is only in the PDF. The layout is simple:
+#' kept; the blue of added text is only in the PDF. The notes for the
+#' co-authors (lines `% NOTE (name): ...`, which [LatexClean()] keeps) become
+#' Word comments by that name on the next paragraph; [WordPull()] leaves
+#' them out of its list. The layout is simple:
 #' double spaced, with the tables and figures where the source has them.
 #' An apa7 document in journal mode (`jou`) is
 #' converted in manuscript mode (`man`), also in the PDF next to the Word
@@ -88,6 +91,8 @@ LatexWord <- function(path,
   )
   missing <- attr(x = text, which = "missing")
   text <- .LatexWordFigures(text = text, folder = work)
+  # the notes for the co-authors (% NOTE lines) as Word comments
+  text <- .LatexWordComments(text = text)
   attr(x = text, which = "missing") <- missing
   writeLines(
     text = enc2utf8(x = text),

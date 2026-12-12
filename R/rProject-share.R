@@ -8,6 +8,13 @@
 #' `bib.bib` are shared; the PDFs, the `.bbl`, and the tracked view are not
 #' (Overleaf compiles the copy).
 #'
+#' With `word = TRUE` (the default), `Share()` also writes the Word copy
+#' ([LatexWord()]) and puts it with its PDF in `<stem>/word/`, for
+#' co-authors who edit in Word; both are made at every share, from the same
+#' clean copy. It stops before it commits when the Word copy is not
+#' complete. The folder `word/` is not an edit to port: [SharePull()] and the
+#' check below ignore it.
+#'
 #' `Share()` refuses when the share repository changed `<stem>/` after the
 #' last share or port (`.setup/repo/share-state.tsv`): run [SharePull()]
 #' first, port the edits into the source, and mark them with
@@ -30,6 +37,10 @@
 #' @param latexclean Logical.
 #'   If `TRUE`, run [LatexClean()] first.
 #'   If `FALSE`, share the existing clean copy.
+#' @param word Logical.
+#'   If `TRUE`, share the Word copy and its PDF in `<stem>/word/`.
+#'   If `NULL` (the default), `TRUE` unless the environment variable
+#'   `RPROJECT_SHARE_WORD` is `FALSE` (`share.sh <image> <stem> noword`).
 #' @return Returns the SHA of the share commit invisibly
 #'   (`NA` when nothing changed).
 #' @examples
@@ -40,15 +51,22 @@
 Share <- function(path,
                   file,
                   clone = .ShareDir(path = path),
-                  latexclean = TRUE) {
+                  latexclean = TRUE,
+                  word = NULL) {
   path <- normalizePath(path = path)
+  if (is.null(x = word)) {
+    word <- Sys.getenv(x = "RPROJECT_SHARE_WORD") != "FALSE"
+  }
   stem <- .ShareStem(file = file)
   clone <- .ShareClone(clone = clone)
   base <- .ShareState(path = path, stem = stem)
   if (!is.na(x = base)) {
     changed <- .VerifyGit(
       private = clone,
-      args = c("diff", "--name-only", base, "@{upstream}", "--", stem)
+      args = c(
+        "diff", "--name-only", base, "@{upstream}", "--", stem,
+        .ShellQuote(x = paste0(":(exclude)", stem, "/word"))
+      )
     )
     if (length(x = changed) > 0L) {
       stop(
@@ -79,6 +97,9 @@ Share <- function(path,
       call. = FALSE
     )
   }
+  if (word) {
+    LatexWord(path = path, file = stem, latexclean = FALSE)
+  }
   files <- list.files(path = clean, recursive = TRUE, all.files = TRUE)
   skip <- grepl(pattern = "\\.(bbl|zip)$", x = files) |
     files %in% paste0(stem, ".pdf") |
@@ -93,6 +114,20 @@ Share <- function(path,
       recursive = TRUE
     )
     file.copy(from = file.path(clean, i), to = file.path(target, i))
+  }
+  if (word) {
+    from <- file.path(
+      path,
+      ".setup",
+      "latex",
+      "clean",
+      paste0(stem, "-word")
+    )
+    dir.create(path = file.path(target, "word"), showWarnings = FALSE)
+    file.copy(
+      from = file.path(from, paste0(stem, c(".docx", ".pdf"))),
+      to = file.path(target, "word")
+    )
   }
   gone <- .ShareRenamed(path = path, clone = clone, stem = stem)
   # forced: a global .gitignore may list PDFs, and the figures are PDFs

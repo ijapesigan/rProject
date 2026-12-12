@@ -1,3 +1,10 @@
+# rProject 0.0.105
+
+## New
+
+- `Share()` (`share.sh <image> <stem>`) also shares the Word copy (`LatexWord()`) and its PDF, in `<stem>/word/` of the share repository, for co-authors who edit in Word. Both are made at every share, from the same clean copy; the share stops before it commits when the Word copy is not complete. `share.sh <image> <stem> noword` (the environment variable `RPROJECT_SHARE_WORD=FALSE`) shares without them. `SharePull()` and the check in `Share()` ignore `word/`: a returned Word copy goes through `WordPull()`.
+- The Word copy writes the notes for the co-authors (`% NOTE (name): ...` lines) as Word comments by that name, on the next paragraph; consecutive lines of one author make one comment. `WordPull()` leaves those comments out of its list.
+
 # rProject 0.0.104
 
 ## Fixes

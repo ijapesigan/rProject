@@ -9,7 +9,8 @@ lapply(
         GIT_AUTHOR_NAME = "t",
         GIT_AUTHOR_EMAIL = "t@t",
         GIT_COMMITTER_NAME = "t",
-        GIT_COMMITTER_EMAIL = "t@t"
+        GIT_COMMITTER_EMAIL = "t@t",
+        RPROJECT_SHARE_WORD = "FALSE"
       )
     )
     root <- tempfile(pattern = "share-pull")

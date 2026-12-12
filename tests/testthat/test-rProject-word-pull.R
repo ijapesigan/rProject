@@ -48,9 +48,25 @@ lapply(
           "[Why?]",
           by(type = "comment-start"),
           "Two[]{.comment-end id=\"1\"} terms here."
+        ),
+        "",
+        paste0(
+          "[Paid how much?]",
+          sub(
+            pattern = "id=\"1\"",
+            replacement = "id=\"2\"",
+            x = by(type = "comment-start")
+          ),
+          "At[]{.comment-end id=\"2\"} all."
         )
       ),
       docx = back
+    )
+    # a note for the co-authors in the clean copy: its comment is not listed
+    dir.create(path = file.path(root, ".setup", "latex", "clean", "ms"))
+    writeLines(
+      text = c("% NOTE (Ann): Paid how", "% NOTE (Ann): much?", "Text."),
+      con = file.path(root, ".setup", "latex", "clean", "ms", "ms.tex")
     )
     target <- suppressMessages(
       expr = WordPull(path = root, file = "ms", docx = back)
@@ -80,6 +96,12 @@ lapply(
           object = has(pattern = "> One {--old--}{++new 5++} text.")
         )
         testthat::expect_true(object = has(pattern = "(Intro)"))
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "leaves out the comments from the notes"),
+      code = {
+        testthat::expect_false(object = has(pattern = "Paid how much?"))
       }
     )
     testthat::test_that(
