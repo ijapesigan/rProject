@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.102</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.104</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,21 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.104" id="rproject-00104">rProject 0.0.104<a class="anchor" aria-label="anchor" href="#rproject-00104"></a></h2>
+<div class="section level3">
+<h3 id="fixes-0-0-104">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-104"></a></h3>
+<ul><li>A slow test of <code><a href="../reference/LatexClean.html">LatexClean()</a></code> expected no <code>changes</code> package in the clean copy; since 0.0.103 the copy loads it again for the co-authors. The test now checks that it does. Only the tests changed.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.103" id="rproject-00103">rProject 0.0.103<a class="anchor" aria-label="anchor" href="#rproject-00103"></a></h2>
+<div class="section level3">
+<h3 id="new-0-0-103">New<a class="anchor" aria-label="anchor" href="#new-0-0-103"></a></h3>
+<ul><li>The clean copy of a document (<code><a href="../reference/LatexClean.html">LatexClean()</a></code>, <code><a href="../reference/Share.html">Share()</a></code>) keeps notes for the co-authors: a line that holds only a comment starting with <code>NOTE</code> (<code>% NOTE (Ivan): ...</code>) stays whole, in the clean and the tracked copy. Its text is not read as markup, so a note can name <code>\added</code> or <code>\todo</code>. All other comments are dropped as before.</li>
+<li>The clean copy of a document that loads <code>changes</code>, <code>todonotes</code>, or <code>rproject-revision</code> loads <code>changes</code> and <code>todonotes</code> again, with their default settings, so that the co-authors’ <code>\added</code>, <code>\deleted</code>, <code>\replaced</code>, and <code>\todo</code> compile in the share project. The copy compiled only without them.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.102" id="rproject-00102">rProject 0.0.102<a class="anchor" aria-label="anchor" href="#rproject-00102"></a></h2>
 <div class="section level3">
