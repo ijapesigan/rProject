@@ -1,3 +1,19 @@
+# rProject 0.0.107
+
+## New
+
+- `.setup/scripts/pub.sh <set>` (rProject only; sets `lib`, `cran`, `devel`, `docker`, `rproject`, `sif`, `all`) publishes the changed projects of a set from their private repositories on the local machine's Slurm queue (keyword "pub <set>"). The projects come from `.setup/ai/repos.md`; a project is built only when a file its public export keeps changed since the public repository's newest commit. Each one is a Slurm job (`.setup/scripts/pub-job.sh`): `make clean` (`CLEAN=0` skips it), `make project`, lint, for packages `make build` (R CMD check, failing on a warning) and `make docs`, the secret scan, and `make auto`'s steps; an export with nothing to commit is a skip. The public CI builds the LaTeX, pkgdown, Quarto, coverage, and the images from `make clean`. Then it waits for Make Project on each push and, per set, rebuilds rProject's bibliographies (`lib`), waits for the images (`docker`) or `make all` (`cran`, `devel`), runs `build-rproject.sh` (`rproject`), or builds `docs.sif` (`sif`). `--dry-run` lists the selection.
+
+## Removed
+
+- `.setup/scripts/build-lib.sh` (Roar): "build lib" is now "pub lib" (`pub.sh lib`; `--bib-only` for the bibliographies only).
+
+# rProject 0.0.106
+
+## Fixes
+
+- The house check `file-name` failed in CI on every copy in `R/` of a library in `.setup/r-dependencies/<lib>/` (processLM: 22 files), because the public export leaves out those folders. `Dependencies()` (`make`) now writes the library names to `.setup/r-dependencies/libs.txt` and keeps it in the export (the folder's `.gitignore` becomes `*`, `*/`, `!libs.txt`); the check reads the names from the folders and from `libs.txt`. A project with libraries sends the two files with its next change set.
+
 # rProject 0.0.105
 
 ## New
