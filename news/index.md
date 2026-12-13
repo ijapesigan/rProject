@@ -1,5 +1,23 @@
 # Changelog
 
+## rProject 0.0.108
+
+### Changed
+
+- CRAN workflow templates (`check-standard`, `check-full`,
+  `check-oldrel`, `test-coverage`, `rhub-2-memory`): the lock’s snapshot
+  pins packages on Linux only (`use-public-rspm` too); Windows and macOS
+  install CRAN’s binaries, as CRAN users do. A package whose
+  `SystemRequirements` names GSL gets `brew install gsl` on macOS and
+  RcppGSL before the other dependencies on Windows (dynr’s
+  `configure.win` calls it; RcppGSL links Rtools’ GSL).
+  `Config/rProject/ci-ignore` in `DESCRIPTION` lists pak refs for
+  packages that some R versions cannot install
+  (`dynr=?ignore-before-r=4.5.0`); the checks then run with
+  `_R_CHECK_FORCE_SUGGESTS_=false`. A matrix row below the package’s
+  `Depends: R (>= x)` skips its install and check. Spec
+  `2026-12-13-ci-soft-dependencies`.
+
 ## rProject 0.0.107
 
 ### New

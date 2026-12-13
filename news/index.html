@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.107</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.108</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,13 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.108" id="rproject-00108">rProject 0.0.108<a class="anchor" aria-label="anchor" href="#rproject-00108"></a></h2>
+<div class="section level3">
+<h3 id="changed-0-0-108">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-108"></a></h3>
+<ul><li>CRAN workflow templates (<code>check-standard</code>, <code>check-full</code>, <code>check-oldrel</code>, <code>test-coverage</code>, <code>rhub-2-memory</code>): the lock’s snapshot pins packages on Linux only (<code>use-public-rspm</code> too); Windows and macOS install CRAN’s binaries, as CRAN users do. A package whose <code>SystemRequirements</code> names GSL gets <code>brew install gsl</code> on macOS and RcppGSL before the other dependencies on Windows (dynr’s <code>configure.win</code> calls it; RcppGSL links Rtools’ GSL). <code>Config/rProject/ci-ignore</code> in <code>DESCRIPTION</code> lists pak refs for packages that some R versions cannot install (<code>dynr=?ignore-before-r=4.5.0</code>); the checks then run with <code>_R_CHECK_FORCE_SUGGESTS_=false</code>. A matrix row below the package’s <code>Depends: R (&gt;= x)</code> skips its install and check. Spec <code>2026-12-13-ci-soft-dependencies</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.107" id="rproject-00107">rProject 0.0.107<a class="anchor" aria-label="anchor" href="#rproject-00107"></a></h2>
 <div class="section level3">
