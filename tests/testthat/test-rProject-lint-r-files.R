@@ -40,6 +40,25 @@ lapply(
         unlink(x = dirname(path = root), recursive = TRUE)
       }
     )
+    testthat::test_that(
+      desc = paste(text, "passes a locked copy named only in libs.txt"),
+      code = {
+        # the public export: libs.txt without the <lib> folders
+        root <- .TestLintProject(
+          files = list(
+            ".setup/r-dependencies/libs.txt" = c("wald"),
+            "R/wald-ci-wald-dot.R" = c("y <- 1"),
+            "R/x.R" = c("y <- 1")
+          )
+        )
+        rows <- .LintRFiles(path = root)
+        testthat::expect_identical(
+          object = rows$file[rows$rule == "file-name"],
+          expected = "R/x.R"
+        )
+        unlink(x = dirname(path = root), recursive = TRUE)
+      }
+    )
   },
   text = "test-rProject-lint-r-files"
 )

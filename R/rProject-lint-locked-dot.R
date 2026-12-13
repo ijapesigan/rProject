@@ -17,6 +17,14 @@
       )
     )
   )
+  # the public export keeps only .setup/r-dependencies/libs.txt (written by
+  # Dependencies()), not the <lib> folders
+  libs_file <- file.path(path, ".setup", "r-dependencies", "libs.txt")
+  if (file.exists(libs_file)) {
+    libs <- unique(
+      x = c(libs, trimws(x = readLines(con = libs_file, warn = FALSE)))
+    )
+  }
   libs <- libs[nzchar(x = libs)]
   by_name <- vapply(
     X = basename(path = files),

@@ -95,6 +95,43 @@ lapply(
       }
     )
     testthat::test_that(
+      desc = paste(text, "writes libs.txt and keeps it in the export"),
+      code = {
+        root <- .TestProject()
+        package <- read.dcf(
+          file = file.path(root, "DESCRIPTION"),
+          fields = "Package"
+        )[[1]]
+        deps <- file.path(root, ".setup", "r-dependencies")
+        for (lib in c("wald", "linearAlgebra", package)) {
+          dir.create(path = file.path(deps, lib), recursive = TRUE)
+          writeLines(
+            text = "x <- 1",
+            con = file.path(deps, lib, paste0(lib, "-x.R"))
+          )
+        }
+        writeLines(text = c("*", "*/"), con = file.path(deps, ".gitignore"))
+        Dependencies(path = root)
+        testthat::expect_identical(
+          object = readLines(con = file.path(deps, "libs.txt")),
+          expected = c("linearAlgebra", "wald")
+        )
+        testthat::expect_identical(
+          object = readLines(con = file.path(deps, ".gitignore")),
+          expected = c("*", "*/", "!libs.txt")
+        )
+        unlink(
+          x = file.path(deps, c("wald", "linearAlgebra")),
+          recursive = TRUE
+        )
+        Dependencies(path = root)
+        testthat::expect_false(
+          object = file.exists(file.path(deps, "libs.txt"))
+        )
+        unlink(x = dirname(path = root), recursive = TRUE)
+      }
+    )
+    testthat::test_that(
       desc = paste(text, "skips folders that are not packages"),
       code = {
         root <- .TestProject(description = FALSE)

@@ -3,6 +3,9 @@
 #' Replaces the copies in `R`: a helper renamed or deleted in
 #' `.setup/r-dependencies/<set>` does not stay in `R` as `<set>-*.R`.
 #' A set named after the package is left alone (the package's own files).
+#' Writes the names of the other sets to `.setup/r-dependencies/libs.txt`,
+#' the one file of the folder kept in the public export, so that the house
+#' checks in CI know the locked copies in `R`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
@@ -33,6 +36,9 @@ Dependencies <- function(path) {
       all.files = TRUE,
       recursive = TRUE
     )
+    if (dir.exists(paths = file.path(path, ".setup", "r-dependencies"))) {
+      .DependenciesLibs(path = path)
+    }
     if (length(x = deps) > 0) {
       .DependenciesClean(path = path)
       file.copy(
