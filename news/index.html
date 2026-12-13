@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.105</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.107</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,26 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.107" id="rproject-00107">rProject 0.0.107<a class="anchor" aria-label="anchor" href="#rproject-00107"></a></h2>
+<div class="section level3">
+<h3 id="new-0-0-107">New<a class="anchor" aria-label="anchor" href="#new-0-0-107"></a></h3>
+<ul><li>
+<code>.setup/scripts/pub.sh &lt;set&gt;</code> (rProject only; sets <code>lib</code>, <code>cran</code>, <code>devel</code>, <code>docker</code>, <code>rproject</code>, <code>sif</code>, <code>all</code>) publishes the changed projects of a set from their private repositories on the local machine’s Slurm queue (keyword “pub <set>”). The projects come from <code>.setup/ai/repos.md</code>; a project is built only when a file its public export keeps changed since the public repository’s newest commit. Each one is a Slurm job (<code>.setup/scripts/pub-job.sh</code>): <code>make clean</code> (<code>CLEAN=0</code> skips it), <code>make project</code>, lint, for packages <code>make build</code> (R CMD check, failing on a warning) and <code>make docs</code>, the secret scan, and <code>make auto</code>’s steps; an export with nothing to commit is a skip. The public CI builds the LaTeX, pkgdown, Quarto, coverage, and the images from <code>make clean</code>. Then it waits for Make Project on each push and, per set, rebuilds rProject’s bibliographies (<code>lib</code>), waits for the images (<code>docker</code>) or <code>make all</code> (<code>cran</code>, <code>devel</code>), runs <code>build-rproject.sh</code> (<code>rproject</code>), or builds <code>docs.sif</code> (<code>sif</code>). <code>--dry-run</code> lists the selection.</set></li>
+</ul></div>
+<div class="section level3">
+<h3 id="removed-0-0-107">Removed<a class="anchor" aria-label="anchor" href="#removed-0-0-107"></a></h3>
+<ul><li>
+<code>.setup/scripts/build-lib.sh</code> (Roar): “build lib” is now “pub lib” (<code>pub.sh lib</code>; <code>--bib-only</code> for the bibliographies only).</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.106" id="rproject-00106">rProject 0.0.106<a class="anchor" aria-label="anchor" href="#rproject-00106"></a></h2>
+<div class="section level3">
+<h3 id="fixes-0-0-106">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-0-106"></a></h3>
+<ul><li>The house check <code>file-name</code> failed in CI on every copy in <code>R/</code> of a library in <code>.setup/r-dependencies/&lt;lib&gt;/</code> (processLM: 22 files), because the public export leaves out those folders. <code><a href="../reference/Dependencies.html">Dependencies()</a></code> (<code>make</code>) now writes the library names to <code>.setup/r-dependencies/libs.txt</code> and keeps it in the export (the folder’s <code>.gitignore</code> becomes <code>*</code>, <code>*/</code>, <code>!libs.txt</code>); the check reads the names from the folders and from <code>libs.txt</code>. A project with libraries sends the two files with its next change set.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.105" id="rproject-00105">rProject 0.0.105<a class="anchor" aria-label="anchor" href="#rproject-00105"></a></h2>
 <div class="section level3">

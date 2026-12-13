@@ -2,7 +2,10 @@
 
 Replaces the copies in `R`: a helper renamed or deleted in
 `.setup/r-dependencies/<set>` does not stay in `R` as `<set>-*.R`. A set
-named after the package is left alone (the package's own files).
+named after the package is left alone (the package's own files). Writes
+the names of the other sets to `.setup/r-dependencies/libs.txt`, the one
+file of the folder kept in the public export, so that the house checks
+in CI know the locked copies in `R`.
 
 ## Usage
 
