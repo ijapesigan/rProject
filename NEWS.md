@@ -1,3 +1,13 @@
+# rProject 0.0.110
+
+## New
+
+- `LibInbox()` scans an inbox of full texts, `.bib`, and `.ris` files against the `lib-*` entries and writes a table of actions; `LibInboxFile()` files the approved rows (a dry run unless `write = TRUE`). `rp lib-inbox` and the keyword "lib inbox". Spec `2026-12-14-lib-inbox`.
+
+## Changed
+
+- `LibAdd()` takes arXiv DOIs (DataCite), never overwrites an entry file, and cleans Crossref records: line breaks and tags in titles, XML entities, missing given names, people listed twice, names in capitals, and a book's year `number` and first `edition`.
+
 # rProject 0.0.109
 
 ## New
