@@ -1,7 +1,8 @@
 # Add an Entry to the lib-\* Library from a DOI
 
-Drafts a biblatex entry from the DOI's Crossref record, in the house
-layout, and names the repository and file it belongs in:
+Drafts a biblatex entry from the DOI's Crossref record (DataCite's for
+an arXiv DOI), in the house layout, and names the repository and file it
+belongs in:
 
 ## Usage
 
@@ -38,7 +39,7 @@ LibAdd(doi, root, key = NULL, title = NULL, fields = NULL, write = FALSE)
 
   Logical. If `TRUE`, write the file and run
   [`LibCheck()`](https://ijapesigan.github.io/rProject/reference/LibCheck.md)
-  on its repository.
+  on its repository. An existing file is never overwritten.
 
 ## Value
 

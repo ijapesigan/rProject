@@ -1,5 +1,25 @@
 # Changelog
 
+## rProject 0.0.110
+
+### New
+
+- [`LibInbox()`](https://ijapesigan.github.io/rProject/reference/LibInbox.md)
+  scans an inbox of full texts, `.bib`, and `.ris` files against the
+  `lib-*` entries and writes a table of actions;
+  [`LibInboxFile()`](https://ijapesigan.github.io/rProject/reference/LibInboxFile.md)
+  files the approved rows (a dry run unless `write = TRUE`).
+  `rp lib-inbox` and the keyword “lib inbox”. Spec
+  `2026-12-14-lib-inbox`.
+
+### Changed
+
+- [`LibAdd()`](https://ijapesigan.github.io/rProject/reference/LibAdd.md)
+  takes arXiv DOIs (DataCite), never overwrites an entry file, and
+  cleans Crossref records: line breaks and tags in titles, XML entities,
+  missing given names, people listed twice, names in capitals, and a
+  book’s year `number` and first `edition`.
+
 ## rProject 0.0.109
 
 ### New

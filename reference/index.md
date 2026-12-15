@@ -145,6 +145,12 @@
 - [`LibFullTextReport()`](https://ijapesigan.github.io/rProject/reference/LibFullTextReport.md)
   : Report the Full Texts Missing from the lib-\* Library
 
+- [`LibInbox()`](https://ijapesigan.github.io/rProject/reference/LibInbox.md)
+  : Scan an Inbox of Full Texts for the lib-\* Library
+
+- [`LibInboxFile()`](https://ijapesigan.github.io/rProject/reference/LibInboxFile.md)
+  : File the Approved Rows of an Inbox Table
+
 - [`LibPaths()`](https://ijapesigan.github.io/rProject/reference/LibPaths.md)
   :
 
