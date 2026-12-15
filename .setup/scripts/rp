@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# rProject's scripted routines: rp <command> runs rp-<command>.sh.
+# Run it from the verified clone, so that only sent code runs.
+# Usage: bash .verify/.setup/scripts/rp <command> [argument ...]
+set -Eeuo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+command="${1:-}"
+[[ $# -gt 0 ]] && shift
+
+if [[ ! "${command}" =~ ^[a-z][a-z-]*$ || "${command}" == "common" ||
+  ! -f "${here}/rp-${command}.sh" ]]; then
+  echo "usage: rp <command> [argument ...]; commands:" >&2
+  for f in "${here}"/rp-*.sh; do
+    name="${f##*/rp-}"
+    [[ "${name}" == "common.sh" ]] || echo "  ${name%.sh}" >&2
+  done
+  exit 2
+fi
+
+exec bash "${here}/rp-${command}.sh" "$@"

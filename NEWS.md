@@ -1,3 +1,13 @@
+# rProject 0.0.109
+
+## New
+
+- `.setup/scripts/rp <command>` (rProject only), run from `.verify`: `rp start` prints the start report (pull, detached runs, handoff, to-do list, repository status), and `rp status` takes short project names and sets and only reads. Script-first rule in the global instructions. Specs `2026-12-14-rp` and `2026-12-14-lib-inbox` (draft).
+
+## Changed
+
+- `repo-status.sh` takes `RP_ROOT`, the project, when it runs from another folder.
+
 # rProject 0.0.108
 
 ## Changed
