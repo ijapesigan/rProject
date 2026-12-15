@@ -109,7 +109,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          R -q -e 'if (!require("pak")) install.packages("pak", repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s", .Platform$pkgType, R.Version()$os, R.Version()$arch))'
+          R -q -e 'if (!identical(utils::packageDescription("pak")$Repository, "CRAN")) install.packages("pak", repos = "https://cloud.r-project.org")'
           R -q -e 'pak::pkg_install(c("deps::.", "any::rcmdcheck"), dependencies = TRUE)'
 
       - name: R-CMD-check
@@ -182,7 +182,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          R -q -e 'if (!require("pak")) install.packages("pak", repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s", .Platform$pkgType, R.Version()$os, R.Version()$arch))'
+          R -q -e 'if (!identical(utils::packageDescription("pak")$Repository, "CRAN")) install.packages("pak", repos = "https://cloud.r-project.org")'
           R -q -e 'pak::pkg_install(c("deps::.", "any::rcmdcheck"), dependencies = TRUE)'
 
       - name: R-CMD-check
@@ -207,7 +207,7 @@ jobs:
       - name: Check
         run: |
           cat > rhub-check.sh <<'EOF'
-          R -q -e 'if (!require("pak")) install.packages("pak", repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s", .Platform$pkgType, R.Version()$os, R.Version()$arch))'
+          R -q -e 'if (!identical(utils::packageDescription("pak")$Repository, "CRAN")) install.packages("pak", repos = "https://cloud.r-project.org")'
           R -q -e 'pak::pkg_install(c("deps::.", "any::rcmdcheck"), dependencies = TRUE)'
           R CMD build .
           R CMD check --no-manual ./*.tar.gz

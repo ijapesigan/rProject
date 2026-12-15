@@ -1,3 +1,15 @@
+# rProject 0.0.113
+
+## Changed
+
+- The rhub workflows install pak from CRAN first unless the installed pak is already the CRAN copy (it was a development or r-lib build): pak is in rProject's `Imports`, so its plan rebuilt a pak that was not the CRAN copy while it ran, and some jobs failed with a corrupt `pak.rdb`. Spec `2026-12-15-rhub-pak-self`.
+
+# rProject 0.0.112
+
+## New
+
+- Every spec has `Date: YYYY-MM-DD. Status: <word>` on line 3, with the word `draft`, `approved`, `done`, `shelved`, or `dropped`. `.setup/scripts/spec-status.sh` lists the open specs (`draft`, `approved`, or no valid word); `rp start` shows the count. `Spec()` writes the line with `draft`. One pass over the 166 specs, against the logs and this file; the undecided ones are listed for the user. Spec `2026-12-15-spec-status`.
+
 # rProject 0.0.111
 
 ## Changed
