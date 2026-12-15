@@ -1,3 +1,9 @@
+# rProject 0.0.111
+
+## Changed
+
+- The rhub workflows replace a development pak before pak installs the dependencies: the `valgrind` job of the memory checks failed when pak replaced itself (`pak.rdb` is corrupt). Spec `2026-12-14-rhub-pak`.
+
 # rProject 0.0.110
 
 ## New

@@ -101,7 +101,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          R -q -e 'if (!require("pak")) install.packages("pak", repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s", .Platform$pkgType, R.Version()$os, R.Version()$arch))'
+          # a development pak replaces itself mid-install (corrupt pak.rdb): first
+          R -q -e 'if (!require("pak") || length(unclass(packageVersion("pak"))[[1]]) > 3) install.packages("pak", repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s", .Platform$pkgType, R.Version()$os, R.Version()$arch))'
           R -q -e 'pak::pkg_install(c("deps::.", "any::rcmdcheck"), dependencies = TRUE)'
 
       - name: R-CMD-check
