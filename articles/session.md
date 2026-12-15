@@ -30,7 +30,7 @@
 `#> [1] stats     graphics  grDevices utils     datasets  methods   base     `\
 `#> `\
 `#> other attached packages:`\
-`#> [1] rProject_0.0.110`\
+`#> [1] rProject_0.0.111`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#> [1] compiler_4.6.2 cli_3.6.6.9000 tools_4.6.2    otel_0.3.0     knitr_1.52    `\
@@ -41,7 +41,7 @@
 \
 `utils``::`[`installed.packages`](https://rdrr.io/r/utils/installed.packages.html)`(``)``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"Package"``, ``"Version"``)``]`\
 `#>                   Package             Version     `\
-`#> rProject          "rProject"          "0.0.110"   `\
+`#> rProject          "rProject"          "0.0.111"   `\
 `#> abind             "abind"             "1.4-8"     `\
 `#> Amelia            "Amelia"            "1.8.3"     `\
 `#> arm               "arm"               "1.15-4"    `\
@@ -99,7 +99,7 @@
 `#> crosstalk         "crosstalk"         "1.2.2"     `\
 `#> cTMed             "cTMed"             "1.0.11"    `\
 `#> ctsem             "ctsem"             "3.11.1"    `\
-`#> curl              "curl"              "8.2.0"     `\
+`#> curl              "curl"              "8.3.0"     `\
 `#> data.table        "data.table"        "1.18.6.1"  `\
 `#> DBI               "DBI"               "1.4.0"     `\
 `#> dbplyr            "dbplyr"            "2.6.0"     `\
@@ -135,14 +135,14 @@
 `#> fastmap           "fastmap"           "1.2.0"     `\
 `#> fda               "fda"               "6.3.0"     `\
 `#> fdrtool           "fdrtool"           "1.2.18"    `\
-`#> fds               "fds"               "2.1"       `\
+`#> fds               "fds"               "2.2"       `\
 `#> filelock          "filelock"          "1.0.3"     `\
 `#> fitVARMxID        "fitVARMxID"        "1.1.0"     `\
 `#> FNN               "FNN"               "1.1.4.1"   `\
 `#> fontawesome       "fontawesome"       "0.5.3"     `\
 `#> forcats           "forcats"           "1.0.1"     `\
 `#> foreach           "foreach"           "1.5.2"     `\
-`#> forecast          "forecast"          "9.0.2"     `\
+`#> forecast          "forecast"          "9.1.0"     `\
 `#> Formula           "Formula"           "1.2-6"     `\
 `#> fracdiff          "fracdiff"          "1.5-4"     `\
 `#> fs                "fs"                "2.1.0"     `\
@@ -184,7 +184,7 @@
 `#> htmlTable         "htmlTable"         "2.5.0"     `\
 `#> htmltools         "htmltools"         "0.5.9"     `\
 `#> htmlwidgets       "htmlwidgets"       "1.6.4"     `\
-`#> httpgd            "httpgd"            "2.1.4"     `\
+`#> httpgd            "httpgd"            "3.0.0"     `\
 `#> httpuv            "httpuv"            "1.6.17"    `\
 `#> httr              "httr"              "1.4.9"     `\
 `#> httr2             "httr2"             "1.3.0"     `\
@@ -197,7 +197,7 @@
 `#> ipred             "ipred"             "0.9-16"    `\
 `#> isoband           "isoband"           "0.3.0"     `\
 `#> iterators         "iterators"         "1.0.14"    `\
-`#> jpeg              "jpeg"              "0.1-11"    `\
+`#> jpeg              "jpeg"              "0.1-12"    `\
 `#> jquerylib         "jquerylib"         "0.1.4"     `\
 `#> jsonlite          "jsonlite"          "2.0.0"     `\
 `#> jsonvalidate      "jsonvalidate"      "1.5.0"     `\
@@ -212,7 +212,7 @@
 `#> lava              "lava"              "1.11"      `\
 `#> lavaan            "lavaan"            "0.7-4"     `\
 `#> lazyeval          "lazyeval"          "0.2.3"     `\
-`#> lbfgs             "lbfgs"             "1.2.1.2"   `\
+`#> lbfgs             "lbfgs"             "1.2.4"     `\
 `#> lifecycle         "lifecycle"         "1.0.5"     `\
 `#> lintr             "lintr"             "3.4.0"     `\
 `#> listenv           "listenv"           "1.1.0"     `\
@@ -299,7 +299,7 @@
 `#> R.utils           "R.utils"           "2.13.0"    `\
 `#> R2jags            "R2jags"            "0.9-0"     `\
 `#> R6                "R6"                "2.6.1"     `\
-`#> ragg              "ragg"              "1.5.2"     `\
+`#> ragg              "ragg"              "1.6.0"     `\
 `#> rainbow           "rainbow"           "3.8"       `\
 `#> rappdirs          "rappdirs"          "0.3.4"     `\
 `#> rbibutils         "rbibutils"         "2.4.1"     `\
@@ -335,11 +335,11 @@
 `#> roxygen2          "roxygen2"          "8.1.2.9000"`\
 `#> rpf               "rpf"               "1.0.15"    `\
 `#> RPostgres         "RPostgres"         "1.5.0"     `\
-`#> rProject          "rProject"          "0.0.95"    `\
+`#> rProject          "rProject"          "0.0.110"   `\
 `#> rprojroot         "rprojroot"         "2.1.1"     `\
 `#> rsample           "rsample"           "1.3.2"     `\
 `#> RSQLite           "RSQLite"           "3.54.1"    `\
-`#> rstan             "rstan"             "2.32.7"    `\
+`#> rstan             "rstan"             "2.39.1"    `\
 `#> rstantools        "rstantools"        "2.7.1"     `\
 `#> rstudioapi        "rstudioapi"        "0.19.0"    `\
 `#> rversions         "rversions"         "3.0.0"     `\
@@ -355,22 +355,22 @@
 `#> sessioninfo       "sessioninfo"       "1.2.4"     `\
 `#> sfd               "sfd"               "0.1.0"     `\
 `#> shape             "shape"             "1.4.6.1"   `\
-`#> shiny             "shiny"             "1.15.0"    `\
-`#> simStateSpace     "simStateSpace"     "1.2.17"    `\
+`#> shiny             "shiny"             "1.16.0"    `\
+`#> simStateSpace     "simStateSpace"     "1.3.0"     `\
 `#> slider            "slider"            "0.3.3"     `\
 `#> sourcetools       "sourcetools"       "0.1.7-2"   `\
 `#> SparseM           "SparseM"           "1.84-2"    `\
 `#> sparsevctrs       "sparsevctrs"       "0.4.0"     `\
 `#> splitfngr         "splitfngr"         "0.1.2"     `\
 `#> SQUAREM           "SQUAREM"           "2026.1"    `\
-`#> StanHeaders       "StanHeaders"       "2.39.1.1"  `\
+`#> StanHeaders       "StanHeaders"       "2.39.2"    `\
 `#> stringi           "stringi"           "1.8.9"     `\
 `#> stringr           "stringr"           "1.6.0"     `\
 `#> strucchange       "strucchange"       "1.6-0"     `\
 `#> styler            "styler"            "1.11.0"    `\
 `#> symSEM            "symSEM"            "0.4"       `\
 `#> sys               "sys"               "3.4.3"     `\
-`#> systemfonts       "systemfonts"       "1.3.5"     `\
+`#> systemfonts       "systemfonts"       "1.3.6"     `\
 `#> tailor            "tailor"            "0.1.0"     `\
 `#> tensorA           "tensorA"           "0.36.2.1"  `\
 `#> testthat          "testthat"          "3.3.2"     `\
@@ -386,7 +386,7 @@
 `#> tinytex           "tinytex"           "0.62.1"    `\
 `#> tune              "tune"              "2.1.0"     `\
 `#> tzdb              "tzdb"              "0.5.0"     `\
-`#> unigd             "unigd"             "0.2.0"     `\
+`#> unigd             "unigd"             "1.0.0"     `\
 `#> urca              "urca"              "1.3-4"     `\
 `#> urlchecker        "urlchecker"        "2.0.0"     `\
 `#> usethis           "usethis"           "3.2.2"     `\
@@ -394,7 +394,7 @@
 `#> uuid              "uuid"              "1.2-2"     `\
 `#> V8                "V8"                "8.3.0"     `\
 `#> vars              "vars"              "1.6-1"     `\
-`#> vctrs             "vctrs"             "0.7.3"     `\
+`#> vctrs             "vctrs"             "0.7.4"     `\
 `#> viridisLite       "viridisLite"       "0.4.3"     `\
 `#> vroom             "vroom"             "1.7.1"     `\
 `#> waldo             "waldo"             "0.6.2"     `\
@@ -461,7 +461,7 @@
     #> Socket(s):                               1
     #> Stepping:                                0
     #> Frequency boost:                         enabled
-    #> CPU(s) scaling MHz:                      49%
+    #> CPU(s) scaling MHz:                      46%
     #> CPU max MHz:                             5060.9761
     #> CPU min MHz:                             1219.5129
     #> BogoMIPS:                                4990.79
@@ -496,6 +496,6 @@
 ## Memory
 
     #>                total        used        free      shared  buff/cache   available
-    #> Mem:            44Gi       2.4Gi        40Gi        13Mi       2.5Gi        42Gi
+    #> Mem:            44Gi       2.5Gi        31Gi        13Mi        11Gi        41Gi
     #> Swap:           22Gi          0B        22Gi
-    #> Total:          66Gi       2.4Gi        62Gi
+    #> Total:          66Gi       2.5Gi        53Gi
