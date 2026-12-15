@@ -23,14 +23,16 @@ Fields to set or replace (e.g., full author names or an abstract
 from the publisher's page).}
 
 \item{write}{Logical.
-If \code{TRUE}, write the file and run \code{\link[=LibCheck]{LibCheck()}} on its repository.}
+If \code{TRUE}, write the file and run \code{\link[=LibCheck]{LibCheck()}} on its repository.
+An existing file is never overwritten.}
 }
 \value{
 Returns a list with \code{file}, \code{text}, and \code{questions}, invisibly.
 }
 \description{
-Drafts a biblatex entry from the DOI's Crossref record,
-in the house layout, and names the repository and file it belongs in:
+Drafts a biblatex entry from the DOI's Crossref record
+(DataCite's for an arXiv DOI), in the house layout,
+and names the repository and file it belongs in:
 }
 \details{
 \itemize{

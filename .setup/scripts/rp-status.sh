@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# the variables come from rp-common.sh, which CI's ShellCheck does not follow
+# shellcheck disable=SC1091,SC2154
 # Report the private and public repositories of projects (repo-status.sh),
 # by short name or set. Read-only.
 # Usage: bash .verify/.setup/scripts/rp status [name|set ...]

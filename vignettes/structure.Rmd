@@ -348,6 +348,8 @@ Short messages from the user to an AI agent:
 | "sim status <project>" | count a simulation's jobs against its design |
 | "status <set>" | report each project's private and public version, tag, and flags (`make status`) |
 | "build lib" | publish the lib-* libraries, then rebuild `bib.bib` on rProject's `main` and `latex` branches from them |
+| "pub <set>" | publish a set's changed projects from their private repositories, on the local machine (`pub.sh`) |
+| "lib inbox" | scan the `lib-organize` inbox, show what to file, and file what the user approves |
 | "EX" | the user is leaving: update `.setup/notes/claude.txt` and the handoff |
 | "handoff" | rewrite `.setup/ai/handoff.md` without leaving |
 | "start" | a fresh session: read the handoff and `todo.txt`, check pending pushes, report, and wait |

@@ -26,6 +26,59 @@
     }
   }
   questions <- character(length = 0)
+  # Crossref's text: XML entities, JATS tags, and line breaks in titles
+  plain <- function(x) {
+    if (is.null(x = x) || is.na(x = x)) {
+      NA_character_
+    } else {
+      x <- gsub(pattern = "<[^>]+>", replacement = "", x = x)
+      trimws(
+        x = gsub(
+          pattern = "[[:space:]]+",
+          replacement = " ",
+          x = .LibXmlDecode(x = x)
+        )
+      )
+    }
+  }
+  # a name in capitals only, in title case
+  recase <- function(x) {
+    if (!is.na(x = x) && grepl(pattern = "^[^a-z]*[A-Z]{3}[^a-z]*$", x = x)) {
+      gsub(
+        pattern = "(^|[ '-])([a-z])",
+        replacement = "\\1\\U\\2",
+        x = tolower(x = x),
+        perl = TRUE
+      )
+    } else {
+      x
+    }
+  }
+  # Crossref's people: a person listed twice once, no missing given names
+  clean_people <- function(list) {
+    list <- lapply(
+      X = list,
+      FUN = function(p) {
+        family <- plain(x = first(p$family))
+        given <- plain(x = first(p$given))
+        name <- plain(x = first(p$name))
+        out <- list()
+        if (!is.na(x = family)) {
+          out$family <- recase(x = family)
+        }
+        if (!is.na(x = given)) {
+          out$given <- recase(x = given)
+        }
+        if (!is.na(x = name)) {
+          out$name <- name
+        }
+        out
+      }
+    )
+    list[!duplicated(x = list)]
+  }
+  record$author <- clean_people(list = record$author)
+  record$editor <- clean_people(list = record$editor)
   types <- c(
     "journal-article" = "Article",
     "book" = "Book",
@@ -67,7 +120,12 @@
           if (grepl(pattern = " ", x = family)) {
             family <- paste0("{", family, "}")
           }
-          given <- .LibLatex(x = c(first(p$given), "")[1], escape = FALSE)
+          given <- first(p$given)
+          given <- ifelse(
+            test = is.na(x = given),
+            yes = "",
+            no = .LibLatex(x = given, escape = FALSE)
+          )
           trimws(x = paste(given, family))
         }
       },
@@ -128,13 +186,13 @@
     "-",
     floor(x = as.integer(x = year) / 10) * 10 + 9
   )
-  title <- first(record$title)
-  subtitle <- first(record$subtitle)
+  title <- plain(x = first(record$title))
+  subtitle <- plain(x = first(record$subtitle))
   if (!is.na(x = subtitle)) {
     title <- paste0(title, ": ", subtitle)
   }
   title <- .LibTitle(x = .LibLatex(x = title))
-  container <- .LibLatex(x = first(record$`container-title`))
+  container <- .LibLatex(x = plain(x = first(record$`container-title`)))
   pages <- gsub(
     pattern = "[-\u2013]+",
     replacement = "--",
@@ -154,6 +212,7 @@
   abstract <- first(record$abstract)
   if (!is.na(x = abstract)) {
     abstract <- gsub(pattern = "<[^>]+>", replacement = " ", x = abstract)
+    abstract <- .LibXmlDecode(x = abstract)
     abstract <- gsub(pattern = "[[:space:]]+", replacement = " ", x = abstract)
     abstract <- sub(
       pattern = "^[[:space:]]*Abstract[[:space:]]+",
@@ -188,7 +247,17 @@
     }
   }
   issn <- first(record$ISSN)
-  publisher <- .LibLatex(x = first(record$publisher))
+  publisher <- .LibLatex(x = plain(x = first(record$publisher)))
+  # a book's Crossref issue is often its year, and a first edition is not
+  # written
+  number <- first(record$issue)
+  edition <- first(record$`edition-number`)
+  if (type %in% c("Book", "InBook") && number %in% year) {
+    number <- NA_character_
+  }
+  if (edition %in% c("0", "1")) {
+    edition <- NA_character_
+  }
   # reuse the library's ISSN and publisher for the same journal
   if (!is.null(x = library) && !is.na(x = container) && type == "Article") {
     same <- library[library$journaltitle %in% container, , drop = FALSE]
@@ -231,10 +300,10 @@
     } else {
       NA
     },
-    number = first(record$issue),
+    number = number,
     pages = pages,
     volume = first(record$volume),
-    edition = first(record$`edition-number`),
+    edition = edition,
     abstract = abstract,
     publisher = publisher
   )

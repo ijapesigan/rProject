@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# the variables come from rp-common.sh, which CI's ShellCheck does not follow
+# shellcheck disable=SC1091,SC2154
 # The "start" report of a session: pull .verify, the last status of the
 # detached runs, the handoff, the to-do list, and the repository status of
 # the handoff's projects. It changes .verify only.

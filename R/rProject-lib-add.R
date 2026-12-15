@@ -1,7 +1,8 @@
 #' Add an Entry to the lib-* Library from a DOI
 #'
-#' Drafts a biblatex entry from the DOI's Crossref record,
-#' in the house layout, and names the repository and file it belongs in:
+#' Drafts a biblatex entry from the DOI's Crossref record
+#' (DataCite's for an arXiv DOI), in the house layout,
+#' and names the repository and file it belongs in:
 #'
 #' - the entry type and the repository type from the Crossref type;
 #' - `date` from the print issue (`published-print`),
@@ -33,6 +34,7 @@
 #'   from the publisher's page).
 #' @param write Logical.
 #'   If `TRUE`, write the file and run [LibCheck()] on its repository.
+#'   An existing file is never overwritten.
 #' @return Returns a list with `file`, `text`, and `questions`, invisibly.
 #' @examples
 #' \dontrun{
@@ -46,6 +48,10 @@ LibAdd <- function(doi,
                    fields = NULL,
                    write = FALSE) {
   record <- .LibCrossref(doi = doi)
+  # arXiv registers its DOIs with DataCite
+  if (is.null(x = record) && grepl(pattern = "^10\\.48550/", x = doi)) {
+    record <- .LibDatacite(doi = doi)
+  }
   if (is.null(x = record)) {
     stop(
       paste0("\n\nCrossref has no record for ", doi, ".\n\n"),
@@ -139,6 +145,12 @@ LibAdd <- function(doi,
     if (!dir.exists(paths = file.path(root, entry$repo))) {
       stop(
         paste0("\n\n", entry$repo, " is not in ", root, ".\n\n"),
+        call. = FALSE
+      )
+    }
+    if (file.exists(file)) {
+      stop(
+        paste0("\n\n", file, " exists: give another key.\n\n"),
         call. = FALSE
       )
     }
