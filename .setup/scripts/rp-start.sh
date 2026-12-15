@@ -43,5 +43,9 @@ for f in .setup/todo/*; do
 done
 
 echo
+echo "## Specs"
+bash "${here}/spec-status.sh" count
+
+echo
 echo "## Repositories"
 bash "${here}/rp-status.sh" || echo "(no status)"

@@ -24,6 +24,10 @@ lapply(
           object = lines[1],
           expected = "# Spec: A new thing"
         )
+        testthat::expect_equal(
+          object = lines[3],
+          expected = paste0("Date: ", format(x = Sys.Date()), ". Status: draft")
+        )
         testthat::expect_true(
           object = all(
             c("## Problem", "## Design", "## Files", "## Acceptance") %in%

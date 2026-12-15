@@ -47,7 +47,7 @@ Spec <- function(path,
     text = c(
       paste("# Spec:", title),
       "",
-      paste0("Status: draft, awaiting approval (", date, ")"),
+      paste0("Date: ", date, ". Status: draft"),
       "",
       "## Problem",
       "",
