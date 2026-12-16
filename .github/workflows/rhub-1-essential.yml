@@ -106,10 +106,10 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # pak is in Imports, so its plan rebuilds pak while it runs (corrupt pak.rdb):
-          # run pak from a throwaway library the plan does not touch
-          R -q -e 'dir.create("/tmp/pak-lib"); install.packages("pak", lib = "/tmp/pak-lib", repos = "https://cloud.r-project.org")'
-          R -q -e '.libPaths(c(.libPaths(), "/tmp/pak-lib")); library(pak, lib.loc = "/tmp/pak-lib"); pak::pkg_install(c("deps::.", "any::rcmdcheck"), dependencies = TRUE)'
+          # the plan can rebuild pak while it runs (corrupt pak.rdb): run a copy of
+          # the container's pak, first on the path, since pak's worker loads that one
+          R -q -e 'dir.create("/tmp/pak-lib"); stopifnot(file.copy(find.package("pak"), "/tmp/pak-lib", recursive = TRUE))'
+          R -q -e 'lib <- .libPaths()[1]; .libPaths(c("/tmp/pak-lib", .libPaths())); pak::pkg_install(c("deps::.", "any::rcmdcheck"), lib = lib, dependencies = TRUE)'
 
       - name: R-CMD-check
         uses: r-lib/actions/check-r-package@v2
