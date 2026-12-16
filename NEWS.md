@@ -1,3 +1,9 @@
+# rProject 0.0.114
+
+## Changed
+
+- The rhub workflows run pak from a throwaway library (`/tmp/pak-lib`): pak is in rProject's `Imports`, so its plan rebuilds pak in the user library while it runs, and the 0.0.113 fix (install the CRAN pak first) did not stop the corrupt `pak.rdb` in rhub 1 `nosuggests` and rhub 2 `valgrind`, `gcc-asan`. Spec `2026-12-15-rhub-pak-throwaway`.
+
 # rProject 0.0.113
 
 ## Changed

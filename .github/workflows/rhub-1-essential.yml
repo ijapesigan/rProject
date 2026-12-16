@@ -106,10 +106,10 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # pak plans a rebuild of a pak that is not the CRAN copy (a development or r-lib
-          # build) and replaces itself mid-install (corrupt pak.rdb): install the CRAN copy first
-          R -q -e 'if (!identical(utils::packageDescription("pak")$Repository, "CRAN")) install.packages("pak", repos = "https://cloud.r-project.org")'
-          R -q -e 'pak::pkg_install(c("deps::.", "any::rcmdcheck"), dependencies = TRUE)'
+          # pak is in Imports, so its plan rebuilds pak while it runs (corrupt pak.rdb):
+          # run pak from a throwaway library the plan does not touch
+          R -q -e 'dir.create("/tmp/pak-lib"); install.packages("pak", lib = "/tmp/pak-lib", repos = "https://cloud.r-project.org")'
+          R -q -e '.libPaths(c(.libPaths(), "/tmp/pak-lib")); library(pak, lib.loc = "/tmp/pak-lib"); pak::pkg_install(c("deps::.", "any::rcmdcheck"), dependencies = TRUE)'
 
       - name: R-CMD-check
         uses: r-lib/actions/check-r-package@v2
