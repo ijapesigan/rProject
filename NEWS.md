@@ -1,3 +1,9 @@
+# rProject 0.0.115
+
+## Changed
+
+- The rhub workflows run a copy of the container's own pak, first on the library path: 0.0.114 compiled pak from source, which failed in eight jobs whose images have no libcurl headers, and put the throwaway library last, so pak's worker process still loaded the pak being rebuilt (rhub 2 `valgrind`). Spec `2026-12-16-rhub-pak-copy`.
+
 # rProject 0.0.114
 
 ## Changed
