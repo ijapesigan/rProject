@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.113</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.114</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,13 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.114" id="rproject-00114">rProject 0.0.114<a class="anchor" aria-label="anchor" href="#rproject-00114"></a></h2>
+<div class="section level3">
+<h3 id="changed-0-0-114">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-114"></a></h3>
+<ul><li>The rhub workflows run pak from a throwaway library (<code>/tmp/pak-lib</code>): pak is in rProject’s <code>Imports</code>, so its plan rebuilds pak in the user library while it runs, and the 0.0.113 fix (install the CRAN pak first) did not stop the corrupt <code>pak.rdb</code> in rhub 1 <code>nosuggests</code> and rhub 2 <code>valgrind</code>, <code>gcc-asan</code>. Spec <code>2026-12-15-rhub-pak-throwaway</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.113" id="rproject-00113">rProject 0.0.113<a class="anchor" aria-label="anchor" href="#rproject-00113"></a></h2>
 <div class="section level3">
