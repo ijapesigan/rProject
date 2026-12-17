@@ -55,6 +55,27 @@ lapply(
         x = files$path,
         y = c(".gitignore", file.path(".sim", c("make.sh", ".gitignore")))
       )
+      # an organize project without a scope: its local files, written once
+      if (type == "organize") {
+        all_files <- union(
+          x = all_files,
+          y = sub(
+            pattern = "(^|/)dot-",
+            replacement = "\\1.",
+            x = list.files(
+              path = system.file(
+                "template",
+                "once",
+                "organize",
+                package = "rProject"
+              ),
+              all.files = TRUE,
+              recursive = TRUE,
+              no.. = TRUE
+            )
+          )
+        )
+      }
       pending <- suppressMessages(
         expr = Template(path = root, check = TRUE)
       )

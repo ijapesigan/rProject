@@ -77,7 +77,7 @@ lapply(
         testthat::expect_true(
           object = same(
             paste0(
-              c("package", "talk", "cv", "lib", "docker"),
+              c("package", "talk", "cv", "organize", "lib", "docker"),
               "/dot-setup/scripts/verify.sh"
             )
           )
@@ -85,7 +85,11 @@ lapply(
         for (f in c("make-config.R", "verify.sh")) {
           testthat::expect_true(
             object = same(
-              paste0(c("package", "talk", "cv"), "/dot-setup/scripts/", f)
+              paste0(
+                c("package", "talk", "cv", "organize"),
+                "/dot-setup/scripts/",
+                f
+              )
             )
           )
         }
