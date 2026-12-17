@@ -6,8 +6,9 @@
 #'
 #' The type comes from a line in `.setup/scripts/project.R`,
 #' `type <- "cran"`; one of `"rProject"`, `"cran"`, `"man"`, `"lib"`,
-#' `"talk"`, `"cv"`, and `"docker"`. Each type uses a few sets of files
-#' (`inst/template/manifest.tsv`). Each file has a tier:
+#' `"talk"`, `"cv"`, `"organize"`, and `"docker"`. Each type uses a few
+#' sets of files (`inst/template/manifest.tsv`). An `"organize"` project
+#' also names its scope (`scope <- "man"`). Each file has a tier:
 #'
 #' - Tier 1, kept in Overleaf: the files Overleaf needs to compile the
 #'   PDFs (the LaTeX preamble, `.setup/latex/r-scripts/`,

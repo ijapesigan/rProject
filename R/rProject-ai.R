@@ -44,7 +44,7 @@
 #' @param type Character vector.
 #'   Project types: any of `"package"`, `"cran"` (a package on CRAN or
 #'   headed there; with `"package"`), `"manuscript"`, `"simulation"`,
-#'   `"library"`, `"talk"`, `"cv"`, and `"container"`.
+#'   `"library"`, `"talk"`, `"cv"`, `"organize"`, and `"container"`.
 #' @return Returns the paths of the files that were written, invisibly.
 #' @examples
 #' \dontrun{
@@ -106,27 +106,34 @@ AI <- function(path,
       )
     ),
     sections = paste(
-      vapply(
-        X = intersect(
-          x = c(
-            "manuscript",
-            "simulation",
-            "package",
-            "cran",
-            "library",
-            "talk",
-            "cv",
-            "container"
+      setdiff(
+        x = c(
+          vapply(
+            X = intersect(
+              x = c(
+                "manuscript",
+                "simulation",
+                "package",
+                "cran",
+                "library",
+                "talk",
+                "cv",
+                "organize",
+                "container"
+              ),
+              y = type
+            ),
+            FUN = function(x) {
+              paste(
+                .AITemplate(file = paste0("section-", x, ".md")),
+                collapse = "\n"
+              )
+            },
+            FUN.VALUE = character(length = 1)
           ),
-          y = type
+          .OrganizeSections(path = path, type = type)
         ),
-        FUN = function(x) {
-          paste(
-            .AITemplate(file = paste0("section-", x, ".md")),
-            collapse = "\n"
-          )
-        },
-        FUN.VALUE = character(length = 1)
+        y = ""
       ),
       collapse = "\n"
     )

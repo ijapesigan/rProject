@@ -5,12 +5,18 @@
   folders <- .TemplateFolders(
     type = .TemplateTypeGuess(path = path, type = type)
   )
+  # an organize project's own folders (.setup/organize/folders.tsv)
+  local <- .OrganizeFolders(path = path)
+  local <- local[!(local$folder %in% folders$folder), ]
   paste0(
     "| `",
-    folders$folder,
+    c(folders$folder, local$folder),
     "` | ",
-    folders$purpose,
-    ifelse(test = folders$private, yes = " (private)", no = ""),
+    c(folders$purpose, local$purpose),
+    c(
+      ifelse(test = folders$private, yes = " (private)", no = ""),
+      rep(x = " (this project)", times = nrow(x = local))
+    ),
     " |",
     collapse = "\n"
   )

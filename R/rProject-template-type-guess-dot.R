@@ -20,6 +20,7 @@
       library = "lib",
       talk = "talk",
       cv = "cv",
+      organize = "organize",
       manuscript = "man",
       package = "cran",
       cran = "cran"

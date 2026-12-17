@@ -1,11 +1,12 @@
 .TemplateSettings <- function(path) {
-  # the template settings in project.R: project, type, workflows,
+  # the template settings in project.R: project, type, scope, workflows,
   # workflow_daily, workflow_title, workflow_cron, workflow_next
   # only assignments of character constants (or c() of them) are read;
   # nothing in project.R is run
   names <- c(
     "project",
     "type",
+    "scope",
     "workflows",
     "workflow_daily",
     "workflow_title",

@@ -25,6 +25,20 @@ Tree <- function(path) {
   type <- .TemplateTypeGuess(path = path)
   all <- .TemplateFolders()
   standard <- .TemplateFolders(type = type)
+  # an organize project's own folders (.setup/organize/folders.tsv)
+  local <- .OrganizeFolders(path = path)
+  local <- local[!(local$folder %in% standard$folder), ]
+  if (nrow(x = local) > 0L) {
+    standard <- rbind(
+      standard[, c("folder", "private", "create", "purpose")],
+      data.frame(
+        folder = local$folder,
+        private = FALSE,
+        create = FALSE,
+        purpose = paste(local$purpose, "(this project)")
+      )
+    )
+  }
   present <- dir.exists(paths = file.path(path, standard$folder))
   status <- ifelse(
     test = present,

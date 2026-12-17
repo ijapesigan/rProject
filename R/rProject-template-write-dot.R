@@ -160,7 +160,16 @@
   # union: a missing root .gitignore may be a manifest row too
   written <- union(
     x = files$path[write],
-    y = .TemplateOnce(path = path, root = root, check = check)
+    y = c(
+      .TemplateOnce(path = path, root = root, check = check),
+      .OrganizeOnce(
+        path = path,
+        type = type,
+        scope = settings$scope,
+        root = root,
+        check = check
+      )
+    )
   )
   attr(x = written, which = "removed") <- removed
   written

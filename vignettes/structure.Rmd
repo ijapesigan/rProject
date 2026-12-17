@@ -41,6 +41,21 @@ Each type uses a few sets of template files
 ```{r}
 #| echo = FALSE
 sets <- rProject:::.TemplateSets()
+use <- c(
+  rProject = "rProject itself",
+  cran = "R packages (cran-*, devel-*)",
+  man = "manuscripts (man*), which are R packages too",
+  lib = "biblatex libraries (lib-*)",
+  talk = "talks",
+  cv = "the CV (private: no public repository)",
+  organize = paste(
+    "projects that organize a category (organize-<scope>);",
+    "the scope adds organize-<scope>"
+  ),
+  docker = "container images (docker-*)"
+)
+use <- use[names(x = sets)]
+use[is.na(x = use)] <- "(undocumented)"
 knitr::kable(
   x = data.frame(
     type = names(x = sets),
@@ -50,15 +65,7 @@ knitr::kable(
       FUN.VALUE = character(length = 1),
       collapse = ", "
     ),
-    use = c(
-      "rProject itself",
-      "R packages (cran-*, devel-*)",
-      "manuscripts (man*), which are R packages too",
-      "biblatex libraries (lib-*)",
-      "talks",
-      "the CV (private: no public repository)",
-      "container images (docker-*)"
-    )
+    use = unname(obj = use)
   ),
   row.names = FALSE
 )

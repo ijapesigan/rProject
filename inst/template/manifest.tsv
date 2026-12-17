@@ -166,3 +166,11 @@ docker	2	scripts/install-cran.sh
 docker	2	scripts/install-github.sh
 docker	2	scripts/rproject.sh
 docker	2	scripts/rproject_sys.sh
+organize	2	.gitignore
+organize	2	.setup/notes/.gitignore
+organize	2	.setup/notes/notes
+organize	2	.setup/repo/.gitignore
+organize	2	.setup/scripts/make-config.R
+organize	2	.setup/scripts/verify.sh
+organize	2	.setup/scripts/repo-status.sh
+organize	2	Makefile

@@ -6,6 +6,7 @@
     lib = c("common", "lib"),
     talk = c("common", "talk"),
     cv = c("common", "cv"),
+    organize = c("common", "organize"),
     docker = "docker"
   )
 }
