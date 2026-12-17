@@ -1,5 +1,26 @@
 # Changelog
 
+## rProject 0.0.116
+
+### Added
+
+- A project type `organize` (`type <- "organize"` and
+  `scope <- "<scope>"` in `project.R`), for the projects that coordinate
+  one category of projects (`organize-lib`, `organize-man`,
+  `organize-cran`, `organize-docker`, `organize-talk`): the `common` set
+  and the `cv` layout, private (no `make auto`), with `inbox/`, `hold/`,
+  and `tables/`. Spec `2026-12-17-organize-template`.
+- Each scope adds an `AGENTS.md` section
+  (`inst/ai/section-organize-<scope>.md`) and its table, written once
+  (`filed.tsv`, `tracker.tsv`, `queue.tsv`, `images.tsv`, `talks.tsv`).
+  A project’s own needs go in `.setup/organize/local.md` (added to the
+  end of `AGENTS.md`) and `.setup/organize/folders.tsv` (known to
+  [`Tree()`](https://ijapesigan.github.io/rProject/reference/Tree.md)
+  and the folder map); `make` writes both once and never overwrites
+  them.
+- [`OrganizeStatus()`](https://ijapesigan.github.io/rProject/reference/OrganizeStatus.md)
+  (`make organize`): the open items of the project’s tables.
+
 ## rProject 0.0.115
 
 ### Changed

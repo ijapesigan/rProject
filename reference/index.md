@@ -174,6 +174,9 @@
 - [`Manual()`](https://ijapesigan.github.io/rProject/reference/Manual.md)
   : Package Manual
 
+- [`OrganizeStatus()`](https://ijapesigan.github.io/rProject/reference/OrganizeStatus.md)
+  : The Open Items of an Organize Project
+
 - [`PkgDevel()`](https://ijapesigan.github.io/rProject/reference/PkgDevel.md)
   : Install Development Packages from CRAN
 

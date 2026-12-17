@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.115</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.116</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-16 13:16:18</h4>
+            <h4 data-toc-skip class="date">2026-12-17 20:24:26</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -89,9 +89,9 @@ example <code>type &lt;- "cran"</code>. Each type uses a few sets of
 template files (<code>inst/template/&lt;set&gt;/</code>).</p>
 <table class="table">
 <colgroup>
-<col width="10%">
-<col width="37%">
-<col width="52%">
+<col width="7%">
+<col width="25%">
+<col width="67%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">type</th>
@@ -130,6 +130,13 @@ template files (<code>inst/template/&lt;set&gt;/</code>).</p>
 <td align="left">the CV (private: no public repository)</td>
 </tr>
 <tr class="odd">
+<td align="left">organize</td>
+<td align="left">common, organize</td>
+<td align="left">projects that organize a category (organize-<scope>);
+the scope adds organize-<scope></scope></scope>
+</td>
+</tr>
+<tr class="even">
 <td align="left">docker</td>
 <td align="left">docker</td>
 <td align="left">container images (docker-*)</td>
@@ -152,12 +159,12 @@ folder. The examples stay in rProject; <code>make project</code> does
 not copy them.</p>
 <table class="table">
 <colgroup>
-<col width="8%">
-<col width="12%">
+<col width="7%">
+<col width="14%">
 <col width="2%">
 <col width="2%">
-<col width="56%">
-<col width="18%">
+<col width="55%">
+<col width="17%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">folder</th>
@@ -273,7 +280,7 @@ uploaded)</td>
 </tr>
 <tr class="even">
 <td align="left"><code>detritus/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">LaTeX by-products (the <code>.tex</code> knitted from
@@ -282,7 +289,7 @@ uploaded)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.library/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">the project’s R library (local only)</td>
@@ -400,7 +407,7 @@ attachments</td>
 </tr>
 <tr class="even">
 <td align="left"><code>.setup/latex/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">LaTeX sources (<code>.Rtex</code>),
@@ -412,7 +419,7 @@ generated</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/latex/clean/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
 <td align="left">yes</td>
 <td align="left"></td>
 <td align="left">clean copies of the LaTeX documents with tracked
@@ -431,7 +438,7 @@ the tracked PDF, and a zip</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/load/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">
@@ -486,7 +493,7 @@ and Quarto</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/r-miscellaneous/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
 <td align="left"></td>
 <td align="left">yes</td>
 <td align="left">helpers that are not part of the package (for example
@@ -581,8 +588,43 @@ and <code>pipeline.bib</code>, the unpublished papers</td>
 <td align="left"></td>
 </tr>
 <tr class="even">
+<td align="left"><code>inbox/</code></td>
+<td align="left">organize</td>
+<td align="left"></td>
+<td align="left">yes</td>
+<td align="left">files to process, uploaded through Overleaf; a file
+leaves only when its copy is verified</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>hold/</code></td>
+<td align="left">organize</td>
+<td align="left"></td>
+<td align="left">yes</td>
+<td align="left">files that wait for the user’s decision</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"><code>tables/</code></td>
+<td align="left">organize</td>
+<td align="left"></td>
+<td align="left">yes</td>
+<td align="left">one table per batch, approved before any action</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>.setup/organize/</code></td>
+<td align="left">organize</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left">the project’s own rules (<code>local.md</code>) and
+folders (<code>folders.tsv</code>), written once by make</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
 <td align="left"><code>.setup/bin/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, docker</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize,
+docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">optional: R scripts run at <code>make project</code>

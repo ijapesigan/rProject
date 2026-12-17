@@ -30,7 +30,7 @@
 `#> [1] stats     graphics  grDevices utils     datasets  methods   base     `\
 `#> `\
 `#> other attached packages:`\
-`#> [1] rProject_0.0.115`\
+`#> [1] rProject_0.0.116`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#> [1] compiler_4.6.2 cli_3.6.6.9000 tools_4.6.2    otel_0.3.0     knitr_1.52    `\
@@ -41,7 +41,7 @@
 \
 `utils``::`[`installed.packages`](https://rdrr.io/r/utils/installed.packages.html)`(``)``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"Package"``, ``"Version"``)``]`\
 `#>                   Package             Version     `\
-`#> rProject          "rProject"          "0.0.115"   `\
+`#> rProject          "rProject"          "0.0.116"   `\
 `#> abind             "abind"             "1.4-8"     `\
 `#> Amelia            "Amelia"            "1.8.3"     `\
 `#> arm               "arm"               "1.15-4"    `\
@@ -59,7 +59,7 @@
 `#> betaMC            "betaMC"            "1.3.5"     `\
 `#> betaNB            "betaNB"            "1.1.0"     `\
 `#> betaSandwich      "betaSandwich"      "1.1.0"     `\
-`#> BH                "BH"                "1.90.0-1"  `\
+`#> BH                "BH"                "1.93.0-1"  `\
 `#> bibtex            "bibtex"            "0.5.3"     `\
 `#> biocmake          "biocmake"          "1.6.0"     `\
 `#> BiocManager       "BiocManager"       "1.30.27"   `\
@@ -77,6 +77,7 @@
 `#> car               "car"               "3.1-5"     `\
 `#> caracas           "caracas"           "2.1.1"     `\
 `#> carData           "carData"           "3.0-6"     `\
+`#> carrier           "carrier"           "0.4.0"     `\
 `#> cellranger        "cellranger"        "1.1.0"     `\
 `#> cffr              "cffr"              "1.4.3"     `\
 `#> checkmate         "checkmate"         "2.3.4"     `\
@@ -102,7 +103,7 @@
 `#> curl              "curl"              "8.3.0"     `\
 `#> data.table        "data.table"        "1.18.6.1"  `\
 `#> DBI               "DBI"               "1.4.0"     `\
-`#> dbplyr            "dbplyr"            "2.6.0"     `\
+`#> dbplyr            "dbplyr"            "2.6.1"     `\
 `#> Deriv             "Deriv"             "4.3.6"     `\
 `#> desc              "desc"              "1.4.3"     `\
 `#> deSolve           "deSolve"           "1.42"      `\
@@ -220,6 +221,7 @@
 `#> littler           "littler"           "0.3.23"    `\
 `#> lme4              "lme4"              "2.1-0"     `\
 `#> lmtest            "lmtest"            "0.9-40"    `\
+`#> lobstr            "lobstr"            "1.2.2"     `\
 `#> locfit            "locfit"            "1.5-9.12"  `\
 `#> longMI            "longMI"            "1.0.0"     `\
 `#> loo               "loo"               "2.10.1"    `\
@@ -228,7 +230,7 @@
 `#> magrittr          "magrittr"          "2.0.5"     `\
 `#> markdown          "markdown"          "2.1"       `\
 `#> MatrixModels      "MatrixModels"      "0.5-4"     `\
-`#> matrixStats       "matrixStats"       "1.5.0"     `\
+`#> matrixStats       "matrixStats"       "1.6.0"     `\
 `#> mclust            "mclust"            "6.1.4"     `\
 `#> memoise           "memoise"           "2.0.1"     `\
 `#> metaDyn           "metaDyn"           "1.0.6"     `\
@@ -238,6 +240,7 @@
 `#> mime              "mime"              "0.13"      `\
 `#> miniUI            "miniUI"            "0.1.2"     `\
 `#> minqa             "minqa"             "1.2.8"     `\
+`#> mirai             "mirai"             "2.7.4"     `\
 `#> mixopt            "mixopt"            "0.1.3"     `\
 `#> mize              "mize"              "0.3.0"     `\
 `#> mlVAR             "mlVAR"             "0.7.3"     `\
@@ -248,6 +251,7 @@
 `#> MplusAutomation   "MplusAutomation"   "1.4"       `\
 `#> multicool         "multicool"         "1.0.2"     `\
 `#> mvtnorm           "mvtnorm"           "1.5-0"     `\
+`#> nanonext          "nanonext"          "1.10.4"    `\
 `#> nloptr            "nloptr"            "2.2.1"     `\
 `#> numDeriv          "numDeriv"          "2016.8-1.1"`\
 `#> nycflights13      "nycflights13"      "1.0.2"     `\
@@ -286,7 +290,7 @@
 `#> proto             "proto"             "1.0.0"     `\
 `#> ps                "ps"                "1.9.3"     `\
 `#> psych             "psych"             "2.6.9"     `\
-`#> purrr             "purrr"             "1.2.2"     `\
+`#> purrr             "purrr"             "1.3.0"     `\
 `#> qgraph            "qgraph"            "1.10.1"    `\
 `#> qpdf              "qpdf"              "1.4.1"     `\
 `#> quadprog          "quadprog"          "1.5-8"     `\
@@ -308,7 +312,7 @@
 `#> Rcpp              "Rcpp"              "1.1.2"     `\
 `#> RcppArmadillo     "RcppArmadillo"     "15.8.0-1"  `\
 `#> RcppEigen         "RcppEigen"         "0.5.0.1-1" `\
-`#> RcppParallel      "RcppParallel"      "6.2.1"     `\
+`#> RcppParallel      "RcppParallel"      "6.2.2"     `\
 `#> RcppTOML          "RcppTOML"          "0.2.3"     `\
 `#> Rdpack            "Rdpack"            "2.6.6"     `\
 `#> rdtools           "rdtools"           "0.1.0"     `\
@@ -322,7 +326,7 @@
 `#> remotes           "remotes"           "2.5.0"     `\
 `#> reprex            "reprex"            "2.1.1"     `\
 `#> reshape2          "reshape2"          "1.4.5"     `\
-`#> reticulate        "reticulate"        "1.47.0"    `\
+`#> reticulate        "reticulate"        "1.48.0"    `\
 `#> rex               "rex"               "1.2.2"     `\
 `#> rhdf5             "rhdf5"             "2.58.1"    `\
 `#> rhdf5filters      "rhdf5filters"      "1.26.0"    `\
@@ -335,15 +339,15 @@
 `#> roxygen2          "roxygen2"          "8.1.2.9000"`\
 `#> rpf               "rpf"               "1.0.15"    `\
 `#> RPostgres         "RPostgres"         "1.5.0"     `\
-`#> rProject          "rProject"          "0.0.110"   `\
-`#> rprojroot         "rprojroot"         "2.1.1"     `\
+`#> rProject          "rProject"          "0.0.115"   `\
+`#> rprojroot         "rprojroot"         "2.1.2"     `\
 `#> rsample           "rsample"           "1.3.2"     `\
 `#> RSQLite           "RSQLite"           "3.54.1"    `\
 `#> rstan             "rstan"             "2.39.1"    `\
 `#> rstantools        "rstantools"        "2.7.1"     `\
 `#> rstudioapi        "rstudioapi"        "0.19.0"    `\
 `#> rversions         "rversions"         "3.0.0"     `\
-`#> rvest             "rvest"             "1.0.5"     `\
+`#> rvest             "rvest"             "1.1.0"     `\
 `#> S7                "S7"                "1.0.1"     `\
 `#> sandwich          "sandwich"          "3.1-3"     `\
 `#> sass              "sass"              "0.5.0"     `\
@@ -461,7 +465,7 @@
     #> Socket(s):                               1
     #> Stepping:                                0
     #> Frequency boost:                         enabled
-    #> CPU(s) scaling MHz:                      47%
+    #> CPU(s) scaling MHz:                      51%
     #> CPU max MHz:                             5060.9761
     #> CPU min MHz:                             1219.5129
     #> BogoMIPS:                                4991.10
@@ -496,6 +500,6 @@
 ## Memory
 
     #>                total        used        free      shared  buff/cache   available
-    #> Mem:            44Gi       2.5Gi        40Gi        13Mi       2.6Gi        42Gi
+    #> Mem:            44Gi       3.6Gi        29Gi        20Mi        12Gi        40Gi
     #> Swap:           22Gi          0B        22Gi
-    #> Total:          66Gi       2.5Gi        62Gi
+    #> Total:          66Gi       3.6Gi        51Gi

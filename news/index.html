@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.115</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.116</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,16 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.116" id="rproject-00116">rProject 0.0.116<a class="anchor" aria-label="anchor" href="#rproject-00116"></a></h2>
+<div class="section level3">
+<h3 id="added-0-0-116">Added<a class="anchor" aria-label="anchor" href="#added-0-0-116"></a></h3>
+<ul><li>A project type <code>organize</code> (<code>type &lt;- "organize"</code> and <code>scope &lt;- "&lt;scope&gt;"</code> in <code>project.R</code>), for the projects that coordinate one category of projects (<code>organize-lib</code>, <code>organize-man</code>, <code>organize-cran</code>, <code>organize-docker</code>, <code>organize-talk</code>): the <code>common</code> set and the <code>cv</code> layout, private (no <code>make auto</code>), with <code>inbox/</code>, <code>hold/</code>, and <code>tables/</code>. Spec <code>2026-12-17-organize-template</code>.</li>
+<li>Each scope adds an <code>AGENTS.md</code> section (<code>inst/ai/section-organize-&lt;scope&gt;.md</code>) and its table, written once (<code>filed.tsv</code>, <code>tracker.tsv</code>, <code>queue.tsv</code>, <code>images.tsv</code>, <code>talks.tsv</code>). A project’s own needs go in <code>.setup/organize/local.md</code> (added to the end of <code>AGENTS.md</code>) and <code>.setup/organize/folders.tsv</code> (known to <code><a href="../reference/Tree.html">Tree()</a></code> and the folder map); <code>make</code> writes both once and never overwrites them.</li>
+<li>
+<code><a href="../reference/OrganizeStatus.html">OrganizeStatus()</a></code> (<code>make organize</code>): the open items of the project’s tables.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.115" id="rproject-00115">rProject 0.0.115<a class="anchor" aria-label="anchor" href="#rproject-00115"></a></h2>
 <div class="section level3">

@@ -1,6 +1,6 @@
 # rProject
 
-Ivan Jacob Agaloos Pesigan 2026-12-16 13:04:32
+Ivan Jacob Agaloos Pesigan 2026-12-17 20:12:33
 
 ## Description
 
@@ -207,6 +207,9 @@ computing*. R Foundation for Statistical Computing.
 
 - [`Manual()`](https://ijapesigan.github.io/rProject/reference/Manual.md)
   : Package Manual
+
+- [`OrganizeStatus()`](https://ijapesigan.github.io/rProject/reference/OrganizeStatus.md)
+  : The Open Items of an Organize Project
 
 - [`PkgDevel()`](https://ijapesigan.github.io/rProject/reference/PkgDevel.md)
   : Install Development Packages from CRAN
