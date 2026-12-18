@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # the variables come from rp-common.sh, which CI's ShellCheck does not follow
 # shellcheck disable=SC1091,SC2154
-# Pull the lib-organize inbox and write its table (LibInbox()). Files nothing.
+# Pull the organize-lib inbox and write its table (LibInbox()). Files nothing.
 # Usage: bash .verify/.setup/scripts/rp lib-inbox
-#   INBOX     the inbox repository (default <work>/lib-organize)
+#   INBOX     the inbox repository (default <work>/organize-lib)
 #   LIB_ROOT  the folder with the lib-* clones (default <work>)
 #   IMAGE     default ~/work/sif/docs.sif
 set -Eeuo pipefail
@@ -11,7 +11,7 @@ set -Eeuo pipefail
 # shellcheck source=rp-common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/rp-common.sh"
 
-inbox="${INBOX:-${work}/lib-organize}"
+inbox="${INBOX:-${work}/organize-lib}"
 lib_root="${LIB_ROOT:-${work}}"
 image="${IMAGE:-${HOME}/work/sif/docs.sif}"
 
