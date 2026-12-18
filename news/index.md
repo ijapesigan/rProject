@@ -1,5 +1,14 @@
 # Changelog
 
+## rProject 0.0.117
+
+### Changed
+
+- `lib-organize` is renamed `organize-lib`: the “lib inbox” keyword
+  (`rp lib-inbox`, `.setup/scripts/rp-lib-inbox.sh`) reads
+  `<work>/organize-lib` by default, and the structure vignette names it.
+  Spec `2026-12-17-organize-lib-rename`.
+
 ## rProject 0.0.116
 
 ### Added
