@@ -1,0 +1,64 @@
+% NIH attachments: letter paper, margins of at least 0.5 inch, 11 points or
+% larger, at most 15 characters and six lines per inch. No headers, footers,
+% or page numbers (NIH adds them), and no links: do not load hyperref.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[american]{babel}
+\usepackage{csquotes}
+\usepackage[letterpaper,margin=0.55in]{geometry}
+\usepackage{newpxtext}
+\usepackage{newpxmath}
+% no expansion: it narrows letters, toward the 15 characters per inch
+\usepackage[expansion=false]{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+
+% LaTeX's 11pt is 10.91 points in a PDF, below NIH's minimum: 11.1 is 11.06
+\makeatletter
+\renewcommand\normalsize{%
+	\@setfontsize\normalsize{11.1}{13.2}%
+	\abovedisplayskip 6pt plus 2pt minus 2pt
+	\belowdisplayskip \abovedisplayskip
+	\abovedisplayshortskip 0pt plus 2pt
+	\belowdisplayshortskip 3pt plus 2pt minus 1pt}
+\renewcommand\small{\normalsize}
+\renewcommand\footnotesize{\normalsize}
+\makeatother
+\DeclareMathSizes{11.1}{11.1}{8}{6}
+\normalsize
+
+\pagestyle{empty}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\titleformat*{\section}{\normalsize\bfseries}
+\titleformat*{\subsection}{\normalsize\bfseries\itshape}
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 2pt}{2pt}
+\titlespacing*{\subsection}{0pt}{4pt plus 2pt minus 2pt}{1pt}
+\captionsetup{font=normalsize,labelfont=bf,skip=4pt}
+\setlist{nosep}
+
+% numbered references, the same numbers in every attachment: grant-refs.tex
+% (GrantRefs(), make latex) cites every reference of the application
+\usepackage[
+	backend=biber,
+	style=numeric-comp,
+	sorting=nyt,
+	sortcites=true,
+	maxbibnames=10,
+	giveninits=true
+]{biblatex}
+\addbibresource{.setup/latex/bib/bib.bib}
+\DeclareSourcemap{
+	\maps[datatype=bibtex]{
+		\map{
+			\step[fieldset=addendum, null]
+			\step[fieldset=note, null]
+			\step[fieldset=annotation, null]
+		}
+	}
+}
+\AtBeginDocument{\InputIfFileExists{.setup/latex/bib/grant-refs.tex}{}{}}

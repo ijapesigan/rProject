@@ -46,7 +46,7 @@ projects get the entries from the public copies (`ijapesigan/lib-*`) with
   ..." line). `LibAbstractReport(root)` lists the `@Article` entries without
   one. After adding entries, list the keys
   and the exact paths for their full text in the reply
-  (`.setup/notes/pdf/<repo>-<Key>.pdf`, or `epub/`, `-ch01` for parts). At O2G,
+  (`.setup/notes/pdf/<repo>-<Key>.pdf`, or `epub/`, `-ch01` for parts). After a send,
   report the `Full text` line of `Verify()`.
 - A work with no copy in any format goes in `.setup/notes/no-full-text.txt`
   (one key per line, a short reason after `#`). `LibFullTextReport(root)` lists

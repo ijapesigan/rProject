@@ -118,17 +118,17 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, ".UploadMessage() reads the fix-up block"),
+      desc = paste(text, ".SendMessage() reads the fix-up block"),
       code = {
         lines <- c(
           "```", "A", "```", "## Fix-up: b", "", "```", "", "B", "", "x", "```"
         )
         testthat::expect_equal(
-          object = .UploadMessage(lines = lines, fixup = FALSE),
+          object = .SendMessage(lines = lines, fixup = FALSE),
           expected = "A"
         )
         testthat::expect_equal(
-          object = .UploadMessage(lines = lines, fixup = TRUE),
+          object = .SendMessage(lines = lines, fixup = TRUE),
           expected = c("B", "", "x")
         )
       }

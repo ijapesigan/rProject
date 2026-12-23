@@ -69,6 +69,39 @@ lapply(
           object = out$status[out$folder == "inbox/"],
           expected = "missing"
         )
+        # a row may name a top-level file: Conform() takes it as standard
+        writeLines(text = "x", con = file.path(root, "tracker.tsv"))
+        writeLines(text = "x", con = file.path(root, "other.tsv"))
+        top <- function() {
+          rows <- suppressMessages(expr = Conform(path = root))
+          rows$file[rows$rule == "top-level"]
+        }
+        testthat::expect_true(
+          object = all(c("tracker.tsv", "other.tsv") %in% top())
+        )
+        writeLines(
+          text = c(
+            "folder\tpurpose",
+            "reviews\tdecision letters",
+            "tracker.tsv\tthe scope's table"
+          ),
+          con = file.path(root, ".setup", "organize", "folders.tsv")
+        )
+        testthat::expect_equal(
+          object = .OrganizeFolders(path = root)$folder,
+          expected = c("reviews/", "tracker.tsv")
+        )
+        testthat::expect_false(object = "tracker.tsv" %in% top())
+        testthat::expect_true(object = "other.tsv" %in% top())
+        out <- suppressMessages(expr = Tree(path = root))
+        testthat::expect_false(
+          object = any(grepl(pattern = "tracker", x = out$folder))
+        )
+        suppressMessages(expr = AI(path = root))
+        testthat::expect_true(
+          object = "| `tracker.tsv` | the scope's table (this project) |" %in%
+            readLines(con = file.path(root, "AGENTS.md"))
+        )
         unlink(x = dirname(path = root), recursive = TRUE)
       }
     )

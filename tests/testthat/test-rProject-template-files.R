@@ -71,13 +71,30 @@ lapply(
         }
         testthat::expect_true(
           object = same(
+            paste0(
+              c("common", "review"),
+              "/dot-setup/scripts/make-project.R"
+            )
+          )
+        )
+        testthat::expect_true(
+          object = same(
             paste0(c("common", "docker"), "/dot-setup/scripts/send.sh")
           )
         )
         testthat::expect_true(
           object = same(
             paste0(
-              c("package", "talk", "cv", "organize", "lib", "docker"),
+              c(
+                "package",
+                "talk",
+                "cv",
+                "organize",
+                "grant",
+                "infra",
+                "lib",
+                "docker"
+              ),
               "/dot-setup/scripts/verify.sh"
             )
           )
@@ -86,7 +103,7 @@ lapply(
           testthat::expect_true(
             object = same(
               paste0(
-                c("package", "talk", "cv", "organize"),
+                c("package", "talk", "cv", "organize", "grant", "infra"),
                 "/dot-setup/scripts/",
                 f
               )
@@ -96,12 +113,16 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, "every type can send"),
+      desc = paste(text, "every type but review can send"),
       code = {
         for (type in names(x = .TemplateSets())) {
           path <- .TemplateFiles(type = type)$path
-          testthat::expect_true(object = ".setup/scripts/send.sh" %in% path)
-          testthat::expect_true(object = ".setup/scripts/verify.sh" %in% path)
+          for (f in c("send.sh", "verify.sh")) {
+            testthat::expect_equal(
+              object = file.path(".setup", "scripts", f) %in% path,
+              expected = type != "review"
+            )
+          }
         }
       }
     )

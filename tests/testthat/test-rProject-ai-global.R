@@ -19,6 +19,10 @@ lapply(
       con = file.path(source_dir, "AGENTS.md")
     )
     writeLines(
+      text = c("# Keywords", "", "- \"build docs\""),
+      con = file.path(source_dir, "keywords.md")
+    )
+    writeLines(
       text = "{\"theme\": \"dark\", \"permissions\": {}}",
       con = file.path(source_dir, "claude-settings.json")
     )
@@ -32,6 +36,7 @@ lapply(
         ".claude/CLAUDE.md",
         ".codex/AGENTS.md",
         ".copilot/copilot-instructions.md",
+        ".claude/keywords.md",
         ".claude/settings.json"
       )
     )
@@ -66,6 +71,15 @@ lapply(
         testthat::expect_equal(
           object = claude[-(1:2)],
           expected = c("# Global", "", "- plan first")
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "copies keywords.md unchanged"),
+      code = {
+        testthat::expect_equal(
+          object = readLines(con = file.path(home, ".claude", "keywords.md")),
+          expected = c("# Keywords", "", "- \"build docs\"")
         )
       }
     )

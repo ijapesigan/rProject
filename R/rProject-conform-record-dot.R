@@ -1,12 +1,10 @@
 .ConformRecord <- function(path,
                            topic,
                            changes,
-                           reference,
-                           dest) {
+                           reference) {
   # the records of ConformFix(): the log of the topic (made when missing;
   # a fix-up when it was pushed) gets a "Structure audit additions"
-  # section, and the upload folder gets the new files and the log (in place
-  # when the log was not pushed, a `-fixup` folder when it was)
+  # section with the files of the send; nothing is copied or sent
   logs <- file.path(path, ".setup", "logs")
   find <- function() {
     sort(
@@ -78,68 +76,30 @@
       )
     }
   )
-  if (is.null(x = dest)) {
-    dest <- .UploadDest(path = path)
-  }
-  folder <- file.path(
-    dest,
-    paste0(
-      ifelse(
-        test = pushed,
-        yes = .LogDate(),
-        no = substr(x = log, start = 1, stop = 10)
-      ),
-      "-",
-      project,
-      "-",
-      topic,
-      ifelse(test = pushed, yes = "-fixup", no = "")
+  # the files of the send: the new files that are not linked and that make
+  # does not write, the log, and the index when it got a row
+  listed <- unique(
+    x = c(
+      changes$new[
+        !.ConformLinked(file = changes$new) &
+          .SendSet(path = path, files = changes$new)
+      ],
+      file.path(".setup", "logs", log),
+      if (index) {
+        file.path(".setup", "logs", "index.md")
+      }
     )
   )
-  copy <- function(files) {
-    for (file in files) {
-      target <- file.path(folder, file)
-      dir.create(
-        path = dirname(path = target),
-        showWarnings = FALSE,
-        recursive = TRUE
-      )
-      file.copy(
-        from = file.path(path, file),
-        to = target,
-        overwrite = TRUE
-      )
-    }
-  }
-  copy(
-    files = changes$new[
-      !.ConformLinked(file = changes$new) &
-        .UploadSet(path = path, files = changes$new)
-    ]
-  )
-  # the log's list comes from the upload folder; linked files are refreshed
-  listed <- list.files(path = folder, all.files = TRUE, recursive = TRUE)
-  listed <- unique(x = c(listed, file.path(".setup", "logs", log)))
+  # linked files are refreshed, not sent
+  linked <- changes$new[.ConformLinked(file = changes$new)]
   .ConformLogFill(log_file = log_file, changes = changes, listed = listed)
-  drift <- .ConformDrift(
-    path = path,
-    folder = folder,
-    template = .ConformTemplate(path = path)
-  )
   section <- c(
     section,
     "",
-    "### Files to update in Overleaf (from the upload folder)",
-    .LogItem(x = listed[!.ConformLinked(file = listed)]),
-    if (any(.ConformLinked(file = listed))) {
-      paste0("- refresh the link: ", listed[.ConformLinked(file = listed)])
-    },
-    if (nrow(x = drift) > 0L) {
-      c(
-        "",
-        "### Upload folder drift (not changed)",
-        paste0("- ", drift$file, ": ", drift$message)
-      )
+    "### Files in this change set",
+    .LogItem(x = listed),
+    if (length(x = linked) > 0L) {
+      paste0("- refresh the link: ", linked)
     }
   )
   cat(
@@ -147,13 +107,5 @@
     file = log_file,
     append = TRUE
   )
-  copy(
-    files = c(
-      file.path(".setup", "logs", log),
-      if (index) {
-        file.path(".setup", "logs", "index.md")
-      }
-    )
-  )
-  list(log = log_file, folder = folder, pushed = pushed, drift = drift)
+  list(log = log_file, pushed = pushed)
 }

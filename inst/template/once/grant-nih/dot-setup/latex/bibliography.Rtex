@@ -1,0 +1,33 @@
+\documentclass[11pt,letterpaper]{article}
+
+\input{.setup/latex/preamble/grant-preamble}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% NIH: no page limit; no active links.
+% The references cited in the research plan and in the human subjects form.
+% The list comes from the citations in the other attachments (make latex).
+% PMCID, NIHMSID, or "PMC Journal -- In Process" for your own NIH-supported papers.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% begin.rcode
+% #| label = "root",
+% #| include = FALSE
+% root <- rprojroot::is_rstudio_project
+%% end.rcode
+
+%% begin.rcode
+% #| label = "knitr",
+% #| include = FALSE,
+% #| file = root$find_file(
+% #|   ".setup",
+% #|   "latex",
+% #|   "r-scripts",
+% #|   "knitr.R"
+% #| )
+%% end.rcode
+
+\begin{document}
+
+\printbibliography[heading=none]
+
+\end{document}

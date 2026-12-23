@@ -5,7 +5,8 @@
 #' `origin` is the repository in `.setup/repo/public-github.md`,
 #' no private files (e.g., `.setup/ai/`, `.setup/logs/`, `AGENTS.md`),
 #' no file larger than 50 MB,
-#' and no tokens ([SecretScan()]) in the files that would be published.
+#' no tokens ([SecretScan()]) in the files that would be published,
+#' and no workflow of the public repository that the push would delete.
 #' `make auto` calls `Public()` before `git add`,
 #' so a failed check stops the push.
 #'
@@ -19,9 +20,13 @@
 #' }
 #' @export
 Public <- function(path) {
+  .CheckLocalOnly(path = path)
   .PublicRemote(path = path)
   exported <- .PublicExport(root = path)
-  problems <- .VerifyPublic(private = path)
+  problems <- c(
+    .VerifyPublic(private = path),
+    .PublicWorkflows(path = path)
+  )
   # tokens in files that stay private (e.g., gitignored) are not published
   secrets <- suppressMessages(
     expr = suppressWarnings(

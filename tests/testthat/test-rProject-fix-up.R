@@ -36,7 +36,7 @@ lapply(
           object = "Log: .setup/logs/2026-01-01-topic.md" %in% lines
         )
         testthat::expect_true(
-          object = "### Files to update in Overleaf" %in% lines
+          object = "### Files in this change set" %in% lines
         )
         testthat::expect_equal(
           object = lines[8],

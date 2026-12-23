@@ -518,7 +518,7 @@ lapply(
         )
         testthat::expect_equal(
           object = files$action,
-          expected = c("upload", "delete")
+          expected = c("send", "delete")
         )
         unlink(x = file)
       }
@@ -546,7 +546,7 @@ lapply(
         )
         testthat::expect_equal(
           object = files$action,
-          expected = c("upload", "delete", "upload", "upload")
+          expected = c("send", "delete", "send", "send")
         )
         unlink(x = file)
       }

@@ -11,7 +11,10 @@
       talk = "talk",
       cv = "cv",
       organize = "organize",
-      docker = "container"
+      grant = "grant",
+      infra = "infra",
+      docker = "container",
+      review = "review"
     )[[template]]
     if (file.exists(file.path(path, ".sim", "README.md"))) {
       type <- c(type, "simulation")
@@ -35,7 +38,10 @@
       library = grepl(pattern = "^lib-", x = project),
       talk = grepl(pattern = "^talks", x = project),
       container = grepl(pattern = "^docker-", x = project),
-      organize = grepl(pattern = "^organize-", x = project)
+      organize = grepl(pattern = "^organize-", x = project),
+      grant = grepl(pattern = "^grant-", x = project),
+      infra = grepl(pattern = "^home-", x = project),
+      review = grepl(pattern = "^Review-", x = project)
     )
     type <- names(x = type)[type]
     if (length(x = type) == 0L) {

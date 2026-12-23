@@ -33,11 +33,11 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, "is the rule of .UploadSet() too"),
+      desc = paste(text, "is the rule of .SendSet() too"),
       code = {
         root <- .TestProject()
         files <- .TemplateFiles(type = "man")
-        out <- .UploadSet(
+        out <- .SendSet(
           path = root,
           files = files$path,
           template = list(files = files)

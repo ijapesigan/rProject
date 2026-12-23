@@ -51,22 +51,29 @@ lapply(
       files <- .TemplateFiles(type = type)
       # with the files written once: .sim/make.sh, .sim/.gitignore, and the
       # root .gitignore (a manifest row in some types)
+      # (a review has no .sim/)
+      sim <- file.path(".sim", c("make.sh", ".gitignore"))
       all_files <- union(
         x = files$path,
-        y = c(".gitignore", file.path(".sim", c("make.sh", ".gitignore")))
+        y = c(".gitignore", sim[type != "review"])
       )
-      # an organize project without a scope: its local files, written once
-      if (type == "organize") {
+      # a grant and an infra project name their private repository
+      if (type %in% c("grant", "infra")) {
+        all_files <- c(all_files, ".setup/repo/private-github.md")
+      }
+      # an organize project without a scope, a grant without a sponsor,
+      # an infra project, and a review: the files written once
+      if (type %in% c("organize", "grant", "infra", "review")) {
         all_files <- union(
           x = all_files,
-          y = sub(
+          y = gsub(
             pattern = "(^|/)dot-",
             replacement = "\\1.",
             x = list.files(
               path = system.file(
                 "template",
                 "once",
-                "organize",
+                type,
                 package = "rProject"
               ),
               all.files = TRUE,
@@ -76,6 +83,11 @@ lapply(
           )
         )
       }
+      # project() wrote this one
+      all_files <- setdiff(
+        x = all_files,
+        y = file.path(".setup", "repo", "public-github.md")
+      )
       pending <- suppressMessages(
         expr = Template(path = root, check = TRUE)
       )

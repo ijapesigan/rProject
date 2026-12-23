@@ -12,6 +12,7 @@
 #' | `AGENTS.md` | `~/.claude/CLAUDE.md` |
 #' | `AGENTS.md` | `~/.codex/AGENTS.md` |
 #' | `AGENTS.md` | `~/.copilot/copilot-instructions.md` |
+#' | `keywords.md` | `~/.claude/keywords.md` |
 #' | `claude-settings.json` | `~/.claude/settings.json` |
 #' | `inst/ai/agents/*.md` | `~/.claude/agents/` |
 #'
@@ -81,6 +82,19 @@ AIGlobal <- function(path,
       text = instructions
     )
   )
+  # the long keyword procedures, which the instructions point to
+  keywords <- file.path(source_dir, "keywords.md")
+  if (file.exists(keywords)) {
+    targets <- c(
+      targets,
+      list(
+        list(
+          file = file.path(home, ".claude", "keywords.md"),
+          text = readLines(con = keywords, warn = FALSE)
+        )
+      )
+    )
+  }
   if (file.exists(settings)) {
     settings_file <- file.path(home, ".claude", "settings.json")
     settings_text <- readLines(

@@ -36,8 +36,7 @@
   `project.Rproj` (`knitr.R` finds the root by it). `make` writes
   everything else, which is not in Overleaf. `Template()` names the kept
   files it writes, for upload; when rProject changes one, the agent names
-  the affected projects and gives an upload folder for each. The only
-  links: `.setup/r-dependencies/*` (from the functions project) and
+  the affected projects and sends each. The only links: `.setup/r-dependencies/*` (from the functions project) and
   `bib.bib`.
 - The apa7 class is not a template: manuscripts use the copy in the TeX
   distribution (CTAN; TinyTeX-2 in `docs.sif`, TeX Live in Overleaf).

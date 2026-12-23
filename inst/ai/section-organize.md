@@ -17,4 +17,4 @@ The design is rProject's `.setup/ai/specs/2026-12-17-organize-template.md`.
 - A change to a member project goes through that project's own spec, log, and send, in its own session.
   Do not edit rProject or a member project from here.
 - `.setup/organize/local.md` (at the end of this file) holds this project's own rules and wins over the rules above.
-  `.setup/organize/folders.tsv` lists its own folders. `make` writes both once and never overwrites them.
+  `.setup/organize/folders.tsv` lists its own folders, and its own top-level files (the scope's table). `make` writes both once and never overwrites them.

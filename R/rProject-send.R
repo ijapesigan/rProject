@@ -3,8 +3,8 @@
 #' Copies the files that the change-set log lists as new or edited into the
 #' clone of the private repository (`.verify`), at their paths in the
 #' project, removes the files the log lists as deleted, and commits with the
-#' log's commit message. The files are those of [Upload()]: generated
-#' files and the template files that make writes are left out.
+#' log's commit message. Generated files and the template files that make
+#' writes are left out.
 #'
 #' `Send()` does not push: SSH keys may not be visible in the container.
 #' `.setup/scripts/send.sh`, on the host, pulls `.verify` first, runs
@@ -13,12 +13,25 @@
 #' and stops if one holds a token or is a secret file by its name.
 #' `Send()` refuses when `.verify` has changes that are not committed, or
 #' commits that are not pushed.
+#' A send may overwrite: for each listed file that the user changed in the
+#' private repository since `base` (a commit that is not a send, for example
+#' a push from Overleaf) and that the send replaces with a different version,
+#' `Send()` prints one line, `overwrites: <file> (<commit> <subject>)`.
+#' History is the way back.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
-#' @inheritParams Upload
+#' @inheritParams Log
+#' @param fixup Logical.
+#'   If `TRUE`, use the lists and the commit message of the newest fix-up
+#'   section of the log ([FixUp()]).
+#'   Otherwise, use those of the change set itself.
 #' @param private Character string.
 #'   Path to the clone of the private repository.
+#' @param base Character string.
+#'   The commit since which the user's pushes are looked for.
+#'   If `NULL`, the commit before the session's first pull, which
+#'   `.setup/scripts/verify.sh` keeps in `<work>/tmp/verify/<project>.base`.
 #' @return Returns the SHA of the new commit invisibly
 #'   (`NA` when nothing changed).
 #' @examples
@@ -29,7 +42,9 @@
 Send <- function(path,
                  topic,
                  fixup = FALSE,
-                 private = file.path(path, ".verify")) {
+                 private = file.path(path, ".verify"),
+                 base = NULL) {
+  .CheckLocalOnly(path = path)
   path <- normalizePath(path = path)
   if (!dir.exists(paths = file.path(private, ".git"))) {
     stop(
@@ -59,12 +74,12 @@ Send <- function(path,
       call. = FALSE
     )
   }
-  listed <- .UploadListed(
+  listed <- .SendListed(
     path = path,
     topic = topic,
     fixup = fixup
   )
-  message <- .UploadMessage(
+  message <- .SendMessage(
     lines = listed$lines,
     fixup = fixup
   )
@@ -81,6 +96,15 @@ Send <- function(path,
     )
   }
   .SendScan(path = path, files = files)
+  overwritten <- .SendOverwritten(
+    path = path,
+    private = private,
+    files = files,
+    base = base
+  )
+  if (length(x = overwritten) > 0L) {
+    message(paste0("\n", paste(overwritten, collapse = "\n"), "\n"))
+  }
   for (file in files) {
     target <- file.path(private, file)
     dir.create(

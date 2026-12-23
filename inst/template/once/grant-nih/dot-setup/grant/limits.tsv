@@ -1,0 +1,20 @@
+file	attachment	required	pages	lines	sentences	source	checked	note
+project-summary	Project Summary/Abstract	yes		30		SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	no figures, no first person; public if funded
+project-narrative	Project Narrative	yes			3	SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	no figures; public if funded
+bibliography	Bibliography & References Cited	yes				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	PMCIDs for the applicant's NIH-supported papers; no active links
+facilities	Facilities & Other Resources	yes				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	early stage investigator: institutional investment
+equipment	Equipment	yes				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	
+introduction	Introduction to Application	resubmission	1			NIH page limits, 2026-09-30	2026-12-21	resubmissions and revisions only; not allowed in a new application
+specific-aims	Specific Aims	yes	1			NIH page limits, 2026-09-30	2026-12-21	no figures
+research-strategy	Research Strategy	yes	6			NIH page limits, 2026-09-30	2026-12-21	R21 and R03; R01: 12
+data-management-sharing-plan	Other Plan(s): Data Management and Sharing Plan	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	when the research generates scientific data; two pages or less recommended; no links; NIH's 2026 format page
+budget-justification	Budget justification	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	modular: personnel, consortium, and additional narrative as separate files
+human-subjects-protection	Protection of Human Subjects	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	when human subjects are involved; do not repeat the research strategy
+multiple-pd-pi-plan	Multiple PD/PI Leadership Plan	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	with more than one PD/PI
+consortium	Consortium/Contractual Arrangements	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	with a consortium in the budget
+letters-of-support	Letters of Support	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	all letters in one PDF; no data, figures, or methods in them
+resource-sharing-plan	Resource Sharing Plan(s)	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	model organisms, research tools
+authentication	Authentication of Key Biological and/or Chemical Resources	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	one page suggested
+vertebrate-animals	Vertebrate Animals	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	
+select-agent-research	Select Agent Research	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	
+cover-letter	Cover Letter	if				SF424 (R&R) guide, Forms-I, Dec 2025	2026-12-21	reviewers do not see it

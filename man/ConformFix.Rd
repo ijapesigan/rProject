@@ -8,7 +8,6 @@ ConformFix(
   path = ".",
   reference = NULL,
   topic = "conform",
-  dest = NULL,
   remove = FALSE,
   lint = FALSE,
   tests = FALSE,
@@ -27,9 +26,6 @@ With \code{NULL}, only the manifest and the rules are used.}
 The topic of the change-set log
 (\verb{.setup/logs/YYYY-MM-DD-<topic>.md}).}
 
-\item{dest}{Character string or \code{NULL}.
-The folder that holds the upload folders, as in \code{\link[=Upload]{Upload()}}.}
-
 \item{remove}{Logical.
 If \code{TRUE}, remove the strays (\code{main.tex}, an empty \verb{.tmp-r/}) from the
 working copy; otherwise they are only reported.
@@ -46,7 +42,7 @@ The folder for the raw outputs of the final re-check.}
 \value{
 Returns a list, invisibly, with the files written (\code{new}), the
 files to delete in Overleaf (\code{overleaf}), the local-only removals
-(\code{local}), the log, and the upload folder
+(\code{local}), the log
 (\code{NULL} when there was nothing to fix), and \code{check}, the findings of the
 final re-check (\code{NULL} without \code{lint} or \code{tests}).
 }
@@ -57,18 +53,15 @@ has (from \code{reference} when it has them, else from rProject), and removes
 the strays (\code{main.tex}, an empty \verb{.tmp-r/}) from the working copy.
 It never overwrites a file, and never touches a \code{decide} or \code{info} row.
 Strays are removed only with \code{remove = TRUE}, and never a locked copy.
-The upload folder is compared with the project (files that differ, that
-are missing, and that are not in the manifest) and the drift is reported.
 Then it keeps the records in step:
 it adds a "Structure audit additions" section to the log
 \verb{.setup/logs/YYYY-MM-DD-<topic>.md} (made with \code{\link[=Log]{Log()}} when there is
 none; a fix-up with \code{\link[=FixUp]{FixUp()}} when the log was already pushed, that is,
 a row of \code{.setup/logs/index.md} names it with a commit),
-and puts the new files and the log in the upload folder
-(in place when the log was not pushed, a \code{-fixup} folder when it was).
-It prints the files changed and the files to delete in Overleaf
-(which it never does itself), and that the dot-files must be created
-by hand in Overleaf.
+with the files of the send.
+It prints the files changed, the files to delete in the private
+repository (the log lists them; the send deletes them), and the next
+step, \code{.setup/scripts/send.sh} on the host.
 With \code{lint = TRUE} or \code{tests = TRUE} it ends with a final re-check:
 the real \verb{make lint} and the unit tests, reported as in \code{\link[=Conform]{Conform()}}
 (never run otherwise).

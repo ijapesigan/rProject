@@ -14,4 +14,4 @@ Return the table as printed, then one line per flagged project: `public-behind`,
 - No edits to project files. No push, no clone; never Overleaf. The security rules in the global
   instructions apply.
 - Evidence, not inference: report only what the script printed; if `gh` fails (login, rate limit), say so.
-- Report under 300 words.
+- Report only what the user needs to act on; leave routine log output out.

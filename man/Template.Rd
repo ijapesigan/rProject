@@ -30,9 +30,13 @@ Writes the template files of the project's type from rProject
 \details{
 The type comes from a line in \code{.setup/scripts/project.R},
 \code{type <- "cran"}; one of \code{"rProject"}, \code{"cran"}, \code{"man"}, \code{"lib"},
-\code{"talk"}, \code{"cv"}, \code{"organize"}, and \code{"docker"}. Each type uses a few
-sets of files (\code{inst/template/manifest.tsv}). An \code{"organize"} project
-also names its scope (\code{scope <- "man"}). Each file has a tier:
+\code{"talk"}, \code{"cv"}, \code{"organize"}, \code{"grant"}, \code{"infra"}, \code{"docker"}, and
+\code{"review"}.
+Each type uses a few sets of files (\code{inst/template/manifest.tsv}). An
+\code{"organize"} project also names its scope (\code{scope <- "man"}), and a
+\code{"grant"} project its sponsor (\code{sponsor <- "nih"}). A \code{"review"} project
+(a peer review) is local only: \code{\link[=Send]{Send()}}, \code{\link[=Share]{Share()}},
+\code{\link[=Verify]{Verify()}}, and \code{\link[=Public]{Public()}} refuse to run in it. Each file has a tier:
 \itemize{
 \item Tier 1, kept in Overleaf: the files Overleaf needs to compile the
 PDFs (the LaTeX preamble, \verb{.setup/latex/r-scripts/},

@@ -4,7 +4,13 @@
 \alias{Send}
 \title{Commit a Change Set to the Private Repository (\verb{make send})}
 \usage{
-Send(path, topic, fixup = FALSE, private = file.path(path, ".verify"))
+Send(
+  path,
+  topic,
+  fixup = FALSE,
+  private = file.path(path, ".verify"),
+  base = NULL
+)
 }
 \arguments{
 \item{path}{Character string.
@@ -15,12 +21,17 @@ Short topic in kebab case (e.g., \code{"log-spec"}).
 The change-set log uses the same topic.}
 
 \item{fixup}{Logical.
-If \code{TRUE}, use the lists of the newest fix-up section of the log
-and name the folder \code{...-fixup}.
-Otherwise, use the lists of the change set itself.}
+If \code{TRUE}, use the lists and the commit message of the newest fix-up
+section of the log (\code{\link[=FixUp]{FixUp()}}).
+Otherwise, use those of the change set itself.}
 
 \item{private}{Character string.
 Path to the clone of the private repository.}
+
+\item{base}{Character string.
+The commit since which the user's pushes are looked for.
+If \code{NULL}, the commit before the session's first pull, which
+\code{.setup/scripts/verify.sh} keeps in \verb{<work>/tmp/verify/<project>.base}.}
 }
 \value{
 Returns the SHA of the new commit invisibly
@@ -30,8 +41,8 @@ Returns the SHA of the new commit invisibly
 Copies the files that the change-set log lists as new or edited into the
 clone of the private repository (\code{.verify}), at their paths in the
 project, removes the files the log lists as deleted, and commits with the
-log's commit message. The files are those of \code{\link[=Upload]{Upload()}}: generated
-files and the template files that make writes are left out.
+log's commit message. Generated files and the template files that make
+writes are left out.
 }
 \details{
 \code{Send()} does not push: SSH keys may not be visible in the container.
@@ -41,6 +52,11 @@ Before it copies anything, \code{Send()} runs \code{\link[=SecretScan]{SecretSca
 and stops if one holds a token or is a secret file by its name.
 \code{Send()} refuses when \code{.verify} has changes that are not committed, or
 commits that are not pushed.
+A send may overwrite: for each listed file that the user changed in the
+private repository since \code{base} (a commit that is not a send, for example
+a push from Overleaf) and that the send replaces with a different version,
+\code{Send()} prints one line, \verb{overwrites: <file> (<commit> <subject>)}.
+History is the way back.
 }
 \examples{
 \dontrun{

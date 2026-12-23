@@ -13,7 +13,7 @@
   )
   title <- trimws(x = sub(pattern = "^#+", replacement = "", x = lines))
   starts <- which(
-    x = level > 0 & grepl(pattern = "Files to update in Overleaf", x = title)
+    x = level > 0 & grepl(pattern = .LogHeading(), x = title)
   )
   if (!is.null(x = subject)) {
     scope <- .VerifyLogScope(
@@ -48,7 +48,7 @@
   for (start in starts) {
     # a suffix such as ": dotfiles" names the project the section is for
     suffix <- sub(
-      pattern = "^.*Files to update in Overleaf:?",
+      pattern = paste0("^.*", .LogHeading(), ":?"),
       replacement = "",
       x = title[start]
     )
@@ -63,7 +63,7 @@
       )
     after <- which(x = level > 0 & level <= level[start])
     end <- c(after[after > start], length(x = lines) + 1L)[1] - 1L
-    current <- "upload"
+    current <- "send"
     if (keep && end > start) {
       for (i in seq(from = start + 1L, to = end)) {
         if (level[i] > 0) {
@@ -72,12 +72,12 @@
             yes = "delete",
             no = ifelse(
               test = grepl(
-                pattern = "Generated|do not upload",
+                pattern = "Generated|do not upload|not sent",
                 x = title[i],
                 ignore.case = TRUE
               ),
               yes = "skip",
-              no = "upload"
+              no = "send"
             )
           )
         } else if (grepl(pattern = "^- ", x = lines[i])) {

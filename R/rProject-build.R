@@ -1,5 +1,9 @@
 #' Build Package
 #'
+#' `R CMD check` stops the build on a warning, when R is not interactive.
+#' The environment variable `RCMDCHECK_ERROR_ON`
+#' (`never`, `error`, `warning`, or `note`) sets another level.
+#'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
 #' @inheritParams LibPaths
@@ -110,7 +114,14 @@ Build <- function(path,
       unlink(x = namespace)
     }
     devtools::document(pkg = path)
-    devtools::check(pkg = path, cran = FALSE)
+    # RCMDCHECK_ERROR_ON (never, error, warning, note) sets what stops the
+    # build; unset, devtools decides (a warning, when not interactive)
+    error_on <- Sys.getenv(x = "RCMDCHECK_ERROR_ON", unset = NA_character_)
+    if (is.na(x = error_on)) {
+      devtools::check(pkg = path, cran = FALSE)
+    } else {
+      devtools::check(pkg = path, cran = FALSE, error_on = error_on)
+    }
     devtools::install(
       pkg = path,
       dependencies = dependencies,

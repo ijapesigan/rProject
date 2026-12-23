@@ -26,8 +26,12 @@ Tree <- function(path) {
   all <- .TemplateFolders()
   standard <- .TemplateFolders(type = type)
   # an organize project's own folders (.setup/organize/folders.tsv)
+  # (a row that names a file is Conform()'s, not a folder)
   local <- .OrganizeFolders(path = path)
-  local <- local[!(local$folder %in% standard$folder), ]
+  local <- local[
+    endsWith(x = local$folder, suffix = "/") &
+      !(local$folder %in% standard$folder),
+  ]
   if (nrow(x = local) > 0L) {
     standard <- rbind(
       standard[, c("folder", "private", "create", "purpose")],

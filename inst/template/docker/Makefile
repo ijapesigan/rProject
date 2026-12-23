@@ -1,4 +1,4 @@
-.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup upload send share sharepull sizecheck public ai manifest install latex latexclean lint local localforce pdf pkg pkgdown project push quarto style tinytex tikz tinytexforce vignettes template tree conform upgrade
+.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup send share sharepull sizecheck public ai manifest install latex latexclean lint local localforce pdf pkg pkgdown project push quarto style tinytex tikz tinytexforce vignettes template tree conform upgrade
 
 push: build docs latex coverage cleanpush
 
@@ -27,7 +27,7 @@ tree:
 
 # make conform [REFERENCE=<project>] [REMOTE=TRUE] [LINT=TRUE] [TESTS=TRUE] [FIX=TRUE [TOPIC=<topic>]]
 # compares the project with the standard; FIX=TRUE writes the missing files
-# and removes the strays (main.tex), then updates the log and the upload folder;
+# and removes the strays (main.tex), then updates the log (send.sh sends it);
 # LINT=TRUE runs make lint and TESTS=TRUE runs the unit tests (findings, logs in tempdir)
 conform:
 	@echo "\n\nChecking the project against the standard...\n\n"
@@ -143,11 +143,6 @@ log:
 fixup:
 	@echo "\n\nAdding a fix-up to the change-set log...\n\n"
 	@Rscript -e "rProject::FixUp(\"${PWD}\", topic = \"${TOPIC}\", summary = \"${SUMMARY}\")"
-
-# make upload TOPIC=<topic> [FIXUP=TRUE] builds the upload folder from the log's lists
-upload:
-	@echo "\n\nBuilding the upload folder...\n\n"
-	@Rscript -e "rProject::Upload(\"${PWD}\", topic = \"${TOPIC}\", fixup = $(if $(filter TRUE,${FIXUP}),TRUE,FALSE))"
 
 # make send TOPIC=<topic> [FIXUP=TRUE] commits the log's files to the private
 # repository clone (.verify); bash .setup/scripts/send.sh pushes (on the host)

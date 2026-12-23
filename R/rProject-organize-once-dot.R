@@ -25,40 +25,12 @@
       }
       sets <- c(sets, paste0("organize-", scope[1]))
     }
-    for (set in sets) {
-      source <- file.path(root, "once", set)
-      files <- list.files(
-        path = source,
-        all.files = TRUE,
-        recursive = TRUE,
-        no.. = TRUE
-      )
-      for (file in files) {
-        # a path component "dot-x" is stored for ".x"
-        target <- paste(
-          sub(
-            pattern = "^dot-",
-            replacement = ".",
-            x = strsplit(x = file, split = "/", fixed = TRUE)[[1]]
-          ),
-          collapse = "/"
-        )
-        if (!file.exists(file.path(path, target))) {
-          written <- c(written, target)
-          if (!check) {
-            dir.create(
-              path = dirname(path = file.path(path, target)),
-              showWarnings = FALSE,
-              recursive = TRUE
-            )
-            file.copy(
-              from = file.path(source, file),
-              to = file.path(path, target)
-            )
-          }
-        }
-      }
-    }
+    written <- .TemplateOnceSets(
+      path = path,
+      sets = sets,
+      root = root,
+      check = check
+    )
   }
   written
 }

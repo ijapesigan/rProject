@@ -16,6 +16,8 @@
     x = c(
       first(x = template$files$path),
       first(x = .TemplateFolders()$folder),
+      # an organize project's own files (.setup/organize/folders.tsv)
+      first(x = .OrganizeFolders(path = path)$folder),
       "DESCRIPTION", "NEWS.md", "LICENSE", "LICENSE.md", "Makefile",
       "NAMESPACE", "README.md", "CITATION.cff", "project.Rproj",
       ".Rbuildignore", ".gitignore", "latexmkrc", "cran-comments.md",

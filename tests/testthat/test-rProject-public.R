@@ -212,6 +212,45 @@ lapply(
         )
       }
     )
+    testthat::test_that(
+      desc = paste(text, "stops when the push would delete a workflow"),
+      code = {
+        testthat::skip_on_os(os = "windows")
+        fresh <- tempfile(pattern = "public")
+        dir.create(path = fresh)
+        git <- function(args) {
+          system2(
+            command = "git",
+            args = c(
+              "-C", shQuote(string = fresh),
+              "-c", "user.name=test", "-c", "user.email=test@example.com",
+              args
+            ),
+            stdout = FALSE,
+            stderr = FALSE
+          )
+        }
+        git(args = c("init", "-q"))
+        write(root = fresh, file = "R/foo.R", text = "Foo <- function() 1")
+        write(
+          root = fresh,
+          file = ".github/workflows/make.yml",
+          text = "on: push"
+        )
+        git(args = c("add", "--all"))
+        git(args = c("commit", "-q", "-m", "first"))
+        testthat::expect_true(
+          object = "R/foo.R" %in% suppressMessages(expr = Public(path = fresh))
+        )
+        unlink(x = file.path(fresh, ".github"), recursive = TRUE)
+        testthat::expect_error(
+          object = suppressMessages(expr = Public(path = fresh)),
+          regexp = ".github/workflows/make.yml (the push would delete",
+          fixed = TRUE
+        )
+        unlink(x = fresh, recursive = TRUE)
+      }
+    )
     unlink(x = root, recursive = TRUE)
   },
   text = "test-rProject-public"

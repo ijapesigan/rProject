@@ -69,7 +69,7 @@ lapply(
     testthat::test_that(
       desc = paste(text, "lists new and edited files, skipping generated ones"),
       code = {
-        upload <- section$file[section$action == "upload"]
+        upload <- section$file[section$action == "send"]
         testthat::expect_true(
           object = all(
             c(
@@ -90,7 +90,7 @@ lapply(
     testthat::test_that(
       desc = paste(text, "lists figures/psu/ and leaves out .setup/todo/"),
       code = {
-        upload <- section$file[section$action == "upload"]
+        upload <- section$file[section$action == "send"]
         testthat::expect_true(
           object = ".setup/latex/figures/psu/mark.txt" %in% upload
         )
@@ -105,7 +105,7 @@ lapply(
     testthat::test_that(
       desc = paste(
         text,
-        "lists files deleted locally under Delete in Overleaf"
+        "lists files deleted locally under Delete"
       ),
       code = {
         testthat::expect_equal(
@@ -144,7 +144,7 @@ lapply(
         testthat::expect_true(object = "- R/baz.R" %in% lines)
         testthat::expect_true(object = "rProject 9.9.9: a summary" %in% lines)
         testthat::expect_equal(
-          object = sum(lines == "## Files to update in Overleaf"),
+          object = sum(lines == "## Files in this change set"),
           expected = 1L
         )
       }
