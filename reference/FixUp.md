@@ -1,19 +1,19 @@
 # Add a Fix-Up to a Change-Set Log
 
-A fix-up is a small push after a change set was logged (the upload
-folder is final, so a later change is a new push). `FixUp()` appends a
+A fix-up is a small push after a change set was logged (a sent commit is
+final, so a later change is a new push). `FixUp()` appends a
 `## Fix-up: <summary>` section to the newest log for `topic`: the commit
-message skeleton (ending `Log: .setup/logs/<log>`) and the lists of
-files to update in Overleaf, compared with the clone of the private
-repository (the same rules as
+message skeleton (ending `Log: .setup/logs/<log>`) and the lists of the
+files in the fix-up, compared with the clone of the private repository
+(the same rules as
 [`Log()`](https://ijapesigan.github.io/rProject/reference/Log.md)). It
 also adds a pending row to the log's "Pushes" table (in the order of the
 table's header) and a pending row to `.setup/logs/index.md`. After the
 push,
 [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
 with `record = TRUE` fills them in.
-[`Upload()`](https://ijapesigan.github.io/rProject/reference/Upload.md)
-with `fixup = TRUE` builds the upload folder.
+[`Send()`](https://ijapesigan.github.io/rProject/reference/Send.md) with
+`fixup = TRUE` commits the fix-up.
 
 ## Usage
 

@@ -34,6 +34,7 @@ Returns the paths of the files that were written.
 | `AGENTS.md`            | `~/.claude/CLAUDE.md`                |
 | `AGENTS.md`            | `~/.codex/AGENTS.md`                 |
 | `AGENTS.md`            | `~/.copilot/copilot-instructions.md` |
+| `keywords.md`          | `~/.claude/keywords.md`              |
 | `claude-settings.json` | `~/.claude/settings.json`            |
 | `inst/ai/agents/*.md`  | `~/.claude/agents/`                  |
 

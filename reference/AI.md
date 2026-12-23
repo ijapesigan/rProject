@@ -20,8 +20,8 @@ AI(path, type = NULL)
 
   Character vector. Project types: any of `"package"`, `"cran"` (a
   package on CRAN or headed there; with `"package"`), `"manuscript"`,
-  `"simulation"`, `"library"`, `"talk"`, `"cv"`, `"organize"`, and
-  `"container"`.
+  `"simulation"`, `"library"`, `"talk"`, `"cv"`, `"organize"`,
+  `"grant"`, `"infra"`, `"container"`, and `"review"`.
 
 ## Value
 

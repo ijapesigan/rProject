@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.117</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.127</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-18 01:05:06</h4>
+            <h4 data-toc-skip class="date">2026-12-23 06:36:39</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/agents.Rmd" class="external-link"><code>vignettes/agents.Rmd</code></a></small>
       <div class="d-none name"><code>agents.Rmd</code></div>
@@ -93,13 +93,12 @@ machine is set up for them.</p>
 <tbody>
 <tr class="odd">
 <td>The user</td>
-<td>decides; edits in Overleaf; pushes from Overleaf; runs
-<code>make all</code> and <code>make auto</code>
-</td>
+<td>decides; approves each spec or plan, then pulls into Overleaf after
+a send; says when to publish (<code>.sim/make.sh</code>)</td>
 </tr>
 <tr class="even">
 <td>The main session</td>
-<td>specs, decisions, code, prose, upload folders, and logs</td>
+<td>specs, decisions, code, prose, logs, and sends</td>
 </tr>
 <tr class="odd">
 <td>Claude agents (Sonnet, Haiku)</td>
@@ -111,7 +110,11 @@ machine is set up for them.</p>
 </tr>
 </tbody>
 </table>
-<p>Agents never push to Overleaf, and push to GitHub only when the
+<p>The usual direction is from the agent to the user: the agent sends a
+change set to the private GitHub repository (<code>send.sh</code>) once
+its checks pass, with no second approval (the approval is that of the
+spec or plan), and the user pulls it into Overleaf. Agents never push to
+Overleaf, and push to a share or a public repository only when the
 user’s message or keyword asks for it.</p>
 </div>
 <div class="section level2">
@@ -131,7 +134,9 @@ user’s message or keyword asks for it.</p>
 <tbody>
 <tr class="odd">
 <td><code>O2G</code></td>
-<td>verify and record the user’s Overleaf push</td>
+<td>pull now: the user’s pushes from Overleaf are copied into the
+project and recorded (every pull does it, so the keyword is rarely
+needed)</td>
 <td>
 <code>verify</code> (Haiku)</td>
 </tr>
@@ -191,16 +196,21 @@ failure</td>
 <td>the main session</td>
 </tr>
 <tr class="even">
+<td><code>wrap</code></td>
+<td>write the handoff, then <code>rp wrap &lt;topic&gt;</code>: checks,
+<code>claude.txt</code>, and the send, ready to clear or exit</td>
+<td>the main session</td>
+</tr>
+<tr class="odd">
 <td><code>start</code></td>
-<td>a fresh session: read the handoff and <code>todo.txt</code>, check
-what is pending, wait</td>
+<td>a fresh session: <code>rp start</code> (pending pushes, handoff,
+<code>todo.txt</code>, deadlines), wait</td>
 <td>the main session</td>
 </tr>
 </tbody>
 </table>
-<p>An upload folder also starts the <code>o2g-watch</code> agent
-(Haiku). A keyword is the request to spawn its agent. Other work is
-spawned only when the user asks.</p>
+<p>A keyword is the request to spawn its agent. Other work is spawned
+only when the user asks.</p>
 <p><code>make aiglobal</code>, in rProject, installs the global
 instructions and the agent files of <code>inst/ai/agents/</code> into
 <code>~/.claude/agents/</code>. An agent that leaves rProject is removed
@@ -212,7 +222,7 @@ there; one the user added stays.</p>
 <p>A subagent starts cold, so it pays only for work that waits (over
 about five minutes), reads a lot (logs and diffs over about 200 lines),
 or repeats (three or more projects). A short check stays in the main
-session, as do edits, prose, decisions, and upload folders.</p>
+session, as do edits, prose, decisions, and sends.</p>
 </div>
 <div class="section level2">
 <h2 id="rules-for-delegated-work">Rules for delegated work<a class="anchor" aria-label="anchor" href="#rules-for-delegated-work"></a>
@@ -223,8 +233,8 @@ writes.</li>
 <li>Evidence, not inference: quote a failure from the log and a deletion
 from <code>git diff --name-status</code>.</li>
 <li>Never edit a running script. Wait in the shell, not in a model.</li>
-<li>A report of under 300 words; a stopped run is never restarted
-without the user.</li>
+<li>A report of only what the user needs to act on; a stopped run is
+never restarted without the user.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -234,18 +244,28 @@ without the user.</li>
 new session reads the status file. <code>build-docs.sh</code> and
 <code>build-rproject.sh</code> run from a copy of themselves, so an edit
 to the file cannot reach a running build. The images build as a Slurm
-job (account <code>open</code>, 1 core, 16 GB, 12 h), and
-<code>make all</code> in “build rProject” runs on a compute node;
-<code>BUILD=host</code> overrides either.</p>
+job (account <code>open</code>, 1 core, 16 GB, 12 h), and each project’s
+<code>.sim/make.sh</code> runs as a Slurm job too
+(<code>release-run.sh</code>); <code>BUILD=host</code> overrides
+either.</p>
+<p>A public repository is pushed only by the project’s
+<code>.sim/make.sh</code> (<code>make project</code>, then
+<code>make release</code>), and only when the user says so.
+<code>pub.sh</code>, <code>build-docs.sh</code>, and
+<code>build-rproject.sh</code> choose and order the projects, run
+<code>make.sh</code> on a clone of each private repository through
+<code>release-run.sh</code>, and read the CI; none has a
+<code>git push</code> of its own. An agent never runs
+<code>make auto</code> or <code>git push</code> against a public
+repository.</p>
 </div>
 <div class="section level2">
 <h2 id="session-habits">Session habits<a class="anchor" aria-label="anchor" href="#session-habits"></a>
 </h2>
 <ul>
-<li>One release per session: after a verified <code>O2G</code> or
-<code>PUB</code>, write the handoff and start fresh.</li>
-<li>Upload folders are final once given. A later change goes in a new
-folder.</li>
+<li>One change set per session: end it with <code>wrap</code>, then
+<code>/clear</code> and <code>start</code>.</li>
+<li>A sent commit is final. A later change is a fix-up.</li>
 <li>A cheaper model for a whole session of routine steps:
 <code>/model sonnet</code>.</li>
 </ul>

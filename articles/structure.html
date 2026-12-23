@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.117</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.127</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-18 01:05:16</h4>
+            <h4 data-toc-skip class="date">2026-12-23 06:36:45</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -89,9 +89,9 @@ example <code>type &lt;- "cran"</code>. Each type uses a few sets of
 template files (<code>inst/template/&lt;set&gt;/</code>).</p>
 <table class="table">
 <colgroup>
-<col width="7%">
-<col width="25%">
-<col width="67%">
+<col width="6%">
+<col width="22%">
+<col width="70%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">type</th>
@@ -137,9 +137,28 @@ the scope adds organize-<scope></scope></scope>
 </td>
 </tr>
 <tr class="even">
+<td align="left">grant</td>
+<td align="left">common, grant</td>
+<td align="left">grant applications
+(grant-<sponsor>-<mechanism>-<topic>), private; the sponsor adds
+grant-<sponsor></sponsor></topic></mechanism></sponsor>
+</td>
+</tr>
+<tr class="odd">
+<td align="left">infra</td>
+<td align="left">common, infra</td>
+<td align="left">machines, dotfiles, and tools without an R package
+(home-*), private: the shared layer only</td>
+</tr>
+<tr class="even">
 <td align="left">docker</td>
 <td align="left">docker</td>
 <td align="left">container images (docker-*)</td>
+</tr>
+<tr class="odd">
+<td align="left">review</td>
+<td align="left">review</td>
+<td align="left">peer reviews (Review-*), local only: no repository</td>
 </tr>
 </tbody>
 </table>
@@ -157,14 +176,14 @@ that are missing or not standard for its type. The last column names an
 example: a file in rProject, or a project that is the reference for that
 folder. The examples stay in rProject; <code>make project</code> does
 not copy them.</p>
-<table class="table">
+<table style="width:99%;" class="table">
 <colgroup>
 <col width="7%">
-<col width="14%">
+<col width="18%">
 <col width="2%">
 <col width="2%">
-<col width="55%">
-<col width="17%">
+<col width="53%">
+<col width="16%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">folder</th>
@@ -239,7 +258,8 @@ scripts in <code>.setup/data-process/</code>
 </tr>
 <tr class="even">
 <td align="left"><code>.github/workflows/</code></td>
-<td align="left">all</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">CI workflows, written by <code><a href="../reference/Template.html">Template()</a></code>
@@ -248,7 +268,8 @@ scripts in <code>.setup/data-process/</code>
 </tr>
 <tr class="odd">
 <td align="left"><code>.sim/</code></td>
-<td align="left">all</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">
@@ -280,7 +301,8 @@ uploaded)</td>
 </tr>
 <tr class="even">
 <td align="left"><code>detritus/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">LaTeX by-products (the <code>.tex</code> knitted from
@@ -289,7 +311,8 @@ uploaded)</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.library/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra, review</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">the project’s R library (local only)</td>
@@ -297,7 +320,8 @@ uploaded)</td>
 </tr>
 <tr class="even">
 <td align="left"><code>.verify/</code></td>
-<td align="left">all</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">a clone of the private repository, to check pushes
@@ -367,7 +391,8 @@ Overleaf project</td>
 </tr>
 <tr class="even">
 <td align="left"><code>.setup/logs/</code></td>
-<td align="left">all</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra, docker</td>
 <td align="left">yes</td>
 <td align="left"></td>
 <td align="left">one log per Overleaf push, and
@@ -396,7 +421,8 @@ attachments</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/readme/</code></td>
-<td align="left">all</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">
@@ -407,7 +433,8 @@ attachments</td>
 </tr>
 <tr class="even">
 <td align="left"><code>.setup/latex/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra, review</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">LaTeX sources (<code>.Rtex</code>),
@@ -419,7 +446,8 @@ generated</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/latex/clean/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra</td>
 <td align="left">yes</td>
 <td align="left"></td>
 <td align="left">clean copies of the LaTeX documents with tracked
@@ -438,7 +466,8 @@ the tracked PDF, and a zip</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/load/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">
@@ -493,7 +522,8 @@ and Quarto</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/r-miscellaneous/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra</td>
 <td align="left"></td>
 <td align="left">yes</td>
 <td align="left">helpers that are not part of the package (for example
@@ -617,18 +647,91 @@ leaves only when its copy is verified</td>
 <td align="left">organize</td>
 <td align="left"></td>
 <td align="left"></td>
-<td align="left">the project’s own rules (<code>local.md</code>) and
-folders (<code>folders.tsv</code>), written once by make</td>
+<td align="left">the project’s own rules (<code>local.md</code>),
+folders, and top-level files (<code>folders.tsv</code>), written once by
+make</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"><code>confidential/</code></td>
+<td align="left">review</td>
+<td align="left">yes</td>
+<td align="left">yes</td>
+<td align="left">the manuscript, response letter, and proof: the user’s
+only, agents never open it</td>
+<td align="left"><code>manuscript.pdf</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>.setup/review/</code></td>
+<td align="left">review</td>
+<td align="left">yes</td>
+<td align="left"></td>
+<td align="left">the dates and state of the review</td>
+<td align="left"><code>review.dcf</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>.setup/grant/</code></td>
+<td align="left">grant</td>
+<td align="left">yes</td>
+<td align="left"></td>
+<td align="left">the application: <code>grant.dcf</code> (dates,
+budget), <code>limits.tsv</code>, <code>checklist.md</code>,
+<code>ai-use.md</code>, and <code>optional/</code> (attachments only
+some applications need)</td>
+<td align="left"><code>grant.dcf</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>.setup/grant/budget/</code></td>
+<td align="left">grant</td>
+<td align="left">yes</td>
+<td align="left">yes</td>
+<td align="left">budget sheets</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"><code>.setup/grant/forms/</code></td>
+<td align="left">grant</td>
+<td align="left">yes</td>
+<td align="left">yes</td>
+<td align="left">certified PDFs (SciENcv) and signed letters, stored as
+received: never changed</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>.setup/grant/submitted/</code></td>
+<td align="left">grant</td>
+<td align="left">yes</td>
+<td align="left">yes</td>
+<td align="left">the submitted package, the summary statement, the
+notice of award</td>
 <td align="left"></td>
 </tr>
 <tr class="even">
 <td align="left"><code>.setup/bin/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize,
-docker</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
+infra, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">optional: R scripts run at <code>make project</code>
 (for example, to build a bespoke binary)</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>machines/</code></td>
+<td align="left">infra</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left">per-machine files and scripts (placeholders and names
+only: no secrets)</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"><code>doc/</code></td>
+<td align="left">infra</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left">the design document, plain <code>.tex</code>
+</td>
 <td align="left"></td>
 </tr>
 </tbody>
@@ -696,7 +799,7 @@ else: the <code>Makefile</code>, the workflows, the make scripts,
 folder skeleton. <code><a href="../reference/Template.html">Template()</a></code> writes a file that is missing
 or differs (the template wins: change it in rProject). In Overleaf, a
 tier 2 file may stay as a regular file, never as a link; a template
-change reaches it with the project’s next upload (<code><a href="../reference/Verify.html">Verify()</a></code>
+change reaches it with the project’s next send (<code><a href="../reference/Verify.html">Verify()</a></code>
 skips tier 2, so a stale copy is not an error). Keep the
 <code>Makefile</code> (the entry point: a copy without it cannot run
 <code>make</code>), <code>project.Rproj</code>, the
@@ -946,15 +1049,18 @@ too.</p>
 <strong>Edit locally.</strong> The private GitHub repository is
 primary (rProject 0.0.97 or later). Agents edit a local copy; a project
 without a manuscript to share keeps its Overleaf project as a mirror
-(the user pulls from GitHub in Overleaf, and pushes to GitHub after
-editing there: “O2G”).</li>
+(the user pulls from GitHub in Overleaf, and pushes to GitHub right
+after editing there; the next pull, <code>verify.sh</code>, copies those
+files into the local copy where it did not change them, and prints
+<code>O2G: &lt;n&gt; commits, &lt;n&gt; files</code>).</li>
 <li>
 <strong>Log.</strong> Every change set (one push) has a log in
 <code>.setup/logs/YYYY-MM-DD-&lt;topic&gt;.md</code>
 (<code>make log</code>), with the commit message and the files to send
 or delete.</li>
 <li>
-<strong>Send.</strong> After the user’s approval,
+<strong>Send.</strong> Once the change set’s checks pass (the user
+approved its spec or plan; there is no second approval),
 <code>bash .setup/scripts/send.sh &lt;image&gt; &lt;topic&gt;</code> (on
 the host) commits the log’s files to the private repository
 (<code>make send</code>), pushes, and runs
@@ -1021,45 +1127,50 @@ project)</td>
 <td>style and lint the R code; report Overleaf limits</td>
 </tr>
 <tr class="even">
+<td><code>make test [PARTS=4] [FILTER=&lt;regex&gt;]</code></td>
+<td>run the test files in parts, each in its own R process
+(<code><a href="../reference/Test.html">Test()</a></code>)</td>
+</tr>
+<tr class="odd">
 <td><code>make sizecheck</code></td>
 <td>check Overleaf limits</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>make spec TOPIC=&lt;topic&gt;</code></td>
 <td>start a spec for a change set</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>make log TOPIC=&lt;topic&gt; SUMMARY="..."</code></td>
 <td>write the change-set log</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>make verify RECORD=TRUE</code></td>
 <td>verify and record a push from Overleaf</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>make auto</code></td>
 <td>publish to the public repository</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>make tree</code></td>
 <td>the project’s folders and what each is for</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>make conform</code></td>
 <td>compare the project with the standard; <code>FIX=TRUE</code> fixes
 what is safe</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>make template</code></td>
 <td>write the template files only</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>
 <code>make latex</code>, <code>make pdf</code>
 </td>
 <td>knit and compile the LaTeX sources</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>make latexclean</code></td>
 <td>clean copies of the documents with tracked changes, in
 <code>.setup/latex/clean/</code> (<code>FILE=&lt;stem&gt;</code> for
@@ -1071,7 +1182,12 @@ one)</td>
 <code>apptainer exec -B ~/work:$(readlink -f ~/work) &lt;image&gt; make &lt;target&gt;</code>
 (on Roar, add <code>-B /scratch/ibp5092</code>).
 <code>make release</code> runs <code>make all</code>, the secret scan,
-and <code>make auto</code>, and stops at the first failure.</p>
+and <code>make auto</code>, and stops at the first failure. A public
+repository is pushed only by the project’s <code>.sim/make.sh</code>,
+which runs <code>make project</code> and then <code>make release</code>;
+the scripts that publish several projects (<code>pub.sh</code>,
+<code>build-docs.sh</code>, <code>build-rproject.sh</code>) run it for
+each and have no push of their own.</p>
 </div>
 <div class="section level2">
 <h2 id="reproducible-builds">Reproducible builds<a class="anchor" aria-label="anchor" href="#reproducible-builds"></a>
@@ -1147,7 +1263,8 @@ newest upstream base and the newest rProject.</li>
 <li>Publishing never skips <code>make project</code>: the files make
 writes (workflows, <code>Makefile</code>, scripts) are not in the
 private repository. <code>make auto</code> assumes a built project, and
-“build docs” builds each project before it pushes it.</li>
+<code>.sim/make.sh</code> runs <code>make project</code> before
+<code>make release</code>.</li>
 </ul>
 <p><strong>Public images and proprietary add-ons.</strong> A public
 image <code>ijapesigan/&lt;name&gt;</code> (Docker Hub, GHCR), built
@@ -1180,18 +1297,19 @@ their results come from caches (knitr cache,
 <tbody>
 <tr class="odd">
 <td>“send”</td>
-<td>the user approves the change set: push it to the private repository
-(<code>send.sh</code>) and verify</td>
+<td>send a change set that is held (a failed check the user accepts, or
+work wanted early); other change sets are sent when their checks
+pass</td>
 </tr>
 <tr class="even">
 <td>“O2G”</td>
-<td>the user pushed from Overleaf to GitHub: verify and record the
-push</td>
+<td>pull the user’s pushes from Overleaf now (<code>verify.sh</code>;
+every pull picks them up)</td>
 </tr>
 <tr class="odd">
 <td>“PUB”</td>
-<td>the user ran <code>make all</code> and <code>make auto</code>: check
-the public repository and its CI</td>
+<td>a public repository was pushed (<code>.sim/make.sh</code>): check it
+and its CI</td>
 </tr>
 <tr class="even">
 <td>“build docs”</td>
@@ -1234,7 +1352,8 @@ them</td>
 <td>“pub <set>”</set>
 </td>
 <td>publish a set’s changed projects from their private repositories, on
-the local machine (<code>pub.sh</code>)</td>
+the local machine (<code>pub.sh</code>, which runs each project’s
+<code>.sim/make.sh</code>)</td>
 </tr>
 <tr class="even">
 <td>“lib inbox”</td>
@@ -1242,18 +1361,18 @@ the local machine (<code>pub.sh</code>)</td>
 file what the user approves</td>
 </tr>
 <tr class="odd">
-<td>“EX”</td>
-<td>the user is leaving: update <code>.setup/notes/claude.txt</code> and
-the handoff</td>
-</tr>
-<tr class="even">
 <td>“handoff”</td>
 <td>rewrite <code>.setup/ai/handoff.md</code> without leaving</td>
 </tr>
+<tr class="even">
+<td>“wrap”</td>
+<td>write the handoff, then <code>rp wrap &lt;topic&gt;</code>: checks,
+<code>claude.txt</code>, and the send, ready to clear or exit</td>
+</tr>
 <tr class="odd">
 <td>“start”</td>
-<td>a fresh session: read the handoff and <code>todo.txt</code>, check
-pending pushes, report, and wait</td>
+<td>a fresh session: <code>rp start</code> (pending pushes, handoff,
+<code>todo.txt</code>, deadlines), report, and wait</td>
 </tr>
 </tbody>
 </table>

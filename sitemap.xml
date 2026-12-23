@@ -39,6 +39,8 @@
 <url><loc>https://ijapesigan.github.io/rProject//reference/EnvironmentProject.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/EnvironmentTokens.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/FixUp.html</loc></url>
+<url><loc>https://ijapesigan.github.io/rProject//reference/GrantCheck.html</loc></url>
+<url><loc>https://ijapesigan.github.io/rProject//reference/GrantRefs.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/InstallLocal.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/LatexClean.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/LatexCompile.html</loc></url>
@@ -73,6 +75,7 @@
 <url><loc>https://ijapesigan.github.io/rProject//reference/Public.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/Quarto.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/ReadMe.html</loc></url>
+<url><loc>https://ijapesigan.github.io/rProject//reference/ReviewIndex.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/SecretScan.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/Send.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/Share.html</loc></url>
@@ -83,9 +86,9 @@
 <url><loc>https://ijapesigan.github.io/rProject//reference/Style.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/Tags.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/Template.html</loc></url>
+<url><loc>https://ijapesigan.github.io/rProject//reference/Test.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/TinyTex.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/Tree.html</loc></url>
-<url><loc>https://ijapesigan.github.io/rProject//reference/Upload.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/Verify.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/VignettesPrecompile.html</loc></url>
 <url><loc>https://ijapesigan.github.io/rProject//reference/WordPull.html</loc></url>

@@ -8,19 +8,23 @@ up for them.
 
 | Who | Does |
 |----|----|
-| The user | decides; edits in Overleaf; pushes from Overleaf; runs `make all` and `make auto` |
-| The main session | specs, decisions, code, prose, upload folders, and logs |
+| The user | decides; approves each spec or plan, then pulls into Overleaf after a send; says when to publish (`.sim/make.sh`) |
+| The main session | specs, decisions, code, prose, logs, and sends |
 | Claude agents (Sonnet, Haiku) | work that waits, reads long logs, or repeats across projects |
 | Codex, Copilot, Antigravity | run the same keywords inline when they are the agent in use |
 
-Agents never push to Overleaf, and push to GitHub only when the user’s
-message or keyword asks for it.
+The usual direction is from the agent to the user: the agent sends a
+change set to the private GitHub repository (`send.sh`) once its checks
+pass, with no second approval (the approval is that of the spec or
+plan), and the user pulls it into Overleaf. Agents never push to
+Overleaf, and push to a share or a public repository only when the
+user’s message or keyword asks for it.
 
 ## Keywords
 
 | Keyword | Does | Engine in Claude Code |
 |----|----|----|
-| `O2G` | verify and record the user’s Overleaf push | `verify` (Haiku) |
+| `O2G` | pull now: the user’s pushes from Overleaf are copied into the project and recorded (every pull does it, so the keyword is rarely needed) | `verify` (Haiku) |
 | `PUB` | check the public repository and its CI | `pub-check` (Sonnet) |
 | `build docs`, `build docs only`, `build sif` | publish the docker images and rebuild `docs.sif` and `docs-plus.sif` | `build-docs` (Sonnet) |
 | `build rProject` | build and publish rProject from a verified private push | the main session |
@@ -29,11 +33,11 @@ message or keyword asks for it.
 | `rollout <set> <target>` | run a make target across projects, stopping at the first failure | `rollout` (Sonnet) |
 | `sim status <project>` | count a simulation’s jobs against its design | `sim-status` (Haiku) |
 | `EX`, `handoff` | update `claude.txt` and `.setup/ai/handoff.md` | the main session |
-| `start` | a fresh session: read the handoff and `todo.txt`, check what is pending, wait | the main session |
+| `wrap` | write the handoff, then `rp wrap <topic>`: checks, `claude.txt`, and the send, ready to clear or exit | the main session |
+| `start` | a fresh session: `rp start` (pending pushes, handoff, `todo.txt`, deadlines), wait | the main session |
 
-An upload folder also starts the `o2g-watch` agent (Haiku). A keyword is
-the request to spawn its agent. Other work is spawned only when the user
-asks.
+A keyword is the request to spawn its agent. Other work is spawned only
+when the user asks.
 
 `make aiglobal`, in rProject, installs the global instructions and the
 agent files of `inst/ai/agents/` into `~/.claude/agents/`. An agent that
@@ -44,7 +48,7 @@ leaves rProject is removed there; one the user added stays.
 A subagent starts cold, so it pays only for work that waits (over about
 five minutes), reads a lot (logs and diffs over about 200 lines), or
 repeats (three or more projects). A short check stays in the main
-session, as do edits, prose, decisions, and upload folders.
+session, as do edits, prose, decisions, and sends.
 
 ## Rules for delegated work
 
@@ -52,8 +56,8 @@ session, as do edits, prose, decisions, and upload folders.
 - Evidence, not inference: quote a failure from the log and a deletion
   from `git diff --name-status`.
 - Never edit a running script. Wait in the shell, not in a model.
-- A report of under 300 words; a stopped run is never restarted without
-  the user.
+- A report of only what the user needs to act on; a stopped run is never
+  restarted without the user.
 
 ## Long jobs
 
@@ -61,15 +65,21 @@ Start a long job detached, write the handoff, and end the session; a new
 session reads the status file. `build-docs.sh` and `build-rproject.sh`
 run from a copy of themselves, so an edit to the file cannot reach a
 running build. The images build as a Slurm job (account `open`, 1 core,
-16 GB, 12 h), and `make all` in “build rProject” runs on a compute node;
-`BUILD=host` overrides either.
+16 GB, 12 h), and each project’s `.sim/make.sh` runs as a Slurm job too
+(`release-run.sh`); `BUILD=host` overrides either.
+
+A public repository is pushed only by the project’s `.sim/make.sh`
+(`make project`, then `make release`), and only when the user says so.
+`pub.sh`, `build-docs.sh`, and `build-rproject.sh` choose and order the
+projects, run `make.sh` on a clone of each private repository through
+`release-run.sh`, and read the CI; none has a `git push` of its own. An
+agent never runs `make auto` or `git push` against a public repository.
 
 ## Session habits
 
-- One release per session: after a verified `O2G` or `PUB`, write the
-  handoff and start fresh.
-- Upload folders are final once given. A later change goes in a new
-  folder.
+- One change set per session: end it with `wrap`, then `/clear` and
+  `start`.
+- A sent commit is final. A later change is a fix-up.
 - A cheaper model for a whole session of routine steps: `/model sonnet`.
 
 ## Running in the image

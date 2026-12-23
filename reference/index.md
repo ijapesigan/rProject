@@ -99,6 +99,12 @@
 - [`FixUp()`](https://ijapesigan.github.io/rProject/reference/FixUp.md)
   : Add a Fix-Up to a Change-Set Log
 
+- [`GrantCheck()`](https://ijapesigan.github.io/rProject/reference/GrantCheck.md)
+  : Check the Attachments of a Grant Application
+
+- [`GrantRefs()`](https://ijapesigan.github.io/rProject/reference/GrantRefs.md)
+  : Give the Attachments of a Grant the Same Reference Numbers
+
 - [`InstallLocal()`](https://ijapesigan.github.io/rProject/reference/InstallLocal.md)
   : Install Applications on Local Machine
 
@@ -216,6 +222,9 @@
 - [`ReadMe()`](https://ijapesigan.github.io/rProject/reference/ReadMe.md)
   : Build README.md
 
+- [`ReviewIndex()`](https://ijapesigan.github.io/rProject/reference/ReviewIndex.md)
+  : List the Peer Reviews
+
 - [`SecretScan()`](https://ijapesigan.github.io/rProject/reference/SecretScan.md)
   : Scan Project for Secrets
 
@@ -251,6 +260,9 @@
 - [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md)
   : Write the Template Files
 
+- [`Test()`](https://ijapesigan.github.io/rProject/reference/Test.md) :
+  Run the Tests in Parts
+
 - [`TinyTex()`](https://ijapesigan.github.io/rProject/reference/TinyTex.md)
   :
 
@@ -258,9 +270,6 @@
 
 - [`Tree()`](https://ijapesigan.github.io/rProject/reference/Tree.md) :
   Project Folders and What They Are For
-
-- [`Upload()`](https://ijapesigan.github.io/rProject/reference/Upload.md)
-  : Build the Upload Folder of a Change Set
 
 - [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
   : Verify an Overleaf Push

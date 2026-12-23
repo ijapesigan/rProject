@@ -11,7 +11,7 @@ make and no Overleaf refresh."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.117</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.127</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,9 +86,13 @@ deleted files (or those that would be deleted) in the attribute
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The type comes from a line in <code>.setup/scripts/project.R</code>,
 <code>type &lt;- "cran"</code>; one of <code>"rProject"</code>, <code>"cran"</code>, <code>"man"</code>, <code>"lib"</code>,
-<code>"talk"</code>, <code>"cv"</code>, <code>"organize"</code>, and <code>"docker"</code>. Each type uses a few
-sets of files (<code>inst/template/manifest.tsv</code>). An <code>"organize"</code> project
-also names its scope (<code>scope &lt;- "man"</code>). Each file has a tier:</p><ul><li><p>Tier 1, kept in Overleaf: the files Overleaf needs to compile the
+<code>"talk"</code>, <code>"cv"</code>, <code>"organize"</code>, <code>"grant"</code>, <code>"infra"</code>, <code>"docker"</code>, and
+<code>"review"</code>.
+Each type uses a few sets of files (<code>inst/template/manifest.tsv</code>). An
+<code>"organize"</code> project also names its scope (<code>scope &lt;- "man"</code>), and a
+<code>"grant"</code> project its sponsor (<code>sponsor &lt;- "nih"</code>). A <code>"review"</code> project
+(a peer review) is local only: <code><a href="Send.html">Send()</a></code>, <code><a href="Share.html">Share()</a></code>,
+<code><a href="Verify.html">Verify()</a></code>, and <code><a href="Public.html">Public()</a></code> refuse to run in it. Each file has a tier:</p><ul><li><p>Tier 1, kept in Overleaf: the files Overleaf needs to compile the
 PDFs (the LaTeX preamble, <code>.setup/latex/r-scripts/</code>,
 <code>.setup/load/load.R</code>, style files, the lib documents).</p></li>
 <li><p>Tier 2, written by make: everything else (workflows, scripts, ...).

@@ -55,19 +55,20 @@ The checks, and when each fails:
 - **New commit:** the commit is already recorded in `index.md`
   (`.verify` is stale, or there was no new push). Nothing is recorded.
 
-- **Listed files:** a file listed under "Files to update in Overleaf" is
-  missing from or differs in the private repository. The list is the one
-  of the pushed commit: the section of the log with a code block that
-  starts with the commit's first line (the top-level lists for the log's
-  own commit message; the lists inside a later push's `##` section). If
-  no block matches, every list in the log is used. A push with no list
-  of its own compares the files of its commit instead; a difference is
-  then a warning, as a commit may hold generated files, and an empty
-  commit warns that nothing was checked.
+- **Listed files:** a file listed under "Files in this change set"
+  ("Files to update in Overleaf" in a log older than rProject 0.0.125)
+  is missing from or differs in the private repository. The list is the
+  one of the pushed commit: the section of the log with a code block
+  that starts with the commit's first line (the top-level lists for the
+  log's own commit message; the lists inside a later push's `##`
+  section). If no block matches, every list in the log is used. A push
+  with no list of its own compares the files of its commit instead; a
+  difference is then a warning, as a commit may hold generated files,
+  and an empty commit warns that nothing was checked.
 
-- **Deletions:** a file listed under "Delete in Overleaf" is still in
-  the private repository, or the pushed commit deleted a file the list
-  does not name (a listed folder covers its files).
+- **Deletions:** a file listed under "Delete" ("Delete in Overleaf") is
+  still in the private repository, or the pushed commit deleted a file
+  the list does not name (a listed folder covers its files).
 
 - **Unlisted changes:** (warning only) other files differ between the
   project and the private repository (`.setup/notes/claude.txt`, the
@@ -84,11 +85,6 @@ The checks, and when each fails:
 - **Public export:** a file that `make auto` would publish is private
   (e.g., `.setup/ai/`, `.setup/logs/`, `.setup/repo/`, `AGENTS.md`) or
   larger than 50 MB.
-
-- **Upload folder:** (warning only) the change set's upload folder
-  (`<date>-<project>-<topic>` in the upload folder of
-  [`Upload()`](https://ijapesigan.github.io/rProject/reference/Upload.md))
-  holds a file the log does not list, or one that `make project` writes.
 
 - **Repo info:** `.setup/repo/private-overleaf.md` is not an Overleaf
   project URL (for example, a share link, which grants access) or `none`
@@ -117,7 +113,7 @@ Generated files (e.g., `NAMESPACE`, `man/`), local folders (e.g.,
 
 The private repository must be cloned on the host, because SSH keys are
 not available in the container. `.setup/scripts/verify.sh` clones or
-pulls it into `.verify` (local only; never uploaded) and then calls
+pulls it into `.verify` (local only; never sent) and then calls
 `Verify()`.
 
 ## Author

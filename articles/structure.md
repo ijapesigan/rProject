@@ -22,7 +22,10 @@ The type is a line in `.setup/scripts/project.R`, for example
 | talk | common, talk | talks |
 | cv | common, cv | the CV (private: no public repository) |
 | organize | common, organize | projects that organize a category (organize-); the scope adds organize- |
+| grant | common, grant | grant applications (grant---), private; the sponsor adds grant- |
+| infra | common, infra | machines, dotfiles, and tools without an R package (home-\*), private: the shared layer only |
 | docker | docker | container images (docker-\*) |
+| review | review | peer reviews (Review-\*), local only: no repository |
 
 ## Folders
 
@@ -45,13 +48,13 @@ copy them.
 | `inst/` | rProject, cran, man |  |  | files installed with the package (`CITATION`, …) |  |
 | `src/` | rProject, cran, man |  |  | C++ sources, copied from `.setup/cpp/` by [`Build()`](https://ijapesigan.github.io/rProject/reference/Build.md) | `devel-linearAlgebra` |
 | `vignettes/` | rProject, cran, man, talk |  |  | vignettes; those with a source in `.setup/vignettes/` are generated | `vignettes/structure.Rmd` |
-| `.github/workflows/` | all |  |  | CI workflows, written by [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md) (change them in rProject’s `inst/template/`) |  |
-| `.sim/` | all |  |  | `make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md` | `manCTMed` |
+| `.github/workflows/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | CI workflows, written by [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md) (change them in rProject’s `inst/template/`) |  |
+| `.sim/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | `make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md` | `manCTMed` |
 | `.sif/` | man, talk |  |  | Apptainer images or links to them (local only; never uploaded) |  |
 | `scripts/` | docker |  |  | the image’s install scripts; `scripts/setup.sh` runs them in order |  |
-| `detritus/` | rProject, cran, man, lib, talk, cv, organize |  |  | LaTeX by-products (the `.tex` knitted from `.Rtex`) |  |
-| `.library/` | rProject, cran, man, lib, talk, cv, organize |  |  | the project’s R library (local only) |  |
-| `.verify/` | all |  |  | a clone of the private repository, to check pushes (local only) |  |
+| `detritus/` | rProject, cran, man, lib, talk, cv, organize, grant, infra |  |  | LaTeX by-products (the `.tex` knitted from `.Rtex`) |  |
+| `.library/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, review |  |  | the project’s R library (local only) |  |
+| `.verify/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | a clone of the private repository, to check pushes (local only) |  |
 | `quarto/` | rProject, cran, man, lib, talk |  |  | the rendered Quarto site ([`Quarto()`](https://ijapesigan.github.io/rProject/reference/Quarto.md)) |  |
 | `.quarto/` | rProject, cran, man, lib, talk |  |  | Quarto’s cache (local only) |  |
 | `pkgdown/` | rProject, cran, man, talk |  |  | the rendered pkgdown site ([`Site()`](https://ijapesigan.github.io/rProject/reference/Site.md)) |  |
@@ -59,20 +62,20 @@ copy them.
 | `.setup/scripts/` | all |  |  | `project.R` (the project’s settings) and the make scripts |  |
 | `.setup/repo/` | all | yes |  | where the project lives: private and public repository, Overleaf project |  |
 | `.setup/ai/` | all | yes |  | specs, the plan, the handoff, `project.md` |  |
-| `.setup/logs/` | all | yes |  | one log per Overleaf push, and `index.md` |  |
+| `.setup/logs/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker | yes |  | one log per Overleaf push, and `index.md` |  |
 | `.setup/notes/` | all | yes |  | notes and files: `claude.txt` (resume commands); lib-\* keep the reference PDFs here |  |
 | `.setup/todo/` | all | yes |  | `todo.txt`, the user’s to-do list, and its attachments |  |
-| `.setup/readme/` | all |  |  | `README.Rmd`, the source of `README.md` | `.setup/readme/README.Rmd` |
-| `.setup/latex/` | rProject, cran, man, lib, talk, cv, organize |  |  | LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated | `.setup/latex/rProject-011-example.Rtex` |
-| `.setup/latex/clean/` | rProject, cran, man, lib, talk, cv, organize | yes |  | clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip |  |
+| `.setup/readme/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | `README.Rmd`, the source of `README.md` | `.setup/readme/README.Rmd` |
+| `.setup/latex/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, review |  |  | LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated | `.setup/latex/rProject-011-example.Rtex` |
+| `.setup/latex/clean/` | rProject, cran, man, lib, talk, cv, organize, grant, infra | yes |  | clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip |  |
 | `.setup/quarto/` | rProject, cran, man, lib, talk |  |  | Quarto site sources |  |
-| `.setup/load/` | rProject, cran, man, lib, talk, cv, organize |  |  | `load.R`, which loads the project for knitr and Quarto |  |
+| `.setup/load/` | rProject, cran, man, lib, talk, cv, organize, grant, infra |  |  | `load.R`, which loads the project for knitr and Quarto |  |
 | `.setup/pkgdown/` | rProject, cran, man, talk |  |  | `_pkgdown.yml` | `.setup/pkgdown/_pkgdown.yml` |
 | `.setup/vignettes/` | rProject, cran, man, talk |  | yes | vignette sources that are precompiled (`*.Rmd.orig`) | `.setup/vignettes/session.Rmd.orig` |
 | `.setup/build/` | rProject, cran, man |  | yes | the package tarball and the PDF manual ([`Build()`](https://ijapesigan.github.io/rProject/reference/Build.md), [`Manual()`](https://ijapesigan.github.io/rProject/reference/Manual.md)) |  |
 | `.setup/cpp/` | rProject, cran, man |  | yes | C++ sources, copied into `src/` | `devel-linearAlgebra` |
 | `.setup/r-dependencies/` | rProject, cran, man |  | yes | R functions shared with other packages, copied into `R/` | `.setup/r-dependencies/linearAlgebra/linearAlgebra-vech-dot.R` |
-| `.setup/r-miscellaneous/` | rProject, cran, man, lib, talk, cv, organize |  | yes | helpers that are not part of the package (for example `texHelper`) | `.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R` |
+| `.setup/r-miscellaneous/` | rProject, cran, man, lib, talk, cv, organize, grant, infra |  | yes | helpers that are not part of the package (for example `texHelper`) | `.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R` |
 | `.setup/tests-benchmark/` | rProject, cran, man |  | yes | benchmark tests, outside the unit tests (`test-benchmark-<pkg>-<name>.R`) | `.setup/tests-benchmark/test-benchmark-rProject-mle-normal.R` |
 | `.setup/tests-external/` | rProject, cran, man |  | yes | external tests, outside the unit tests (`test-external-<pkg>-<name>.R`) | `.setup/tests-external/test-external-rProject-mle-normal.R` |
 | `.setup/data-raw/` | rProject, cran, man |  | yes | shareable raw data | `.setup/data-raw/normal.csv` |
@@ -86,8 +89,16 @@ copy them.
 | `inbox/` | organize |  | yes | files to process, uploaded through Overleaf; a file leaves only when its copy is verified |  |
 | `hold/` | organize |  | yes | files that wait for the user’s decision |  |
 | `tables/` | organize |  | yes | one table per batch, approved before any action |  |
-| `.setup/organize/` | organize |  |  | the project’s own rules (`local.md`) and folders (`folders.tsv`), written once by make |  |
-| `.setup/bin/` | rProject, cran, man, lib, talk, cv, organize, docker |  |  | optional: R scripts run at `make project` (for example, to build a bespoke binary) |  |
+| `.setup/organize/` | organize |  |  | the project’s own rules (`local.md`), folders, and top-level files (`folders.tsv`), written once by make |  |
+| `confidential/` | review | yes | yes | the manuscript, response letter, and proof: the user’s only, agents never open it | `manuscript.pdf` |
+| `.setup/review/` | review | yes |  | the dates and state of the review | `review.dcf` |
+| `.setup/grant/` | grant | yes |  | the application: `grant.dcf` (dates, budget), `limits.tsv`, `checklist.md`, `ai-use.md`, and `optional/` (attachments only some applications need) | `grant.dcf` |
+| `.setup/grant/budget/` | grant | yes | yes | budget sheets |  |
+| `.setup/grant/forms/` | grant | yes | yes | certified PDFs (SciENcv) and signed letters, stored as received: never changed |  |
+| `.setup/grant/submitted/` | grant | yes | yes | the submitted package, the summary statement, the notice of award |  |
+| `.setup/bin/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | optional: R scripts run at `make project` (for example, to build a bespoke binary) |  |
+| `machines/` | infra |  |  | per-machine files and scripts (placeholders and names only: no secrets) |  |
+| `doc/` | infra |  |  | the design document, plain `.tex` |  |
 
 The data folders share one example, which `make all` runs:
 `.setup/data-raw/normal.csv` becomes `data/normal.rda` (`data-process`),
@@ -142,7 +153,7 @@ a project in step with rProject. Each file has a tier:
   writes a file that is missing or differs (the template wins: change it
   in rProject). In Overleaf, a tier 2 file may stay as a regular file,
   never as a link; a template change reaches it with the project’s next
-  upload
+  send
   ([`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
   skips tier 2, so a stale copy is not an error). Keep the `Makefile`
   (the entry point: a copy without it cannot run `make`),
@@ -242,12 +253,15 @@ in it) and names them, so that they can be deleted in Overleaf too.
 1.  **Edit locally.** The private GitHub repository is primary (rProject
     0.0.97 or later). Agents edit a local copy; a project without a
     manuscript to share keeps its Overleaf project as a mirror (the user
-    pulls from GitHub in Overleaf, and pushes to GitHub after editing
-    there: “O2G”).
+    pulls from GitHub in Overleaf, and pushes to GitHub right after
+    editing there; the next pull, `verify.sh`, copies those files into
+    the local copy where it did not change them, and prints
+    `O2G: <n> commits, <n> files`).
 2.  **Log.** Every change set (one push) has a log in
     `.setup/logs/YYYY-MM-DD-<topic>.md` (`make log`), with the commit
     message and the files to send or delete.
-3.  **Send.** After the user’s approval,
+3.  **Send.** Once the change set’s checks pass (the user approved its
+    spec or plan; there is no second approval),
     `bash .setup/scripts/send.sh <image> <topic>` (on the host) commits
     the log’s files to the private repository (`make send`), pushes, and
     runs `make verify RECORD=TRUE`, which checks that the private
@@ -284,6 +298,7 @@ into the source.
 | `make cleanpkg` | remove the project’s `.library` (nothing outside the project) |
 | `make all` | build, docs, LaTeX, pkgdown, Quarto, coverage |
 | `make lint` | style and lint the R code; report Overleaf limits |
+| `make test [PARTS=4] [FILTER=<regex>]` | run the test files in parts, each in its own R process ([`Test()`](https://ijapesigan.github.io/rProject/reference/Test.md)) |
 | `make sizecheck` | check Overleaf limits |
 | `make spec TOPIC=<topic>` | start a spec for a change set |
 | `make log TOPIC=<topic> SUMMARY="..."` | write the change-set log |
@@ -298,7 +313,11 @@ into the source.
 R runs only inside an Apptainer image:
 `apptainer exec -B ~/work:$(readlink -f ~/work) <image> make <target>`
 (on Roar, add `-B /scratch/ibp5092`). `make release` runs `make all`,
-the secret scan, and `make auto`, and stops at the first failure.
+the secret scan, and `make auto`, and stops at the first failure. A
+public repository is pushed only by the project’s `.sim/make.sh`, which
+runs `make project` and then `make release`; the scripts that publish
+several projects (`pub.sh`, `build-docs.sh`, `build-rproject.sh`) run it
+for each and have no push of their own.
 
 ## Reproducible builds
 
@@ -335,8 +354,8 @@ Rules:
   newest upstream base and the newest rProject.
 - Publishing never skips `make project`: the files make writes
   (workflows, `Makefile`, scripts) are not in the private repository.
-  `make auto` assumes a built project, and “build docs” builds each
-  project before it pushes it.
+  `make auto` assumes a built project, and `.sim/make.sh` runs
+  `make project` before `make release`.
 
 **Public images and proprietary add-ons.** A public image
 `ijapesigan/<name>` (Docker Hub, GHCR), built from
@@ -357,9 +376,9 @@ Short messages from the user to an AI agent:
 
 | Keyword | Means |
 |----|----|
-| “send” | the user approves the change set: push it to the private repository (`send.sh`) and verify |
-| “O2G” | the user pushed from Overleaf to GitHub: verify and record the push |
-| “PUB” | the user ran `make all` and `make auto`: check the public repository and its CI |
+| “send” | send a change set that is held (a failed check the user accepts, or work wanted early); other change sets are sent when their checks pass |
+| “O2G” | pull the user’s pushes from Overleaf now (`verify.sh`; every pull picks them up) |
+| “PUB” | a public repository was pushed (`.sim/make.sh`): check it and its CI |
 | “build docs” | publish the docker images in order and rebuild the `docs` images |
 | “build rProject” | build and publish rProject from a verified private push |
 | “CI ” | wait for the last push’s runs and read the failed logs |
@@ -367,11 +386,11 @@ Short messages from the user to an AI agent:
 | “sim status ” | count a simulation’s jobs against its design |
 | “status ” | report each project’s private and public version, tag, and flags (`make status`) |
 | “build lib” | publish the lib-\* libraries, then rebuild `bib.bib` on rProject’s `main` and `latex` branches from them |
-| “pub ” | publish a set’s changed projects from their private repositories, on the local machine (`pub.sh`) |
+| “pub ” | publish a set’s changed projects from their private repositories, on the local machine (`pub.sh`, which runs each project’s `.sim/make.sh`) |
 | “lib inbox” | scan the `organize-lib` inbox, show what to file, and file what the user approves |
-| “EX” | the user is leaving: update `.setup/notes/claude.txt` and the handoff |
 | “handoff” | rewrite `.setup/ai/handoff.md` without leaving |
-| “start” | a fresh session: read the handoff and `todo.txt`, check pending pushes, report, and wait |
+| “wrap” | write the handoff, then `rp wrap <topic>`: checks, `claude.txt`, and the send, ready to clear or exit |
+| “start” | a fresh session: `rp start` (pending pushes, handoff, `todo.txt`, deadlines), report, and wait |
 
 The private files that agents read (`AGENTS.md`, `.setup/ai/`) are
 written by

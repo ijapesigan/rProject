@@ -1,6 +1,8 @@
 # Build Package
 
-Build Package
+`R CMD check` stops the build on a warning, when R is not interactive.
+The environment variable `RCMDCHECK_ERROR_ON` (`never`, `error`,
+`warning`, or `note`) sets another level.
 
 ## Usage
 
