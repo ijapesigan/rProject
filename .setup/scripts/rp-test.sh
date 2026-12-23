@@ -20,8 +20,8 @@ setup() {
     "${work}/rProject/.setup/ai/specs" "${work}/rProject/inst" \
     "${foo}/.setup/"{ai,logs,notes,repo,scripts,todo} "${foo}/R"
   ln -s "${work}" "${base}/home/work"
-  cp -r "${src}/.setup/scripts" "${work}/rProject/.setup/scripts"
-  cp -r "${src}/inst/template" "${work}/rProject/inst/template"
+  cp -R "${src}/.setup/scripts" "${work}/rProject/.setup/scripts"
+  cp -R "${src}/inst/template" "${work}/rProject/inst/template"
   : > "${work}/sif/docs.sif"
   unset RP_SRC
   mkdir -p "${base}/tmp"
@@ -70,7 +70,7 @@ STUB
   git init -q --bare "${remote}/manFoo.git"
   git --git-dir="${remote}/manFoo.git" symbolic-ref HEAD refs/heads/main
   git init -q "${base}/first"
-  cp -r "${foo}/." "${base}/first/"
+  cp -R "${foo}/." "${base}/first/"
   git -C "${base}/first" add --all
   git -C "${base}/first" commit -q -m "first"
   git -C "${base}/first" push -q "${remote}/manFoo.git" HEAD:refs/heads/main

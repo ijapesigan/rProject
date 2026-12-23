@@ -22,8 +22,8 @@ for f in "${specs}"/*.md; do
   if [[ "${line}" =~ ^Date:\ [0-9]{4}-[0-9]{2}-[0-9]{2}\.\ Status:\ (draft|approved|waiting|done|shelved|dropped)$ ]]; then
     word="${BASH_REMATCH[1]}"
     if [[ "${word}" == "waiting" ]]; then
-      for_what="$(sed -n '1,8p' "${f}" |
-        grep -m 1 -E '^Waits for: .+, since [0-9]{4}-[0-9]{2}-[0-9]{2}\.?$' || true)"
+      for_what="$(grep -m 1 -E '^Waits for: .+, since [0-9]{4}-[0-9]{2}-[0-9]{2}\.?$' \
+        < <(sed -n '1,8p' "${f}") || true)"
       if [[ -n "${for_what}" ]]; then
         waiting+=("${f##*/}: ${for_what#Waits for: }")
         continue

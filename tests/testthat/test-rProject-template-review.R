@@ -3,6 +3,9 @@ lapply(
   X = 1,
   FUN = function(i,
                  text) {
+    # CI sets GITHUB_ACTIONS, where Template() writes nothing
+    github_actions <- Sys.getenv(x = "GITHUB_ACTIONS")
+    Sys.setenv(GITHUB_ACTIONS = "false")
     testthat::test_that(
       desc = paste(text, "a review is written with its rules and stays local"),
       code = {
@@ -66,6 +69,7 @@ lapply(
         unlink(x = dirname(path = path), recursive = TRUE)
       }
     )
+    Sys.setenv(GITHUB_ACTIONS = github_actions)
   },
   text = "test-rProject-template-review"
 )

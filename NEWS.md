@@ -1,3 +1,9 @@
+# rProject 0.0.127
+
+## Fixed
+
+- The public CI of 0.0.126. The tests of the `grant` and `review` types (0.0.119, 0.0.118; first in CI with 0.0.126) call `Template()`, which writes nothing in GitHub Actions: they now set `GITHUB_ACTIONS` to `false`, as `test-rProject-template.R` does. ShellCheck (a newer version in CI): `verify.sh` (every type) and `spec-status.sh` no longer pipe into `grep -q` and `grep -m` under `pipefail` (SC2337), and `rp-test.sh` uses `cp -R` (SC2336).
+
 # rProject 0.0.126
 
 ## Added

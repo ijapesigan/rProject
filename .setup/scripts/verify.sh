@@ -114,8 +114,8 @@ incoming() {
   index="${path}/.setup/logs/index.md"
   while read -r sha; do
     commits=$((commits + 1))
-    if git -C "${private}" log -1 --format=%B "${sha}" |
-      grep -q '^Log: \.setup/logs/'; then
+    if grep -q '^Log: \.setup/logs/' \
+      < <(git -C "${private}" log -1 --format=%B "${sha}"); then
       continue
     fi
     subject="$(git -C "${private}" log -1 --format=%s "${sha}" | tr '|' '/')"
