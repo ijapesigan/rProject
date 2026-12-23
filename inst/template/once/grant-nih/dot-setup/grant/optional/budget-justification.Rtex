@@ -1,0 +1,41 @@
+\documentclass[11pt,letterpaper]{article}
+
+\input{.setup/latex/preamble/grant-preamble}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% NIH: modular budget: up to \$250,000 a year, in modules of \$25,000.
+% The form takes the three parts as separate files: split this one before submission.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% begin.rcode
+% #| label = "root",
+% #| include = FALSE
+% root <- rprojroot::is_rstudio_project
+%% end.rcode
+
+%% begin.rcode
+% #| label = "knitr",
+% #| include = FALSE,
+% #| file = root$find_file(
+% #|   ".setup",
+% #|   "latex",
+% #|   "r-scripts",
+% #|   "knitr.R"
+% #| )
+%% end.rcode
+
+\begin{document}
+
+\section*{Personnel Justification}
+
+[To be written]
+
+\section*{Consortium Justification}
+
+[To be written]
+
+\section*{Additional Narrative Justification}
+
+[To be written]
+
+\end{document}

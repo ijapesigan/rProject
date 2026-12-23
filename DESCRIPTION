@@ -1,6 +1,6 @@
 Package: rProject
 Title: Setup R Project
-Version: 0.0.117
+Version: 0.0.126
 Authors@R: 
     person(given = "Ivan Jacob Agaloos",
            family = "Pesigan",
@@ -40,6 +40,7 @@ Imports:
     utils
 Suggests:
     ggplot2,
+    pdftools,
     testthat,
     withr
 Config/roxygen2/version: 8.1.2.9000

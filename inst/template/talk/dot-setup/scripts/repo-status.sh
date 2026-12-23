@@ -45,9 +45,17 @@ proj_type() {
   sed -n 's/^type <- "\(.*\)".*/\1/p' "${f}" | head -n 1
 }
 
+# a peer review is confidential: its name never enters the report, which
+# goes to GitHub (repos.md)
+is_review() {
+  [[ "$1" == Review-* || "$1" == *-review ]] ||
+    [[ "$(proj_type "$1")" == "review" ]]
+}
+
 if [[ -n "${set_type}" ]]; then
   for d in "${work}"/*/; do
     p="$(basename "${d}")"
+    is_review "${p}" && continue
     t="$(proj_type "${p}")"
     if [[ "${set_type}" == "all" && -f "${d}.setup/scripts/project.R" ]] ||
       [[ "${t}" == "${set_type}" ]] ||
@@ -61,6 +69,7 @@ elif [[ ${#projects[@]} -eq 0 ]]; then
     for d in "${work}"/*/; do
       p="$(basename "${d}")"
       [[ -f "${d}.setup/scripts/project.R" ]] || continue
+      is_review "${p}" && continue
       if grep -qE "(^|[^A-Za-z0-9_-])${p}([^A-Za-z0-9_-]|$)" "${handoff}"; then
         projects+=("${p}")
       fi
@@ -194,6 +203,7 @@ if [[ -n "${drift}" ]]; then
     --jq '.[].nameWithOwner' 2> /dev/null || true)
   for d in "${work}"/*/; do
     p="$(basename "${d}")"
+    is_review "${p}" && continue
     f="${d}.setup/repo/public-github.md"
     if [[ -f "${f}" ]]; then
       pub="$(tr -d '[:space:]' < "${f}")"

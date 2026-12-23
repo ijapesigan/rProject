@@ -7,6 +7,9 @@
     talk = c("common", "talk"),
     cv = c("common", "cv"),
     organize = c("common", "organize"),
-    docker = "docker"
+    grant = c("common", "grant"),
+    infra = c("common", "infra"),
+    docker = "docker",
+    review = "review"
   )
 }

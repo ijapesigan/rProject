@@ -1,8 +1,7 @@
 #' Lines over 80 Characters in R Files
 #'
 #' The public CI lint fails on a line over 80 characters in an `.R` file.
-#' This finds them in a list of files, for the upload folder
-#' and for `Verify()`.
+#' This finds them in a list of files, for `Verify()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'

@@ -182,10 +182,10 @@ lapply(
           testthat::expect_true(
             object = any(grepl(pattern = "^all: project ", x = lines))
           )
-          # cv and organize projects have no public repository: their
-          # make clone refuses
+          # cv, organize, grant, infra, and review projects have no public
+          # repository: their make clone refuses
           set <- basename(path = dirname(path = makefile))
-          if (!(set %in% c("cv", "organize"))) {
+          if (!(set %in% c("cv", "organize", "grant", "infra", "review"))) {
             testthat::expect_true(
               object = "clone: project" %in% lines
             )

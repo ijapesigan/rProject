@@ -91,13 +91,15 @@ Log <- function(path,
       con = log_file,
       warn = FALSE
     )
-    start <- which(x = lines == "## Files to update in Overleaf")[1]
+    start <- which(
+      x = grepl(pattern = paste0("^## ", .LogHeading(), "$"), x = lines)
+    )[1]
     if (is.na(x = start)) {
       stop(
         paste0(
           "\n\n",
           log_file,
-          " has no \"## Files to update in Overleaf\" section.\n\n"
+          " has no \"## Files in this change set\" section.\n\n"
         ),
         call. = FALSE
       )

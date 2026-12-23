@@ -7,7 +7,8 @@
 #'
 #' - **New commit:** the commit is already recorded in `index.md`
 #'   (`.verify` is stale, or there was no new push). Nothing is recorded.
-#' - **Listed files:** a file listed under "Files to update in Overleaf"
+#' - **Listed files:** a file listed under "Files in this change set"
+#'   ("Files to update in Overleaf" in a log older than rProject 0.0.125)
 #'   is missing from or differs in the private repository.
 #'   The list is the one of the pushed commit: the section of the log
 #'   with a code block that starts with the commit's first line (the
@@ -16,7 +17,7 @@
 #'   is used. A push with no list of its own compares the files of its commit
 #'   instead; a difference is then a warning, as a commit may hold generated
 #'   files, and an empty commit warns that nothing was checked.
-#' - **Deletions:** a file listed under "Delete in Overleaf"
+#' - **Deletions:** a file listed under "Delete" ("Delete in Overleaf")
 #'   is still in the private repository, or the pushed commit deleted a
 #'   file the list does not name (a listed folder covers its files).
 #' - **Unlisted changes:** (warning only) other files differ
@@ -29,9 +30,6 @@
 #' - **Public export:** a file that `make auto` would publish is private
 #'   (e.g., `.setup/ai/`, `.setup/logs/`, `.setup/repo/`, `AGENTS.md`)
 #'   or larger than 50 MB.
-#' - **Upload folder:** (warning only) the change set's upload folder
-#'   (`<date>-<project>-<topic>` in the upload folder of [Upload()]) holds
-#'   a file the log does not list, or one that `make project` writes.
 #' - **Repo info:** `.setup/repo/private-overleaf.md` is not an Overleaf
 #'   project URL (for example, a share link, which grants access) or `none`
 #'   (the project has no Overleaf mirror).
@@ -56,7 +54,7 @@
 #' The private repository must be cloned on the host,
 #' because SSH keys are not available in the container.
 #' `.setup/scripts/verify.sh` clones or pulls it into `.verify`
-#' (local only; never uploaded) and then calls `Verify()`.
+#' (local only; never sent) and then calls `Verify()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
@@ -87,6 +85,7 @@ Verify <- function(path,
                    log = NULL,
                    record = FALSE,
                    error = TRUE) {
+  .CheckLocalOnly(path = path)
   if (is.null(x = log)) {
     # the log named in the commit message ("Log: .setup/logs/<log>") wins:
     # two logs may have a pending push (a deletions-only push first)
@@ -137,19 +136,19 @@ Verify <- function(path,
     project = .VerifyProject(path = path),
     subject = message_body[1]
   )
-  upload <- listed$file[listed$action == "upload"]
+  sent <- listed$file[listed$action == "send"]
   delete <- listed$file[listed$action == "delete"]
   # a push with no list of its own: the files of the commit stand in. They
   # warn, not fail: a commit may hold generated files that are not compared
   no_list <- nrow(x = listed) == 0L
   if (no_list) {
     commit <- .VerifyCommitFiles(private = private)
-    upload <- commit$file[commit$status != "D"]
+    sent <- commit$file[commit$status != "D"]
     delete <- commit$file[commit$status == "D"]
   }
   # listed files
-  upload_status <- vapply(
-    X = upload,
+  sent_status <- vapply(
+    X = sent,
     FUN = function(file) {
       .VerifyCompare(
         path = path,
@@ -159,7 +158,7 @@ Verify <- function(path,
     },
     FUN.VALUE = character(length = 1)
   )
-  upload_bad <- upload_status != "match"
+  sent_bad <- sent_status != "match"
   # deletions: a listed file still in the private repository, and a file the
   # commit deleted that is not listed (a folder listed covers its files)
   delete_bad <- file.exists(file.path(private, delete))
@@ -180,7 +179,7 @@ Verify <- function(path,
   unlisted <- .VerifyUnlisted(
     path = path,
     private = private,
-    listed = c(listed$file, upload, delete)
+    listed = c(listed$file, sent, delete)
   )
   # commit message
   sha <- .VerifyGit(
@@ -216,26 +215,26 @@ Verify <- function(path,
     private = private
   )
   listed_status <- ifelse(
-    test = any(upload_bad),
+    test = any(sent_bad),
     yes = ifelse(test = no_list, yes = "warn", no = "fail"),
     no = ifelse(
-      test = no_list && length(x = upload) + length(x = delete) == 0L,
+      test = no_list && length(x = sent) + length(x = delete) == 0L,
       yes = "warn",
       no = "pass"
     )
   )
   listed_detail <- ifelse(
-    test = any(upload_bad),
+    test = any(sent_bad),
     yes = paste(
-      upload[upload_bad],
-      upload_status[upload_bad],
+      sent[sent_bad],
+      sent_status[sent_bad],
       collapse = "; "
     ),
-    no = paste(length(x = upload), "files match")
+    no = paste(length(x = sent), "files match")
   )
   if (no_list) {
     listed_detail <- ifelse(
-      test = length(x = upload) + length(x = delete) == 0L,
+      test = length(x = sent) + length(x = delete) == 0L,
       yes = "no list for this push and no files in the commit: nothing checked",
       no = paste0("no list for this push; the commit's files: ", listed_detail)
     )
@@ -324,23 +323,6 @@ Verify <- function(path,
     ),
     stringsAsFactors = FALSE
   )
-  # the upload folder holds only listed files that are not written by make
-  if (!no_list) {
-    folder_check <- .VerifyUploadFolder(
-      path = path,
-      log_file = log_file,
-      upload = upload
-    )
-    checks <- rbind(
-      checks,
-      data.frame(
-        check = "Upload folder",
-        status = folder_check[["status"]],
-        detail = folder_check[["detail"]],
-        stringsAsFactors = FALSE
-      )
-    )
-  }
   # a lib-* project: the full text of the entries this push adds
   if (identical(x = .TemplateType(path = path), y = "lib")) {
     full_text <- .VerifyFullText(
@@ -373,7 +355,7 @@ Verify <- function(path,
   ) {
     long <- .LongLines(
       path = private,
-      files = upload
+      files = sent
     )
     checks <- rbind(
       checks,

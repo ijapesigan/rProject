@@ -20,7 +20,9 @@ Install package dependencies.}
 Called for its side effects; the value is not meaningful.
 }
 \description{
-Build Package
+\verb{R CMD check} stops the build on a warning, when R is not interactive.
+The environment variable \code{RCMDCHECK_ERROR_ON}
+(\code{never}, \code{error}, \code{warning}, or \code{note}) sets another level.
 }
 \examples{
 \dontrun{

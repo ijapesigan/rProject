@@ -40,11 +40,12 @@ maintains (aims, data, notation, co-authors, open issues).
 |---|---|
 | `make all` | build, docs, LaTeX, pkgdown, quarto, coverage |
 | `make lint` | style and lint the R code, and report Overleaf limits |
+| `make test [PARTS=4] [FILTER=<regex>]` | run the test files in parts, each in its own R process; one summary line (packages) |
 | `make sizecheck` | check Overleaf limits; run before uploading |
 | `make spec TOPIC=<topic>` | start a spec for a change set |
 | `make log TOPIC=<topic> SUMMARY="..."` | write the change-set log and its file list (`UPDATE=TRUE` refreshes the list) |
-| `make verify RECORD=TRUE` | after the user pushes from Overleaf (O2G): verify and record the push. On Roar, run `bash .setup/scripts/verify.sh` on the host first to pull. |
-| `make send TOPIC=<topic>` | commit the log's files to `.verify`; on the host, `bash .setup/scripts/send.sh <image> <topic>` also pushes and verifies (after the user's approval) |
+| `make verify RECORD=TRUE` | verify and record a push (`send.sh` runs it). The user's pushes from Overleaf need no keyword: every pull (`verify.sh`) copies and records them (`O2G: <n> commits, <n> files`). On Roar, first run `bash .setup/scripts/verify.sh` on the host to pull. |
+| `make send TOPIC=<topic>` | commit the log's files to `.verify`; on the host, `bash .setup/scripts/send.sh <image> <topic>` also pushes and verifies (once the checks pass; no second approval) |
 | `make share FILE=<stem>` | the clean copy of a manuscript to the share repository; on the host, `bash .setup/scripts/share.sh <image> <stem>` also pushes |
 | `make sharepull FILE=<stem>` | the co-authors' edits in `.setup/latex/clean/<stem>-incoming/`; `DONE=TRUE` once they are ported (`share.sh <image> <stem> pull` / `done`) |
 | `make word FILE=<stem>` | a Word copy of the clean document in `.setup/latex/clean/<stem>-word/`, for co-authors who do not use LaTeX; the user sends it with the PDF |
@@ -54,7 +55,7 @@ maintains (aims, data, notation, co-authors, open issues).
 | `make release` | `make all`, the secret scan, then `make auto`; stops at the first failure |
 | `make dotfiles` | install the shell, tmux, Vim, and xterm files from rProject (`make all` does not) |
 | `make tree` | the project's folders and what each is for; flags missing and non-standard folders |
-| `make conform` | compare the project with the standard (`REFERENCE=<project>`, `REMOTE=TRUE`); `FIX=TRUE` writes the `fix` rows, then the log and the upload folder |
+| `make conform` | compare the project with the standard (`REFERENCE=<project>`, `REMOTE=TRUE`); `FIX=TRUE` writes the `fix` rows, then the log (`send.sh` sends it) |
 | `make project` | settings, template files; restores `.setup/scripts/rproject.lock` (rProject, image, snapshot) |
 | `make upgrade` | move to the newest rProject; the next `make auto` updates the lock. Never upgrade a package the image has: add it to the image |
 {{targets}}

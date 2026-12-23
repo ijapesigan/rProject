@@ -8,19 +8,24 @@
 #   <image>     Apptainer image (agents pass ~/work/sif/docs.sif unless the user
 #               names another)
 #   --rebuild   publish a version equal to the public one (never a lower one)
-#   BUILD=host  run make all here instead of on a compute node
-#   DRY_RUN=1   stop before the commit: no push
+#   BUILD=host  run make.sh here instead of as a Slurm job
+#   DRY_RUN=1   make all only (make.sh's PUSH=0): no push
+#   SBATCH_ARGS the job's options (default "--account=open --partition=basic")
 #
 # Agents start it detached, as build-docs.sh. The log is
 # <work>/tmp/YYYY-MM-DD-build-rproject.log; the status file next to it says
 # "running", then "done" or "STOPPED: <reason>". The keyword is the user's
 # explicit request to push. The PUB checks and the record follow, as for "PUB".
-# Output is quiet: the details go to the log (and make all to its own log);
+# Output is quiet: the details go to the log (and make.sh to its own output);
 # the script prints one line at the end ("done" or "STOPPED" and the log path).
 #
-# It stops, before anything is pushed, when the newest private push is not
-# verified, the version is not above the public one, or R CMD check has any
-# error, warning, or note. `origin` must be the public repository at the push.
+# It stops, before anything is built, when the newest private push is not
+# verified or the version is not above the public one. Then the copy's
+# .sim/make.sh publishes it (release-run.sh: 4 cores, 16 GB): this script has
+# no git push of its own. R CMD check stops the build at any error, warning, or
+# note (RCMDCHECK_ERROR_ON=note); with an image whose rProject is older than
+# 0.0.123, which does not read that setting, make all runs once without a push
+# first and its output is checked.
 
 set -Eeuo pipefail
 
@@ -154,53 +159,58 @@ elif [[ "${newest}" != "${version}" ]]; then
 fi
 log "private ${version}, public ${public_version}"
 
-# make all, on a compute node as "build lib" does
-all_log="${dir}.make-all.log"
-log "make all (log: ${all_log})"
-if [[ "${BUILD:-}" == "host" ]] || ! command -v srun > /dev/null 2>&1; then
-  nice -n 19 apptainer exec "${binds[@]}" "${image}" make all > "${all_log}" 2>&1 ||
-    fail "make all (see ${all_log})"
-else
-  srun --account=open --partition=basic --cpus-per-task=4 --mem=16G --time=6:00:00 \
-    apptainer exec "${binds[@]}" "${image}" make all > "${all_log}" 2>&1 ||
-    fail "make all (see ${all_log})"
+# make.sh on the copy: make project, then make release (make all, the secret
+# scan, make auto). The one push is make auto's; DRY_RUN=1 is PUSH=0 (make all)
+out="${dir}.make.out"
+log "make.sh (output: ${out})"
+push=1
+[[ "${dry_run}" == "1" ]] && push=0
+# strict: R CMD check stops the build on a note (Build(), rProject 0.0.123).
+# An image with an older rProject does not: there, make all runs once without
+# a push first, and its output is read before anything is published.
+run_make() {
+  PUSH=$1 CPUS=4 MEM=16G RCMDCHECK_ERROR_ON=note NOT_CRAN=true \
+    SBATCH_ARGS="${SBATCH_ARGS:---account=open --partition=basic}" \
+    JOB_NAME=build-rproject RELEASE_RUN_ROOT="${root}" \
+    bash "${root}/.setup/scripts/release-run.sh" "${copy}" "${image}" "$2"
+}
+not_clean() {
+  grep -E '^Status: .*(ERROR|WARNING|NOTE)|[1-9][0-9]* (error|warning|note)s? '"${cross_mark}" "$1" > "${dir}.check.txt"
+}
+in_image="$(cd / && apptainer exec "${binds[@]}" "${image}" Rscript --vanilla -e \
+  'cat(as.character(packageVersion("rProject")))' 2> /dev/null || echo 0)"
+oldest="$(printf '%s\n%s\n' "${in_image}" 0.0.123 | sort -V | head -n 1)"
+if [[ "${oldest}" != "0.0.123" && "${push}" == "1" ]]; then
+  log "the image has rProject ${in_image}: make all first, without a push"
+  result="$(run_make 0 "${dir}.make-all.out")" ||
+    fail "make all: ${result} (see ${dir}.make-all.out)"
+  if not_clean "${dir}.make-all.out"; then
+    fail "R CMD check is not clean: $(head -n 3 "${dir}.check.txt" | tr '\n' ' ')"
+  fi
+  log "make all done; R CMD check is clean"
 fi
-# strict: any error, warning, or note stops the run
-if grep -E '^Status: .*(ERROR|WARNING|NOTE)|[1-9][0-9]* (error|warning|note)s? '"${cross_mark}" "${all_log}" > "${dir}.check.txt"; then
-  fail "R CMD check is not clean: $(head -n 3 "${dir}.check.txt" | tr '\n' ' ')"
+result="$(run_make "${push}" "${out}")" ||
+  fail "make.sh: ${result} (see ${out})"
+log "make.sh: ${result}"
+notes=""
+if not_clean "${out}"; then
+  notes="; R CMD check is NOT clean: $(head -n 3 "${dir}.check.txt" | tr '\n' ' ')"
+  log "R CMD check is not clean (${dir}.check.txt)"
 fi
-log "make all done; R CMD check is clean"
-
-# make auto, split: the container has no SSH keys and the host has no R
-bash .setup/scripts/clone.sh || fail "clone.sh"
-origin="$(git remote get-url origin)"
-case "${origin}" in
-  *"${public_repo}.git" | *"${public_repo}") ;;
-  *) fail "origin is ${origin}, not ${public_repo}: nothing was published" ;;
+case "${result}" in
+  built)
+    final="dry run, nothing pushed${notes}"
+    ;;
+  skipped)
+    fail "nothing to commit${notes}"
+    ;;
+  pushed*)
+    read -r _ sha tag <<< "${result}"
+    log "pushed ${sha:0:8}, tag ${tag}"
+    final="${version} pushed as ${sha:0:8}, tag ${tag}${notes}"
+    ;;
 esac
-apptainer exec "${binds[@]}" "${image}" Rscript -e "rProject::Public(\"${PWD}\")" ||
-  fail "Public()"
-apptainer exec "${binds[@]}" "${image}" make secretscan || fail "make secretscan"
-apptainer exec "${binds[@]}" "${image}" Rscript -e "rProject::Lock(\"${PWD}\")" || fail "Lock()"
-git add --all
-lost="$(git diff --cached --name-only --diff-filter=D -- .github/workflows)"
-[[ -z "${lost}" ]] || fail "the push would delete workflows: $(echo "${lost}" | tr '\n' ' ')"
-if [[ "${dry_run}" == "1" ]]; then
-  log "DRY_RUN: would commit and push"
-  git diff --cached --stat | tail -n 3
-  final="dry run, nothing pushed"
-  exit 0
-fi
-git diff --cached --quiet && fail "nothing to commit"
-git commit -q -m "Automated build."
-git push -q origin main || fail "git push"
-sha="$(git rev-parse --short=8 HEAD)"
-if ! git rev-parse -q --verify "refs/tags/v${version}" > /dev/null; then
-  git tag -a "v${version}" -m "v${version}"
-  git push -q origin "v${version}" || fail "git push of the tag"
-fi
-log "pushed ${sha}, tag v${version}"
-final="${version} pushed as ${sha}, tag v${version}"
+[[ -z "${notes}" ]] || fail "${final}"
 cd "${work}"
 rm -rf "${dir:?}"
 log "done; the PUB checks and the record follow. Log: ${log_file}"

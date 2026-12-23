@@ -17,4 +17,4 @@ Return a table of runs; for each failure, the failing step and 10 log lines.
 - Never edit a running script. Wait in the background (an `until` loop, at least 60 s apart), not by
   polling in the foreground.
 - Evidence, not inference: quote a failure from the log and a deletion from `git diff --name-status`.
-- Report under 300 words. Never restart a stopped run.
+- Report only what the user needs to act on; leave routine log output out. Never restart a stopped run.

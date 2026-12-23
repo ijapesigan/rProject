@@ -21,7 +21,7 @@
     "",
     spec,
     "",
-    "## Commit message (paste only the block below into Overleaf's push)",
+    "## Commit message",
     "",
     "```",
     summary,

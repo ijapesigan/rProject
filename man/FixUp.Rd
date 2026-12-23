@@ -26,18 +26,18 @@ Returns the path of the log invisibly.
 }
 \description{
 A fix-up is a small push after a change set was logged
-(the upload folder is final, so a later change is a new push).
+(a sent commit is final, so a later change is a new push).
 \code{FixUp()} appends a \verb{## Fix-up: <summary>} section
 to the newest log for \code{topic}:
 the commit message skeleton (ending \verb{Log: .setup/logs/<log>})
-and the lists of files to update in Overleaf,
+and the lists of the files in the fix-up,
 compared with the clone of the private repository
 (the same rules as \code{\link[=Log]{Log()}}).
 It also adds a pending row to the log's "Pushes" table
 (in the order of the table's header)
 and a pending row to \code{.setup/logs/index.md}.
 After the push, \code{\link[=Verify]{Verify()}} with \code{record = TRUE} fills them in.
-\code{\link[=Upload]{Upload()}} with \code{fixup = TRUE} builds the upload folder.
+\code{\link[=Send]{Send()}} with \code{fixup = TRUE} commits the fix-up.
 }
 \examples{
 \dontrun{

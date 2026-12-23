@@ -46,12 +46,6 @@
           new <- c(new, file)
         }
       }
-    } else if (identical(x = how, y = "remove-upload")) {
-      # a tier 2 file in an unpushed upload folder (never from the project)
-      upload <- file.path(.UploadDest(path = path), file)
-      if (file.exists(upload)) {
-        unlink(x = upload)
-      }
     } else if (how %in% c("remove-overleaf", "remove-local") && (
       !remove || sub(pattern = "/$", replacement = "", x = file) %in% locked
     )) {

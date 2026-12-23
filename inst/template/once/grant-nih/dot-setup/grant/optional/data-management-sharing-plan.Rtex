@@ -1,0 +1,34 @@
+\documentclass[11pt,letterpaper]{article}
+
+\input{.setup/latex/preamble/grant-preamble}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% NIH: two pages or less recommended; no links.
+% NIH's 2026 format page: https://grants.nih.gov/sites/default/files/dms-blank-format-page-2026.docx
+% Compare the headings below with it before writing.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% begin.rcode
+% #| label = "root",
+% #| include = FALSE
+% root <- rprojroot::is_rstudio_project
+%% end.rcode
+
+%% begin.rcode
+% #| label = "knitr",
+% #| include = FALSE,
+% #| file = root$find_file(
+% #|   ".setup",
+% #|   "latex",
+% #|   "r-scripts",
+% #|   "knitr.R"
+% #| )
+%% end.rcode
+
+\begin{document}
+
+\section*{Data Management and Sharing Plan}
+
+[To be written]
+
+\end{document}

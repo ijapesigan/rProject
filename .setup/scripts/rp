@@ -18,4 +18,13 @@ if [[ ! "${command}" =~ ^[a-z][a-z-]*$ || "${command}" == "common" ||
   exit 2
 fi
 
-exec bash "${here}/rp-${command}.sh" "$@"
+# The scripts run from a copy outside the clone: a pull that changes a running
+# script would leave .nfs* files in .verify on NFS, and Send() would stop. exec,
+# so that this file is closed too; the copy is removed at the end.
+RP_SRC="$(cd "${here}/../.." && pwd)"
+copy="$(mktemp -d)"
+cp "${here}"/rp-*.sh "${here}/spec-status.sh" "${copy}/"
+export RP_SRC
+# shellcheck disable=SC2016
+exec bash -c 'trap '"'"'rm -rf "${1:?}"'"'"' EXIT; bash "$1/rp-$2.sh" "${@:3}"' \
+  rp "${copy}" "${command}" "$@"

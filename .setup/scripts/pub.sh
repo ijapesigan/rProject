@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-# Publish a set of projects from their private repositories, on this
-# machine's Slurm queue ("pub <set>"). rProject only; run on the host of the
-# local machine (it needs SSH, gh, sbatch, apptainer):
+# Publish a set of projects from their private repositories, each with its
+# own .sim/make.sh ("pub <set>"). rProject only; run on the host of the local
+# machine (it needs SSH, gh, apptainer; sbatch where there is Slurm):
 #
 #   bash .setup/scripts/pub.sh [--dry-run] [--bib-only] <set> [project ...]
 #
@@ -15,7 +15,8 @@
 #   --bib-only  lib only: rebuild rProject's bibliographies, no lib release
 #   ALL=1       every project of the set
 #   CLEAN=0     no make clean first (default CLEAN=1)
-#   CLEAN_VIGNETTES=1  also knit the precompiled vignettes again
+#   CLEAN_VIGNETTES=1  also knit the precompiled vignettes again (make.sh's
+#               CLEAN=1)
 #   MAX=<n>     at most n jobs at once (Slurm singleton slots); default: all
 #               jobs queued at once, and Slurm schedules them
 #   MEM         memory per job (default 4G); TIME (default 06:00:00)
@@ -31,7 +32,7 @@
 # (.status) says "running <pid> <host> <start>", then "done <time>" or
 # "STOPPED <time>: <reason>". One run per set at a time. The script prints
 # one line at the end; read the log with grep or tail. Each job's output is
-# <work>/tmp/YYYY-MM-DD-pub-<set>/<project>.out.
+# <work>/tmp/YYYY-MM-DD-pub-<set>/<project>.out (make.sh's).
 #
 # The projects of a set come from .setup/ai/repos.md (make status): the
 # folder prefix (lib-, cran-, devel-, docker-), with a public repository
@@ -39,11 +40,12 @@
 # cran-metaMixture (no public repository) and
 # docker-manemotionmultipletimescales (published with its project).
 #
-# Per selected project: a clone of the private repository; the job
-# .setup/scripts/pub-job.sh (make clean, make project, lint; for packages
-# make build with R CMD check and make docs; the secret scan; make auto's
-# steps). The public CI builds the rest from make clean (latex, pkgdown,
-# quarto, coverage, the images). Then: Make Project on each pushed commit;
+# Per selected project: a clone of the private repository; then the clone's
+# .sim/make.sh (release-run.sh): make project, then make release (make all,
+# the secret scan, make auto). This script has no git push of its own: the
+# one push is make auto's, in make.sh. For cran and devel, R CMD check stops
+# the build on a warning. The export with nothing to commit is "skipped", not
+# a failure. Then: Make Project on each pushed commit;
 #   lib     the entries in the public lib-*, rProject's Make Project and
 #           Compile LaTeX (rProject Daily), and the entries in bib.bib on
 #           main and latex (needs a token with actions:write on
@@ -380,41 +382,57 @@ if [[ ${#selected[@]} -eq 0 && ${bib_only} -eq 0 ]]; then
   exit 0
 fi
 [[ -f "${image}" ]] || fail "no image ${image}"
-command -v sbatch > /dev/null || fail "no sbatch on this host"
-
-# submit: one job per project; with MAX, singleton slots pub-<set>-1..MAX
-read -r -a sbatch_args <<< "${SBATCH_ARGS:-}"
-declare -A job_of
+# always bind ~/work (a symlink or a folder) and, on Roar, /scratch/ibp5092
+binds=(-B "${HOME}/work:$(readlink -f "${HOME}/work")")
+if [[ -d /scratch/ibp5092 ]]; then
+  binds+=(-B /scratch/ibp5092)
+fi
+# one run of the project's .sim/make.sh per project (release-run.sh: a Slurm
+# job where sbatch exists), all at once; with MAX, singleton slots
+# pub-<set>-1..MAX. make.sh does the one push (make release).
+export NOT_CRAN=true
+# R CMD check (Build()) fails on a warning, not only on an error
+export RCMDCHECK_ERROR_ON="${RCMDCHECK_ERROR_ON:-warning}"
 k=0
 for p in "${selected[@]}"; do
+  d="${dir}/${p}"
+  # a copy without the Makefile (tier 2): the template files first
+  if [[ ! -f "${d}/Makefile" || ! -f "${d}/.setup/scripts/make-project.R" ]]; then
+    (cd "${d}" && apptainer exec "${binds[@]}" "${image}" \
+      Rscript -e "rProject::Template(\"${d}\")") || fail "${p}: Template()"
+  fi
+  # CLEAN=1: make clean here (light); make.sh's own CLEAN also knits the
+  # precompiled vignettes again, so it is used only with CLEAN_VIGNETTES=1
+  job_clean=0
+  if [[ "${CLEAN:-1}" == "1" ]]; then
+    if [[ "${CLEAN_VIGNETTES:-0}" == "1" ]]; then
+      job_clean=1
+    else
+      (cd "${d}" && apptainer exec "${binds[@]}" "${image}" make clean) ||
+        fail "${p}: make clean"
+    fi
+  fi
   name="${p}"
-  extra=()
+  args="${SBATCH_ARGS:-}"
   if [[ -n "${MAX:-}" ]]; then
     name="pub-${set_name}-$((k % MAX + 1))"
-    extra=(--dependency=singleton)
+    args+=" --dependency=singleton"
   fi
   rm -f "${dir}/${p}.result"
-  export_vars="ALL,PUB_PROJECT=${dir}/${p},PUB_SET=${set_name},PUB_IMAGE=${image}"
-  export_vars+=",PUB_RESULT=${dir}/${p}.result,CLEAN=${CLEAN:-1}"
-  export_vars+=",CLEAN_VIGNETTES=${CLEAN_VIGNETTES:-0}"
-  job="$(sbatch --parsable -J "${name}" "${extra[@]}" "${sbatch_args[@]}" \
-    --chdir="${dir}/${p}" --output="${dir}/${p}.out" --error="${dir}/${p}.out" \
-    --cpus-per-task=1 --mem="${MEM:-4G}" --time="${TIME:-06:00:00}" \
-    --export="${export_vars}" \
-    "${root}/.setup/scripts/pub-job.sh")" || fail "${p}: sbatch"
-  job_of[${p}]="${job}"
-  log "${p}: job ${job} (${name})"
+  (
+    started=${SECONDS}
+    res="$(CLEAN=${job_clean} JOB_NAME="${name}" SBATCH_ARGS="${args}" \
+      MEM="${MEM:-4G}" TIME="${TIME:-06:00:00}" RELEASE_RUN_ROOT="${root}" \
+      bash "${root}/.setup/scripts/release-run.sh" "${d}" "${image}" "${dir}/${p}.out" || true)"
+    echo "${res:-failed -} $(((SECONDS - started) / 60))min" > "${dir}/${p}.result"
+  ) &
+  # without Slurm, make.sh runs here: one project at a time
+  command -v sbatch > /dev/null 2>&1 || wait
+  log "${p}: make.sh started (${name})"
   k=$((k + 1))
 done
-
-# wait for the jobs
-jobs_list="$(printf '%s,' "${job_of[@]:-}")"
-jobs_list="${jobs_list%,}"
-while [[ -n "${jobs_list}" ]] && [[ -n "$(squeue -h -j "${jobs_list}" 2> /dev/null || true)" ]]; do
-  sleep 60
-done
-log "jobs finished"
-
+wait
+log "runs finished"
 # results; Make Project on each pushed commit, then the set's next workflow
 since="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 pushed=()

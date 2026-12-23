@@ -47,7 +47,8 @@ The checks, and when each fails:
 \itemize{
 \item \strong{New commit:} the commit is already recorded in \code{index.md}
 (\code{.verify} is stale, or there was no new push). Nothing is recorded.
-\item \strong{Listed files:} a file listed under "Files to update in Overleaf"
+\item \strong{Listed files:} a file listed under "Files in this change set"
+("Files to update in Overleaf" in a log older than rProject 0.0.125)
 is missing from or differs in the private repository.
 The list is the one of the pushed commit: the section of the log
 with a code block that starts with the commit's first line (the
@@ -56,7 +57,7 @@ later push's \verb{##} section). If no block matches, every list in the log
 is used. A push with no list of its own compares the files of its commit
 instead; a difference is then a warning, as a commit may hold generated
 files, and an empty commit warns that nothing was checked.
-\item \strong{Deletions:} a file listed under "Delete in Overleaf"
+\item \strong{Deletions:} a file listed under "Delete" ("Delete in Overleaf")
 is still in the private repository, or the pushed commit deleted a
 file the list does not name (a listed folder covers its files).
 \item \strong{Unlisted changes:} (warning only) other files differ
@@ -69,9 +70,6 @@ does not end with \verb{Log: .setup/logs/<log>}.
 \item \strong{Public export:} a file that \verb{make auto} would publish is private
 (e.g., \verb{.setup/ai/}, \verb{.setup/logs/}, \verb{.setup/repo/}, \code{AGENTS.md})
 or larger than 50 MB.
-\item \strong{Upload folder:} (warning only) the change set's upload folder
-(\verb{<date>-<project>-<topic>} in the upload folder of \code{\link[=Upload]{Upload()}}) holds
-a file the log does not list, or one that \verb{make project} writes.
 \item \strong{Repo info:} \code{.setup/repo/private-overleaf.md} is not an Overleaf
 project URL (for example, a share link, which grants access) or \code{none}
 (the project has no Overleaf mirror).
@@ -97,7 +95,7 @@ and secret files are never compared.
 The private repository must be cloned on the host,
 because SSH keys are not available in the container.
 \code{.setup/scripts/verify.sh} clones or pulls it into \code{.verify}
-(local only; never uploaded) and then calls \code{Verify()}.
+(local only; never sent) and then calls \code{Verify()}.
 }
 \examples{
 \dontrun{

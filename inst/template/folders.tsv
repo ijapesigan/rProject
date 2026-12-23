@@ -6,13 +6,13 @@ data/	rProject,cran,man	FALSE	FALSE	make	R	data/normal.rda	package data (`.rda`)
 inst/	rProject,cran,man	FALSE	FALSE	user	R		files installed with the package (`CITATION`, ...)
 src/	rProject,cran,man	FALSE	FALSE	make	R CMD build	devel-linearAlgebra	C++ sources, copied from `.setup/cpp/` by `Build()`
 vignettes/	rProject,cran,man,talk	FALSE	FALSE	user, make	R CMD build	vignettes/structure.Rmd	vignettes; those with a source in `.setup/vignettes/` are generated
-.github/workflows/	all	FALSE	FALSE	make	GitHub Actions		CI workflows, written by `Template()` (change them in rProject's `inst/template/`)
-.sim/	all	FALSE	FALSE	user, make	the user, Slurm	manCTMed	`make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md`
+.github/workflows/	rProject,cran,man,lib,talk,cv,organize,grant,infra,docker	FALSE	FALSE	make	GitHub Actions		CI workflows, written by `Template()` (change them in rProject's `inst/template/`)
+.sim/	rProject,cran,man,lib,talk,cv,organize,grant,infra,docker	FALSE	FALSE	user, make	the user, Slurm	manCTMed	`make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md`
 .sif/	man,talk	FALSE	FALSE	user	`.sim/` scripts		Apptainer images or links to them (local only; never uploaded)
 scripts/	docker	FALSE	FALSE	user	`Dockerfile`		the image's install scripts; `scripts/setup.sh` runs them in order
-detritus/	rProject,cran,man,lib,talk,cv,organize	FALSE	FALSE	make	`Clean()`, `SizeCheck()`		LaTeX by-products (the `.tex` knitted from `.Rtex`)
-.library/	rProject,cran,man,lib,talk,cv,organize	FALSE	FALSE	make	`LibPaths()`		the project's R library (local only)
-.verify/	all	FALSE	FALSE	`verify.sh`	`Verify()`, `Log()`		a clone of the private repository, to check pushes (local only)
+detritus/	rProject,cran,man,lib,talk,cv,organize,grant,infra	FALSE	FALSE	make	`Clean()`, `SizeCheck()`		LaTeX by-products (the `.tex` knitted from `.Rtex`)
+.library/	rProject,cran,man,lib,talk,cv,organize,grant,infra,review	FALSE	FALSE	make	`LibPaths()`		the project's R library (local only)
+.verify/	rProject,cran,man,lib,talk,cv,organize,grant,infra,docker	FALSE	FALSE	`verify.sh`	`Verify()`, `Log()`		a clone of the private repository, to check pushes (local only)
 quarto/	rProject,cran,man,lib,talk	FALSE	FALSE	make	the public site		the rendered Quarto site (`Quarto()`)
 .quarto/	rProject,cran,man,lib,talk	FALSE	FALSE	make	`Quarto()`		Quarto's cache (local only)
 pkgdown/	rProject,cran,man,talk	FALSE	FALSE	make	the public site		the rendered pkgdown site (`Site()`)
@@ -20,20 +20,20 @@ pkgdown/	rProject,cran,man,talk	FALSE	FALSE	make	the public site		the rendered p
 .setup/scripts/	all	FALSE	FALSE	user, make	make		`project.R` (the project's settings) and the make scripts
 .setup/repo/	all	TRUE	FALSE	user, `.RepoInfoWrite()`	`Verify()`, `clone.sh`		where the project lives: private and public repository, Overleaf project
 .setup/ai/	all	TRUE	FALSE	agent, user	agents		specs, the plan, the handoff, `project.md`
-.setup/logs/	all	TRUE	FALSE	`Log()`, agent	`Verify()`		one log per Overleaf push, and `index.md`
+.setup/logs/	rProject,cran,man,lib,talk,cv,organize,grant,infra,docker	TRUE	FALSE	`Log()`, agent	`Verify()`		one log per Overleaf push, and `index.md`
 .setup/notes/	all	TRUE	FALSE	user, agent	the user		notes and files: `claude.txt` (resume commands); lib-* keep the reference PDFs here
 .setup/todo/	all	TRUE	FALSE	user	agents (read only)		`todo.txt`, the user's to-do list, and its attachments
-.setup/readme/	all	FALSE	FALSE	user	`Readme()`	.setup/readme/README.Rmd	`README.Rmd`, the source of `README.md`
-.setup/latex/	rProject,cran,man,lib,talk,cv,organize	FALSE	FALSE	user, make	`Latex*()`, `Bib()`	.setup/latex/rProject-011-example.Rtex	LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated
-.setup/latex/clean/	rProject,cran,man,lib,talk,cv,organize	TRUE	FALSE	make	co-authors, journals		clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip
+.setup/readme/	rProject,cran,man,lib,talk,cv,organize,grant,infra,docker	FALSE	FALSE	user	`Readme()`	.setup/readme/README.Rmd	`README.Rmd`, the source of `README.md`
+.setup/latex/	rProject,cran,man,lib,talk,cv,organize,grant,infra,review	FALSE	FALSE	user, make	`Latex*()`, `Bib()`	.setup/latex/rProject-011-example.Rtex	LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated
+.setup/latex/clean/	rProject,cran,man,lib,talk,cv,organize,grant,infra	TRUE	FALSE	make	co-authors, journals		clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip
 .setup/quarto/	rProject,cran,man,lib,talk	FALSE	FALSE	user, make	`Quarto()`		Quarto site sources
-.setup/load/	rProject,cran,man,lib,talk,cv,organize	FALSE	FALSE	make	`.setup/latex/r-scripts/`, `prerender.R`		`load.R`, which loads the project for knitr and Quarto
+.setup/load/	rProject,cran,man,lib,talk,cv,organize,grant,infra	FALSE	FALSE	make	`.setup/latex/r-scripts/`, `prerender.R`		`load.R`, which loads the project for knitr and Quarto
 .setup/pkgdown/	rProject,cran,man,talk	FALSE	FALSE	user	`Site()`	.setup/pkgdown/_pkgdown.yml	`_pkgdown.yml`
 .setup/vignettes/	rProject,cran,man,talk	FALSE	TRUE	user	`VignettesPrecompile()`	.setup/vignettes/session.Rmd.orig	vignette sources that are precompiled (`*.Rmd.orig`)
 .setup/build/	rProject,cran,man	FALSE	TRUE	make	the user, CRAN		the package tarball and the PDF manual (`Build()`, `Manual()`)
 .setup/cpp/	rProject,cran,man	FALSE	TRUE	user	`Build()`	devel-linearAlgebra	C++ sources, copied into `src/`
 .setup/r-dependencies/	rProject,cran,man	FALSE	TRUE	user	`Dependencies()`	.setup/r-dependencies/linearAlgebra/linearAlgebra-vech-dot.R	R functions shared with other packages, copied into `R/`
-.setup/r-miscellaneous/	rProject,cran,man,lib,talk,cv,organize	FALSE	TRUE	user	the user	.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R	helpers that are not part of the package (for example `texHelper`)
+.setup/r-miscellaneous/	rProject,cran,man,lib,talk,cv,organize,grant,infra	FALSE	TRUE	user	the user	.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R	helpers that are not part of the package (for example `texHelper`)
 .setup/tests-benchmark/	rProject,cran,man	FALSE	TRUE	user	`.setup/latex/r-scripts/tests-benchmark.R`	.setup/tests-benchmark/test-benchmark-rProject-mle-normal.R	benchmark tests, outside the unit tests (`test-benchmark-<pkg>-<name>.R`)
 .setup/tests-external/	rProject,cran,man	FALSE	TRUE	user	`.setup/latex/r-scripts/tests-external.R`	.setup/tests-external/test-external-rProject-mle-normal.R	external tests, outside the unit tests (`test-external-<pkg>-<name>.R`)
 .setup/data-raw/	rProject,cran,man	FALSE	TRUE	user	`DataPath()`, `DataManifest()`	.setup/data-raw/normal.csv	shareable raw data
@@ -47,5 +47,13 @@ pkgdown/	rProject,cran,man,talk	FALSE	FALSE	make	the public site		the rendered p
 inbox/	organize	FALSE	TRUE	user, agent	agent		files to process, uploaded through Overleaf; a file leaves only when its copy is verified
 hold/	organize	FALSE	TRUE	agent	user		files that wait for the user's decision
 tables/	organize	FALSE	TRUE	agent	user		one table per batch, approved before any action
-.setup/organize/	organize	FALSE	FALSE	user, agent	`AI()`, `Tree()`		the project's own rules (`local.md`) and folders (`folders.tsv`), written once by make
-.setup/bin/	rProject,cran,man,lib,talk,cv,organize,docker	FALSE	FALSE	user	`Binary()`		optional: R scripts run at `make project` (for example, to build a bespoke binary)
+.setup/organize/	organize	FALSE	FALSE	user, agent	`AI()`, `Tree()`		the project's own rules (`local.md`), folders, and top-level files (`folders.tsv`), written once by make
+confidential/	review	TRUE	TRUE	user	user	manuscript.pdf	the manuscript, response letter, and proof: the user's only, agents never open it
+.setup/review/	review	TRUE	FALSE	user, agent	ReviewIndex()	review.dcf	the dates and state of the review
+.setup/grant/	grant	TRUE	FALSE	user, agent	GrantCheck()	grant.dcf	the application: `grant.dcf` (dates, budget), `limits.tsv`, `checklist.md`, `ai-use.md`, and `optional/` (attachments only some applications need)
+.setup/grant/budget/	grant	TRUE	TRUE	user	user		budget sheets
+.setup/grant/forms/	grant	TRUE	TRUE	user	GrantCheck()		certified PDFs (SciENcv) and signed letters, stored as received: never changed
+.setup/grant/submitted/	grant	TRUE	TRUE	user	user		the submitted package, the summary statement, the notice of award
+.setup/bin/	rProject,cran,man,lib,talk,cv,organize,grant,infra,docker	FALSE	FALSE	user	`Binary()`		optional: R scripts run at `make project` (for example, to build a bespoke binary)
+machines/	infra	FALSE	FALSE	user, agent	user		per-machine files and scripts (placeholders and names only: no secrets)
+doc/	infra	FALSE	FALSE	user, agent	`latexmk`		the design document, plain `.tex`

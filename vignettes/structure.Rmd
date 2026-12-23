@@ -52,7 +52,16 @@ use <- c(
     "projects that organize a category (organize-<scope>);",
     "the scope adds organize-<scope>"
   ),
-  docker = "container images (docker-*)"
+  grant = paste(
+    "grant applications (grant-<sponsor>-<mechanism>-<topic>), private;",
+    "the sponsor adds grant-<sponsor>"
+  ),
+  infra = paste(
+    "machines, dotfiles, and tools without an R package (home-*), private:",
+    "the shared layer only"
+  ),
+  docker = "container images (docker-*)",
+  review = "peer reviews (Review-*), local only: no repository"
 )
 use <- use[names(x = sets)]
 use[is.na(x = use)] <- "(undocumented)"
@@ -164,7 +173,7 @@ Each file has a tier:
   `Template()` writes a file that is missing or differs
   (the template wins: change it in rProject).
   In Overleaf, a tier 2 file may stay as a regular file, never as a
-  link; a template change reaches it with the project's next upload
+  link; a template change reaches it with the project's next send
   (`Verify()` skips tier 2, so a stale copy is not an error).
   Keep the `Makefile` (the entry point: a copy without it cannot run
   `make`), `project.Rproj`, the `.gitignore` files, and the scripts the
@@ -233,13 +242,16 @@ knitr::kable(
    The private GitHub repository is primary (rProject 0.0.97 or later).
    Agents edit a local copy; a project without a manuscript to share keeps
    its Overleaf project as a mirror (the user pulls from GitHub in
-   Overleaf, and pushes to GitHub after editing there: "O2G").
+   Overleaf, and pushes to GitHub right after editing there; the next
+   pull, `verify.sh`, copies those files into the local copy where it did
+   not change them, and prints `O2G: <n> commits, <n> files`).
 2. **Log.**
    Every change set (one push) has a log in
    `.setup/logs/YYYY-MM-DD-<topic>.md` (`make log`),
    with the commit message and the files to send or delete.
 3. **Send.**
-   After the user's approval, `bash .setup/scripts/send.sh <image> <topic>`
+   Once the change set's checks pass (the user approved its spec or plan;
+   there is no second approval), `bash .setup/scripts/send.sh <image> <topic>`
    (on the host) commits the log's files to the private repository
    (`make send`), pushes, and runs `make verify RECORD=TRUE`, which checks
    that the private repository matches the local copy and records the push
@@ -273,6 +285,7 @@ comments in the file that comes back, to be ported into the source.
 | `make cleanpkg` | remove the project's `.library` (nothing outside the project) |
 | `make all` | build, docs, LaTeX, pkgdown, Quarto, coverage |
 | `make lint` | style and lint the R code; report Overleaf limits |
+| `make test [PARTS=4] [FILTER=<regex>]` | run the test files in parts, each in its own R process (`Test()`) |
 | `make sizecheck` | check Overleaf limits |
 | `make spec TOPIC=<topic>` | start a spec for a change set |
 | `make log TOPIC=<topic> SUMMARY="..."` | write the change-set log |
@@ -287,6 +300,9 @@ comments in the file that comes back, to be ported into the source.
 R runs only inside an Apptainer image:
 `apptainer exec -B ~/work:$(readlink -f ~/work) <image> make <target>` (on Roar, add `-B /scratch/ibp5092`).
 `make release` runs `make all`, the secret scan, and `make auto`, and stops at the first failure.
+A public repository is pushed only by the project's `.sim/make.sh`, which runs `make project` and then
+`make release`; the scripts that publish several projects (`pub.sh`, `build-docs.sh`,
+`build-rproject.sh`) run it for each and have no push of their own.
 
 ## Reproducible builds
 
@@ -323,8 +339,8 @@ Rules:
   upstream base and the newest rProject.
 - Publishing never skips `make project`: the files make writes
   (workflows, `Makefile`, scripts) are not in the private repository.
-  `make auto` assumes a built project, and "build docs" builds each
-  project before it pushes it.
+  `make auto` assumes a built project, and `.sim/make.sh` runs
+  `make project` before `make release`.
 
 **Public images and proprietary add-ons.**
 A public image `ijapesigan/<name>` (Docker Hub, GHCR), built from
@@ -345,9 +361,9 @@ Short messages from the user to an AI agent:
 
 | Keyword | Means |
 |---|---|
-| "send" | the user approves the change set: push it to the private repository (`send.sh`) and verify |
-| "O2G" | the user pushed from Overleaf to GitHub: verify and record the push |
-| "PUB" | the user ran `make all` and `make auto`: check the public repository and its CI |
+| "send" | send a change set that is held (a failed check the user accepts, or work wanted early); other change sets are sent when their checks pass |
+| "O2G" | pull the user's pushes from Overleaf now (`verify.sh`; every pull picks them up) |
+| "PUB" | a public repository was pushed (`.sim/make.sh`): check it and its CI |
 | "build docs" | publish the docker images in order and rebuild the `docs` images |
 | "build rProject" | build and publish rProject from a verified private push |
 | "CI <project>" | wait for the last push's runs and read the failed logs |
@@ -355,11 +371,11 @@ Short messages from the user to an AI agent:
 | "sim status <project>" | count a simulation's jobs against its design |
 | "status <set>" | report each project's private and public version, tag, and flags (`make status`) |
 | "build lib" | publish the lib-* libraries, then rebuild `bib.bib` on rProject's `main` and `latex` branches from them |
-| "pub <set>" | publish a set's changed projects from their private repositories, on the local machine (`pub.sh`) |
+| "pub <set>" | publish a set's changed projects from their private repositories, on the local machine (`pub.sh`, which runs each project's `.sim/make.sh`) |
 | "lib inbox" | scan the `organize-lib` inbox, show what to file, and file what the user approves |
-| "EX" | the user is leaving: update `.setup/notes/claude.txt` and the handoff |
 | "handoff" | rewrite `.setup/ai/handoff.md` without leaving |
-| "start" | a fresh session: read the handoff and `todo.txt`, check pending pushes, report, and wait |
+| "wrap" | write the handoff, then `rp wrap <topic>`: checks, `claude.txt`, and the send, ready to clear or exit |
+| "start" | a fresh session: `rp start` (pending pushes, handoff, `todo.txt`, deadlines), report, and wait |
 
 The private files that agents read (`AGENTS.md`, `.setup/ai/`) are
 written by `rProject::AI()`. `vignette("agents")` has the details: who does

@@ -2,10 +2,10 @@
                             level,
                             title,
                             subject) {
-  # the "Files to update in Overleaf" headings of the push whose commit
+  # the file-list headings (.LogHeading()) of the push whose commit
   # message starts with `subject`; NULL (every list) when it is not found
   starts <- which(
-    x = level > 0 & grepl(pattern = "Files to update in Overleaf", x = title)
+    x = level > 0 & grepl(pattern = .LogHeading(), x = title)
   )
   subject <- trimws(x = c(subject, "")[1])
   fences <- which(x = grepl(pattern = "^```", x = lines))

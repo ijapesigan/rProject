@@ -8,7 +8,7 @@ tools: Bash, Read
 Run from rProject. Check `<work>/tmp/*-build-docs.status` first: one run at a time.
 
 1. Start it detached: `setsid nohup bash .setup/scripts/build-docs.sh [--only docker-docs | --images-only] ~/work/sif/docs.sif > /dev/null 2>&1 < /dev/null &`.
-2. The image step submits its own Slurm job (account `open`, 1 core, 16 GB, 12 h).
+2. Each project is published by its own `.sim/make.sh` (a Slurm job, account `open`); the script has no push of its own. The image step submits its own Slurm job (account `open`, 1 core, 16 GB, 12 h).
 3. Watch the status file (`running`, then `done` or `STOPPED: <reason>`), then read the log next to it.
 
 Return the summary table and the image lines. At a failure: what failed, and how to resume (`[first]`). The main session writes the build-docs log and `index.md`.
@@ -21,4 +21,4 @@ Return the summary table and the image lines. At a failure: what failed, and how
 - Never edit a running script. Wait in the background (an `until` loop, at least 60 s apart), not by
   polling in the foreground.
 - Evidence, not inference: quote a failure from the log and a deletion from `git diff --name-status`.
-- Report under 300 words. Never restart a stopped run.
+- Report only what the user needs to act on; leave routine log output out. Never restart a stopped run.

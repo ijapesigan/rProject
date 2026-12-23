@@ -157,10 +157,16 @@
   if (!any(write) && length(x = removed) == 0L) {
     message("\n\nTemplate files are up to date.\n\n")
   }
-  # union: a missing root .gitignore may be a manifest row too
-  written <- union(
-    x = files$path[write],
-    y = c(
+  if (identical(x = type, y = "review")) {
+    # a review is local only: no .sim/, and its .gitignore is the manifest's
+    once <- .TemplateOnceSets(
+      path = path,
+      sets = "review",
+      root = root,
+      check = check
+    )
+  } else {
+    once <- c(
       .TemplateOnce(path = path, root = root, check = check),
       .OrganizeOnce(
         path = path,
@@ -168,9 +174,24 @@
         scope = settings$scope,
         root = root,
         check = check
+      ),
+      .GrantOnce(
+        path = path,
+        type = type,
+        sponsor = settings$sponsor,
+        root = root,
+        check = check
+      ),
+      .InfraOnce(
+        path = path,
+        type = type,
+        root = root,
+        check = check
       )
     )
-  )
+  }
+  # union: a missing root .gitignore may be a manifest row too
+  written <- union(x = files$path[write], y = once)
   attr(x = written, which = "removed") <- removed
   written
 }

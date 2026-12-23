@@ -3,7 +3,7 @@
                             listed) {
   # replaces the TODO placeholders that Log() leaves when no spec or no
   # clone is found: the spec line, the commit message bullets, the lists of
-  # new files (the upload folder's), and the make commands
+  # new files (the files of the send), and the make commands
   lines <- readLines(con = log_file, warn = FALSE)
   new <- listed[!.ConformLinked(file = listed)]
   none <- length(x = unlist(x = changes[c("new", "overleaf", "local")])) == 0L

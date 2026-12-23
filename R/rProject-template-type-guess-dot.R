@@ -21,6 +21,9 @@
       talk = "talk",
       cv = "cv",
       organize = "organize",
+      grant = "grant",
+      infra = "infra",
+      review = "review",
       manuscript = "man",
       package = "cran",
       cran = "cran"

@@ -4,7 +4,6 @@ lapply(
   FUN = function(i,
                  text) {
     root <- .TestConform()
-    dest <- tempfile(pattern = "upload")
     tier_one <- ".setup/latex/preamble/preamble.tex"
     edited <- ".setup/latex/preamble/001-preamble-encoding.tex"
     unlink(
@@ -21,7 +20,6 @@ lapply(
       expr = ConformFix(
         path = root,
         topic = "conform",
-        dest = dest,
         remove = TRUE
       )
     )
@@ -79,7 +77,7 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, "writes the log section and the upload folder"),
+      desc = paste(text, "writes the log section with the files of the send"),
       code = {
         testthat::expect_length(object = log, n = 1L)
         testthat::expect_true(
@@ -99,32 +97,28 @@ lapply(
             )
           )
         )
-        testthat::expect_false(
-          object = grepl(pattern = "-fixup$", x = out$folder)
+        testthat::expect_null(object = out$folder)
+        # the files of the send: Send() reads them from the log
+        listed <- .VerifyLogFiles(
+          log_file = file.path(root, ".setup", "logs", log),
+          project = "conformPkg"
         )
         testthat::expect_true(
           object = all(
-            file.exists(
-              file.path(
-                out$folder,
-                c(
-                  out$new,
-                  file.path(".setup", "logs", log),
-                  ".setup/logs/index.md"
-                )
-              )
-            )
+            c(
+              "inst/CITATION",
+              file.path(".setup", "logs", log),
+              ".setup/logs/index.md"
+            ) %in% listed$file[listed$action == "send"]
           )
         )
-        testthat::expect_false(
-          object = file.exists(file.path(out$folder, "main.tex"))
-        )
+        testthat::expect_false(object = "main.tex" %in% listed$file)
         # nothing left to fix
         testthat::expect_message(
-          object = again <- ConformFix(path = root, dest = dest),
+          object = again <- ConformFix(path = root),
           regexp = "nothing to fix"
         )
-        testthat::expect_null(object = again$folder)
+        testthat::expect_null(object = again$log)
         testthat::expect_length(object = again$new, n = 0L)
       }
     )
@@ -137,7 +131,6 @@ lapply(
   FUN = function(i,
                  text) {
     root <- .TestConform()
-    dest <- tempfile(pattern = "upload")
     suppressMessages(
       expr = Log(path = root, topic = "template", summary = "Template")
     )
@@ -147,20 +140,19 @@ lapply(
     )
     unlink(x = file.path(root, "inst/CITATION"))
     first <- suppressMessages(
-      expr = ConformFix(path = root, topic = "template", dest = dest)
+      expr = ConformFix(path = root, topic = "template")
     )
     testthat::test_that(
-      desc = paste(text, "a log that was not pushed gets the folder in place"),
+      desc = paste(text, "a log that was not pushed gets the section in place"),
       code = {
         testthat::expect_equal(
-          object = basename(path = first$folder),
-          expected = paste0(
-            substr(x = log, start = 1, stop = 11),
-            "conformPkg-template"
-          )
+          object = basename(path = first$log),
+          expected = log
         )
-        testthat::expect_true(
-          object = file.exists(file.path(first$folder, "inst/CITATION"))
+        text_log <- readLines(con = first$log)
+        testthat::expect_true(object = "- inst/CITATION" %in% text_log)
+        testthat::expect_false(
+          object = any(grepl(pattern = "^## Fix-up", x = text_log))
         )
       }
     )
@@ -177,18 +169,13 @@ lapply(
     )
     unlink(x = file.path(root, "vignettes/.gitignore"))
     second <- suppressMessages(
-      expr = ConformFix(path = root, topic = "template", dest = dest)
+      expr = ConformFix(path = root, topic = "template")
     )
     testthat::test_that(
-      desc = paste(text, "a pushed log gets a fix-up and a -fixup folder"),
+      desc = paste(text, "a pushed log gets a fix-up"),
       code = {
-        testthat::expect_true(
-          object = grepl(pattern = "template-fixup$", x = second$folder)
-        )
-        testthat::expect_true(
-          object = file.exists(file.path(second$folder, "vignettes/.gitignore"))
-        )
         text_log <- readLines(con = second$log)
+        testthat::expect_true(object = "- vignettes/.gitignore" %in% text_log)
         testthat::expect_true(
           object = any(
             grepl(pattern = "^## Fix-up: Fix-up: structure audit", x = text_log)
@@ -219,9 +206,8 @@ lapply(
     unlink(x = file.path(root, c("inst/CITATION", "vignettes/.gitignore")))
     writeLines(text = "x", con = file.path(root, "inst", "CITATION"))
     unlink(x = file.path(root, "inst", "CITATION"))
-    dest <- tempfile(pattern = "upload")
     out <- suppressMessages(
-      expr = ConformFix(path = root, reference = reference, dest = dest)
+      expr = ConformFix(path = root, reference = reference)
     )
     testthat::test_that(
       desc = paste(text, "writes from the reference with the project's name"),
@@ -304,7 +290,6 @@ lapply(
   FUN = function(i,
                  text) {
     root <- .TestConform()
-    dest <- tempfile(pattern = "upload")
     writeLines(text = "x", con = file.path(root, "main.tex"))
     dir.create(
       path = file.path(root, ".setup", "r-dependencies", "wald"),
@@ -315,7 +300,7 @@ lapply(
     writeLines(text = "", con = cpp)
     unlink(x = file.path(root, "inst/CITATION"))
     first <- suppressMessages(
-      expr = ConformFix(path = root, dest = dest)
+      expr = ConformFix(path = root)
     )
     testthat::test_that(
       desc = paste(text, "strays are kept without remove = TRUE"),
@@ -388,46 +373,13 @@ lapply(
     testthat::test_that(
       desc = paste(
         text,
-        "the upload folder drift is reported and the log lists the folder"
+        "the log lists the files of the send"
       ),
       code = {
-        folder <- first$folder
-        writeLines(text = "x", con = file.path(folder, ".Rprofile"))
-        writeLines(text = "x", con = file.path(folder, "NAMESPACE"))
-        dir.create(path = file.path(folder, "R"), showWarnings = FALSE)
-        writeLines(text = "gone", con = file.path(folder, "R", "gone.R"))
-        dir.create(path = file.path(folder, "tests"), showWarnings = FALSE)
-        writeLines(text = "old", con = file.path(folder, "tests", "testthat.R"))
-        drift <- .ConformDrift(
-          path = root,
-          folder = folder,
-          template = .ConformTemplate(path = root)
-        )
-        kind <- stats::setNames(object = drift$message, nm = drift$file)
-        testthat::expect_equal(
-          object = kind[[".Rprofile"]],
-          expected = "not in the manifest (generated; not for upload)"
-        )
-        testthat::expect_equal(
-          object = kind[["NAMESPACE"]],
-          expected = kind[[".Rprofile"]]
-        )
-        testthat::expect_equal(
-          object = kind[["R/gone.R"]],
-          expected = "missing in the project"
-        )
-        testthat::expect_equal(
-          object = kind[["tests/testthat.R"]],
-          expected = "differs from the project"
-        )
-        # the log lists the upload folder
         log <- readLines(con = first$log)
         testthat::expect_true(object = "- inst/CITATION" %in% log)
         testthat::expect_true(
-          object = paste(
-            "### Files to update in Overleaf",
-            "(from the upload folder)"
-          ) %in% log
+          object = "### Files in this change set" %in% log
         )
         # library copies are regular files; only the bibliographies link
         testthat::expect_equal(

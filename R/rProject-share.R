@@ -53,6 +53,7 @@ Share <- function(path,
                   clone = .ShareDir(path = path),
                   latexclean = TRUE,
                   word = NULL) {
+  .CheckLocalOnly(path = path)
   path <- normalizePath(path = path)
   if (is.null(x = word)) {
     word <- Sys.getenv(x = "RPROJECT_SHARE_WORD") != "FALSE"

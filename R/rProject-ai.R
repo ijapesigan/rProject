@@ -44,7 +44,8 @@
 #' @param type Character vector.
 #'   Project types: any of `"package"`, `"cran"` (a package on CRAN or
 #'   headed there; with `"package"`), `"manuscript"`, `"simulation"`,
-#'   `"library"`, `"talk"`, `"cv"`, `"organize"`, and `"container"`.
+#'   `"library"`, `"talk"`, `"cv"`, `"organize"`, `"grant"`,
+#'   `"infra"`, `"container"`, and `"review"`.
 #' @return Returns the paths of the files that were written, invisibly.
 #' @examples
 #' \dontrun{
@@ -119,7 +120,10 @@ AI <- function(path,
                 "talk",
                 "cv",
                 "organize",
-                "container"
+                "grant",
+                "infra",
+                "container",
+                "review"
               ),
               y = type
             ),
@@ -131,7 +135,8 @@ AI <- function(path,
             },
             FUN.VALUE = character(length = 1)
           ),
-          .OrganizeSections(path = path, type = type)
+          .OrganizeSections(path = path, type = type),
+          .GrantSections(path = path, type = type)
         ),
         y = ""
       ),

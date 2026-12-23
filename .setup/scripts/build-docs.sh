@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 
-# Publish the docker images in order ("build docs"), then build docs.sif and
-# docs-plus.sif. rProject only; run on the host (it needs SSH and gh):
+# Publish the docker projects in order ("build docs"), each with its own
+# .sim/make.sh, then build docs.sif and docs-plus.sif (local files: nothing
+# public). rProject only; run on the host (it needs SSH and gh):
 #
 #   bash .setup/scripts/build-docs.sh [--only <project>] [--no-images] <image> [first]
 #   bash .setup/scripts/build-docs.sh --images-only <image>
 #
-#   <image>    Apptainer image for rProject::Public() (e.g., ~/work/sif/docs.sif)
+#   <image>    Apptainer image for make.sh (e.g., ~/work/sif/docs.sif)
 #   [first]    resume the list from this project
 #   --only     run one project ("build docs only": --only docker-docs)
 #   --no-images  do not build docs.sif and docs-plus.sif after docker-docs
 #   --images-only  build docs.sif and docs-plus.sif only ("build sif"): no push
-#   DRY_RUN=1  download, clone.sh and Public() only: no push, no images
+#   DRY_RUN=1  make all only (make.sh's PUSH=0): no push, no images
 #
 # Agents start it detached, so it survives an SSH disconnect or the end of
 # the session:
@@ -25,12 +26,13 @@
 # with grep or tail.
 #
 # The projects and their order: .setup/scripts/build-docs.txt.
-# Per project, the steps of `make auto`: the private repository is
-# downloaded, make project (and make readme) write the generated files
-# (Template() first when the Makefile or make-project.R is missing), the
-# written clone.sh brings in the public .git, Public() checks the export, then
-# git add, commit "Automated build.", and push; a push that would delete a
-# workflow stops the run. The script waits
+# Per project: the private repository is downloaded (Template() first when
+# the Makefile or make-project.R is missing), and its .sim/make.sh publishes it
+# (release-run.sh: make project, then make release; a Slurm job where sbatch
+# exists, SBATCH_ARGS default "--account=open"). This script has no git push
+# of its own, and Public() stops a push that would delete a workflow. The
+# image itself is built and published by the public repository's CI, which the
+# push starts. The script waits
 # for Make Project on the pushed commit, then for "Docker Build and Push
 # [multi]" (it runs on the commit that Make Project pushes), retries failed
 # multi jobs once, and stops at the first failure.
@@ -254,47 +256,35 @@ for p in "${projects[@]}"; do
     fail "cannot download jeksterslab-psu/${p}"
   cd "${dir}/${p}"
   repo="$(tr -d '[:space:]' < .setup/repo/public-github.md)"
-  # the files make writes (workflows, Makefile, scripts: Template(); the
-  # README) are not in the private repository: build them first, as make
-  # auto assumes (rProject 0.0.58)
   # a copy without the Makefile or make-project.R (tier 2): write the
   # template files first, with the image's rProject
   if [[ ! -f Makefile || ! -f .setup/scripts/make-project.R ]]; then
     apptainer exec "${binds[@]}" "${image}" Rscript -e "rProject::Template(\"${PWD}\")" ||
       fail "${p}: Template()"
   fi
-  apptainer exec "${binds[@]}" "${image}" make project || fail "${p}: make project"
-  if [[ -f .setup/readme/README.Rmd ]]; then
-    apptainer exec "${binds[@]}" "${image}" make readme || fail "${p}: make readme"
-  fi
-  log "${p}: make project done"
-  # clone.sh is one of the written files: it brings in the public .git
-  bash .setup/scripts/clone.sh || fail "${p}: clone.sh"
-  log "${p}: public .git from ${repo}"
-  apptainer exec "${binds[@]}" "${image}" Rscript -e "rProject::Public(\"${PWD}\")" ||
-    fail "${p}: Public()"
-  git add --all
-  # never publish a project without its workflows
-  lost="$(git diff --cached --name-only --diff-filter=D -- .github/workflows)"
-  if [[ -n "${lost}" ]]; then
-    fail "${p}: the push would delete workflows: $(echo "${lost}" | tr '\n' ' ')"
-  fi
-  if git diff --cached --quiet; then
-    log "${p}: nothing to commit"
-    summary+=("| ${p} | (nothing to commit) | | | skipped |")
-    continue
-  fi
-  if [[ "${dry_run}" == "1" ]]; then
-    log "${p}: DRY_RUN, would commit:"
-    git diff --cached --stat
-    summary+=("| ${p} | (dry run) | | | |")
-    continue
-  fi
-  git commit -q -m "Automated build."
-  sha="$(git rev-parse HEAD)"
+  # the project's .sim/make.sh: make project, then make release (make all, the
+  # secret scan, make auto); the one push is make auto's. DRY_RUN=1: make all
+  push=1
+  [[ "${dry_run}" == "1" ]] && push=0
   since="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-  git push -q origin main || fail "${p}: push"
-  log "${p}: pushed ${sha:0:8}"
+  cd "${dir}"
+  result="$(PUSH=${push} JOB_NAME="${p}" SBATCH_ARGS="${SBATCH_ARGS:---account=open}" \
+    RELEASE_RUN_ROOT="${root}" bash "${root}/.setup/scripts/release-run.sh" \
+    "${dir}/${p}" "${image}" "${dir}.${p}.out")" ||
+    fail "${p}: make.sh ${result} (see ${dir}.${p}.out)"
+  log "${p}: make.sh ${result}"
+  case "${result}" in
+    skipped)
+      summary+=("| ${p} | (nothing to commit) | | | skipped |")
+      continue
+      ;;
+    built)
+      summary+=("| ${p} | (dry run) | | | |")
+      continue
+      ;;
+  esac
+  read -r _ sha _ <<< "${result}"
+  log "${p}: pushed ${sha:0:8} to ${repo}"
   make_project="$(run_wait "${repo}" "Make Project" ".headSha == \"${sha}\"" 240)" ||
     fail "${p}: Make Project ${make_project}"
   log "${p}: Make Project ${make_project}"
