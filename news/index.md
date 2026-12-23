@@ -1,5 +1,14 @@
 # Changelog
 
+## rProject 0.0.128
+
+### Fixed
+
+- `test-rProject-send-overwritten-dot.R` on Windows
+  (R-CMD-check-standard and -full of 0.0.127): its git commands set
+  `core.autocrlf=false`, so the committed file and the project’s file
+  have the same line ends.
+
 ## rProject 0.0.127
 
 ### Fixed
