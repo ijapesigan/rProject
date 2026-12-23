@@ -14,7 +14,9 @@ lapply(
         command = "git",
         args = c(
           "-C", shQuote(string = private),
-          "-c", "user.name=t", "-c", "user.email=t@t", ...
+          "-c", "user.name=t", "-c", "user.email=t@t",
+          # Windows: keep the line ends as written, as hash-object reads them
+          "-c", "core.autocrlf=false", ...
         ),
         stdout = TRUE,
         stderr = FALSE
