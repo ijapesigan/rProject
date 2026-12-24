@@ -10,6 +10,13 @@
 #' `make auto` calls `Public()` before `git add`,
 #' so a failed check stops the push.
 #'
+#' Git applies `.gitignore` to untracked files only, so a file that was
+#' public once would stay public after the project ignores it.
+#' `Public()` takes every tracked file that the project's `.gitignore`
+#' files ignore out of the index of the public clone (the working file
+#' stays, and so do the older public commits), and names each one;
+#' `git add --all` then commits the removal.
+#'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
 #' @inheritParams LibPaths
@@ -22,8 +29,13 @@
 Public <- function(path) {
   .CheckLocalOnly(path = path)
   .PublicRemote(path = path)
+  untracked <- .PublicUntrack(path = path)
   exported <- .PublicExport(root = path)
   problems <- c(
+    paste(
+      untracked$left,
+      "(ignored, but still tracked)"
+    )[seq_len(length.out = length(x = untracked$left))],
     .VerifyPublic(private = path),
     .PublicWorkflows(path = path)
   )
@@ -53,6 +65,16 @@ Public <- function(path) {
         "\n\nFix .gitignore or remove the files, then rerun make auto.\n\n"
       ),
       call. = FALSE
+    )
+  }
+  if (length(x = untracked$removed) > 0L) {
+    message(
+      paste0(
+        "\n\nRemoved from the public repository (tracked, but ignored by",
+        " .gitignore; the files stay here, and the older public commits",
+        " still hold them):\n",
+        paste0("- ", untracked$removed, collapse = "\n")
+      )
     )
   }
   message(

@@ -124,6 +124,15 @@ lapply(
           x = file.path(deps, c("wald", "linearAlgebra")),
           recursive = TRUE
         )
+        # a public copy: no <lib> folders, the locked copies still in R/
+        Dependencies(path = root)
+        testthat::expect_identical(
+          object = readLines(con = file.path(deps, "libs.txt")),
+          expected = c("linearAlgebra", "wald")
+        )
+        unlink(
+          x = file.path(root, "R", c("wald-x.R", "linearAlgebra-x.R"))
+        )
         Dependencies(path = root)
         testthat::expect_false(
           object = file.exists(file.path(deps, "libs.txt"))

@@ -252,6 +252,91 @@ lapply(
       }
     )
     unlink(x = root, recursive = TRUE)
+    testthat::test_that(
+      desc = paste(text, "untracks a tracked file that is ignored"),
+      code = {
+        testthat::skip_on_os(os = "windows")
+        fresh <- tempfile(pattern = "public")
+        dir.create(path = fresh)
+        git <- function(args, stdout = FALSE) {
+          system2(
+            command = "git",
+            args = c(
+              "-C", shQuote(string = fresh),
+              "-c", "user.name=test", "-c", "user.email=test@example.com",
+              args
+            ),
+            stdout = stdout,
+            stderr = FALSE
+          )
+        }
+        git(args = c("init", "-q"))
+        write(root = fresh, file = "R/foo.R", text = "Foo <- function() 1")
+        write(root = fresh, file = "scripts/a b.R", text = "x <- 1")
+        write(root = fresh, file = ".setup/ai/plan.md", text = "a plan")
+        git(args = c("add", "--all"))
+        git(args = c("commit", "-q", "-m", "first"))
+        # the project now holds them back; git keeps tracking them
+        write(
+          root = fresh,
+          file = ".gitignore",
+          text = c("scripts/", ".setup/ai/")
+        )
+        messages <- testthat::capture_messages(
+          code = exported <- Public(path = fresh)
+        )
+        testthat::expect_match(
+          object = paste(messages, collapse = ""),
+          regexp = "Removed from the public repository"
+        )
+        testthat::expect_match(
+          object = paste(messages, collapse = ""),
+          regexp = "- scripts/a b.R",
+          fixed = TRUE
+        )
+        testthat::expect_identical(
+          object = .PublicUntrack(path = fresh),
+          expected = list(
+            removed = character(length = 0L),
+            left = character(length = 0L)
+          )
+        )
+        testthat::expect_true(
+          object = file.exists(file.path(fresh, "scripts", "a b.R"))
+        )
+        # the commit make auto makes holds what Public() returned
+        git(args = c("add", "--all"))
+        git(args = c("commit", "-q", "-m", "second"))
+        tree <- git(
+          args = c(
+            "-c", "core.quotePath=false",
+            "ls-tree", "-r", "--name-only", "HEAD"
+          ),
+          stdout = TRUE
+        )
+        testthat::expect_setequal(object = tree, expected = exported)
+        testthat::expect_false(object = "scripts/a b.R" %in% tree)
+        testthat::expect_false(object = ".setup/ai/plan.md" %in% tree)
+        unlink(x = fresh, recursive = TRUE)
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "leaves the index alone without .git"),
+      code = {
+        testthat::skip_on_os(os = "windows")
+        plain <- tempfile(pattern = "public")
+        dir.create(path = plain)
+        write(root = plain, file = "R/foo.R", text = "Foo <- function() 1")
+        testthat::expect_identical(
+          object = .PublicUntrack(path = plain),
+          expected = list(
+            removed = character(length = 0L),
+            left = character(length = 0L)
+          )
+        )
+        unlink(x = plain, recursive = TRUE)
+      }
+    )
   },
   text = "test-rProject-public"
 )
