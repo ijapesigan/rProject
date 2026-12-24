@@ -58,7 +58,7 @@ handled: `\added`, `\deleted`, `\replaced`, `\highlight`, `\comment`,
 `% begin revision support` to `% end revision support` is dropped.
 
 `.setup/latex/clean/` is private: its `.gitignore` keeps it out of the
-public repository, and
+public repository (the `.gitignore` too), and
 [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
 and
 [`SizeCheck()`](https://ijapesigan.github.io/rProject/reference/SizeCheck.md)
