@@ -49,7 +49,8 @@ handled: \verb{\\added}, \verb{\\deleted}, \verb{\\replaced}, \verb{\\highlight}
 \verb{\% begin revision support} to \verb{\% end revision support} is dropped.
 
 \verb{.setup/latex/clean/} is private: its \code{.gitignore} keeps it out of the
-public repository, and \code{Verify()} and \code{SizeCheck()} skip it.
+public repository (the \code{.gitignore} too), and \code{Verify()} and
+\code{SizeCheck()} skip it.
 }
 \examples{
 \dontrun{

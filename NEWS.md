@@ -1,3 +1,9 @@
+# rProject 0.0.133
+
+## Fixed
+
+- `LatexClean()` wrote `.setup/latex/clean/.gitignore` with `!.gitignore`, so that file was in the public export of a private folder, and `make auto` refused to publish any project that had run `make latexclean` (found in manEmotionMultipleTimescales). The file is now `*` and `*/` only; the next `make latexclean` rewrites it.
+
 # rProject 0.0.132
 
 ## Changed
