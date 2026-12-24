@@ -1,5 +1,53 @@
 # Changelog
 
+## rProject 0.0.129
+
+### Changed
+
+- `.sim/make.sh` (`inst/template/once/sim-make.sh`) uses the image the
+  project declares. With `.sif/pull.sh`, which pins a published image by
+  digest, never by a tag
+  (`docker://<namespace>/<name>@sha256:<digest>`), the image file is
+  named by the digest,
+  `~/work/sif/<name>-<the first 12 characters of the digest>.sif`, so
+  each pin has its own file and one project’s pin never replaces the
+  image of another. `pull.sh` names the folder (`bash pull.sh --file`
+  prints the file): `~/work/sif`, or a folder given to `rp sif-pin`,
+  such as `/scratch/<user>/sif`, since a pinned image can be pulled
+  again after a purge. When that file is missing, `pull.sh` makes it: a
+  hard link when `~/work/sif/<name>.sif` already is the pinned image
+  (its label `org.opencontainers.image.base.digest`), else a pull, with
+  the temporary files on the node’s local disk. A `pull.sh` without a
+  digest, or a failed pull, stops the job. No registry is asked. With no
+  script in `.sif/`, the image is `~/work/sif/docs.sif`, and the job
+  says so. `SIF=<path>` still wins. The guessed images
+  (`~/work/sif/<project in lower case>.sif`, and the name read from an
+  unpinned `pull.sh`) are no longer used. A project takes the new script
+  by replacing its copy (`make conform`, rule `sim-make`).
+- Global instructions: a project with a manuscript keeps its own private
+  Overleaf project as a mirror; the co-authors edit only the share
+  project. `none` in `.setup/repo/private-overleaf.md` is only for a
+  project with no Overleaf project.
+
+### Added
+
+- `rp sif-pin <project> <namespace>/<name>@sha256:<digest> [<folder>]`
+  (`.setup/scripts/rp-sif-pin.sh`): writes the project’s `.sif/pull.sh`
+  from `inst/template/once/sif-pull.sh` (new) with the digest it is
+  given; a tag is refused, and no registry is asked. It is the only step
+  that moves a pin, and it does not pull. Without an image it writes
+  `pull.sh` again with the pin it holds; without a project it lists the
+  image files in `~/work/sif/` that no `pull.sh` names. `pull.sh` links
+  `.sif/<name>.sif` to the image file. Keyword “build sif ”:
+  `rp sif-pin` with the published digest, then the pull.
+- `inst/template/once/sif-build.sh`, for an image that cannot be
+  published (proprietary software): `.sif/build.sh` builds
+  `~/work/sif/<name>.sif` from `.sif/<name>.def` and records the
+  definition’s SHA-256 in `~/work/sif/<name>.sif.def.sha256`.
+  `.sim/make.sh` runs it when the image file is missing or the
+  definition changed; a failed build stops the job, and so do `pull.sh`
+  and `build.sh` together.
+
 ## rProject 0.0.128
 
 ### Fixed

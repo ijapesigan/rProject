@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.128</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.129</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,22 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.129" id="rproject-00129">rProject 0.0.129<a class="anchor" aria-label="anchor" href="#rproject-00129"></a></h2>
+<div class="section level3">
+<h3 id="changed-0-0-129">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-129"></a></h3>
+<ul><li>
+<code>.sim/make.sh</code> (<code>inst/template/once/sim-make.sh</code>) uses the image the project declares. With <code>.sif/pull.sh</code>, which pins a published image by digest, never by a tag (<code>docker://&lt;namespace&gt;/&lt;name&gt;@sha256:&lt;digest&gt;</code>), the image file is named by the digest, <code>~/work/sif/&lt;name&gt;-&lt;the first 12 characters of the digest&gt;.sif</code>, so each pin has its own file and one project’s pin never replaces the image of another. <code>pull.sh</code> names the folder (<code>bash pull.sh --file</code> prints the file): <code>~/work/sif</code>, or a folder given to <code>rp sif-pin</code>, such as <code>/scratch/&lt;user&gt;/sif</code>, since a pinned image can be pulled again after a purge. When that file is missing, <code>pull.sh</code> makes it: a hard link when <code>~/work/sif/&lt;name&gt;.sif</code> already is the pinned image (its label <code>org.opencontainers.image.base.digest</code>), else a pull, with the temporary files on the node’s local disk. A <code>pull.sh</code> without a digest, or a failed pull, stops the job. No registry is asked. With no script in <code>.sif/</code>, the image is <code>~/work/sif/docs.sif</code>, and the job says so. <code>SIF=&lt;path&gt;</code> still wins. The guessed images (<code>~/work/sif/&lt;project in lower case&gt;.sif</code>, and the name read from an unpinned <code>pull.sh</code>) are no longer used. A project takes the new script by replacing its copy (<code>make conform</code>, rule <code>sim-make</code>).</li>
+<li>Global instructions: a project with a manuscript keeps its own private Overleaf project as a mirror; the co-authors edit only the share project. <code>none</code> in <code>.setup/repo/private-overleaf.md</code> is only for a project with no Overleaf project.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="added-0-0-129">Added<a class="anchor" aria-label="anchor" href="#added-0-0-129"></a></h3>
+<ul><li>
+<code>rp sif-pin &lt;project&gt; &lt;namespace&gt;/&lt;name&gt;@sha256:&lt;digest&gt; [&lt;folder&gt;]</code> (<code>.setup/scripts/rp-sif-pin.sh</code>): writes the project’s <code>.sif/pull.sh</code> from <code>inst/template/once/sif-pull.sh</code> (new) with the digest it is given; a tag is refused, and no registry is asked. It is the only step that moves a pin, and it does not pull. Without an image it writes <code>pull.sh</code> again with the pin it holds; without a project it lists the image files in <code>~/work/sif/</code> that no <code>pull.sh</code> names. <code>pull.sh</code> links <code>.sif/&lt;name&gt;.sif</code> to the image file. Keyword “build sif <project>”: <code>rp sif-pin</code> with the published digest, then the pull.</project></li>
+<li>
+<code>inst/template/once/sif-build.sh</code>, for an image that cannot be published (proprietary software): <code>.sif/build.sh</code> builds <code>~/work/sif/&lt;name&gt;.sif</code> from <code>.sif/&lt;name&gt;.def</code> and records the definition’s SHA-256 in <code>~/work/sif/&lt;name&gt;.sif.def.sha256</code>. <code>.sim/make.sh</code> runs it when the image file is missing or the definition changed; a failed build stops the job, and so do <code>pull.sh</code> and <code>build.sh</code> together.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.128" id="rproject-00128">rProject 0.0.128<a class="anchor" aria-label="anchor" href="#rproject-00128"></a></h2>
 <div class="section level3">

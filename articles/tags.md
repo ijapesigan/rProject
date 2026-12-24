@@ -1,6 +1,6 @@
 # Library Tags
 
-    ## Ignoring entry 'Pesigan-2022'  (line17023) because:
+    ## Ignoring entry 'Pesigan-2022'  (line18195) because:
     ##  A bibentry of bibtype 'PhdThesis' has to specify the fields: school, year
 
 |  | key | annotation | keywords |
@@ -43,6 +43,7 @@
 | Kalman-1960 | Kalman-1960 | NULL | NULL |
 | Morgan-Sonquist-1963 | Morgan-Sonquist-1963 | machine-learning, machine-learning-trees | NULL |
 | Scott-1966 | Scott-1966 | NULL | NULL |
+| Akaike-1974 | Akaike-1974 | NULL | NULL |
 | Alwin-Hauser-1975 | Alwin-Hauser-1975 | NULL | NULL |
 | Bradley-1978 | Bradley-1978 | robustness | NULL |
 | Breusch-Pagan-1979 | Breusch-Pagan-1979 | NULL | NULL |
@@ -69,6 +70,7 @@
 | Phillips-1973 | Phillips-1973 | NULL | NULL |
 | Rubin-1976 | Rubin-1976 | NULL | NULL |
 | Sampson-1974 | Sampson-1974 | regression, regression-stochastic-regressors | NULL |
+| Schwarz-1978 | Schwarz-1978 | NULL | NULL |
 | VanLoan-1978 | VanLoan-1978 | NULL | NULL |
 | Winterbottom-1979 | Winterbottom-1979 | correlation, correlation-fisher-z | NULL |
 | Arnold-1974 | Arnold-1974 | NULL | stochastic differential equations |
@@ -91,6 +93,7 @@
 | Bolger-DeLongis-Kessler-etal-1989 | Bolger-DeLongis-Kessler-etal-1989 | NULL | NULL |
 | Bollen-1987 | Bollen-1987 | NULL | NULL |
 | Bollen-Jackman-1985 | Bollen-Jackman-1985 | NULL | NULL |
+| Bollerslev-1986 | Bollerslev-1986 | NULL | NULL |
 | Bradley-1982 | Bradley-1982 | nonnormality | NULL |
 | Browne-1984 | Browne-1984 | NULL | NULL |
 | Browne-Shapiro-1986 | Browne-Shapiro-1986 | correlation, correlation-acov | NULL |
@@ -113,6 +116,7 @@
 | Efron-Gong-1983 | Efron-Gong-1983 | NULL | NULL |
 | Efron-Stein-1981 | Efron-Stein-1981 | NULL | NULL |
 | Efron-Tibshirani-1986 | Efron-Tibshirani-1986 | NULL | NULL |
+| Engle-1982 | Engle-1982 | NULL | NULL |
 | Felsenstein-1986 | Felsenstein-1986 | bootstrap, bootstrap-regression | NULL |
 | Freedman-1986 | Freedman-1986 | bootstrap, bootstrap-regression | NULL |
 | Ghosh-1986 | Ghosh-1986 | bootstrap, bootstrap-regression | NULL |
@@ -134,6 +138,7 @@
 | Koenker-1981 | Koenker-1981 | NULL | NULL |
 | Kunsch-1989 | Kunsch-1989 | NULL | NULL |
 | LeeRodgers-Nicewander-1988 | LeeRodgers-Nicewander-1988 | correlation | NULL |
+| Liu-1988 | Liu-1988 | NULL | NULL |
 | MacKinnon-White-1985 | MacKinnon-White-1985 | regression, regression-hc | NULL |
 | Magnus-Neudecker-1980 | Magnus-Neudecker-1980 | linear-algebra | NULL |
 | Martinez-Iglewicz-1984 | Martinez-Iglewicz-1984 | simulation, simulation-nonnormal | NULL |
@@ -151,6 +156,7 @@
 | Rindskopf-1984 | Rindskopf-1984 | sem, sem-standardized | NULL |
 | Rogosa-1980 | Rogosa-1980 | NULL | NULL |
 | Rubin-1986 | Rubin-1986 | NULL | NULL |
+| Rubin-Thayer-1982 | Rubin-Thayer-1982 | NULL | NULL |
 | Russell-1980 | Russell-1980 | NULL | NULL |
 | Schenker-1987 | Schenker-1987 | NULL | NULL |
 | Self-Liang-1987 | Self-Liang-1987 | NULL | NULL |
@@ -200,6 +206,7 @@
 | Andrews-Monahan-1992 | Andrews-Monahan-1992 | regression, regression-hc | NULL |
 | Angrist-Imbens-Rubin-1996 | Angrist-Imbens-Rubin-1996 | NULL | NULL |
 | Arminger-Sobel-1990 | Arminger-Sobel-1990 | NULL | NULL |
+| BarLev-Reiser-1999 | BarLev-Reiser-1999 | NULL | NULL |
 | Bentler-Dudgeon-1996 | Bentler-Dudgeon-1996 | NULL | NULL |
 | Bentler-Yuan-1999 | Bentler-Yuan-1999 | NULL | NULL |
 | Berkey-Hoaglin-AntczakBouckoms-etal-1998 | Berkey-Hoaglin-AntczakBouckoms-etal-1998 | NULL | NULL |
@@ -327,6 +334,7 @@
 | Algina-Moulder-2001 | Algina-Moulder-2001 | NULL | NULL |
 | Allison-2000 | Allison-2000 | missing, missing-mi | NULL |
 | Almeida-2005 | Almeida-2005 | NULL | NULL |
+| Almeida-Piazza-Stawski-2009 | Almeida-Piazza-Stawski-2009 | NULL | NULL |
 | Andrews-2000 | Andrews-2000 | NULL | NULL |
 | APAPublicationsandCommunicationsBoardWorkingGrouponJournalArticleReportingStandards-2008 | APAPublicationsandCommunicationsBoardWorkingGrouponJournalArticleReportingStandards-2008 | reporting, reporting-standards | NULL |
 | Arnett-2005 | Arnett-2005 | NULL | NULL |
@@ -372,8 +380,10 @@
 | CribariNeto-2004 | CribariNeto-2004 | regression, regression-hc | NULL |
 | CribariNeto-Souza-Vasconcellos-2007 | CribariNeto-Souza-Vasconcellos-2007 | regression, regression-hc | NULL |
 | CribariNeto-Souza-Vasconcellos-2008 | CribariNeto-Souza-Vasconcellos-2008 | regression, regression-hc | NULL |
+| Cudeck-Klebe-2002 | Cudeck-Klebe-2002 | NULL | NULL |
 | Cumming-Finch-2001 | Cumming-Finch-2001 | correlation | NULL |
 | Curran-Hussong-2009 | Curran-Hussong-2009 | NULL | NULL |
+| Davidson-Flachaire-2008 | Davidson-Flachaire-2008 | NULL | NULL |
 | Davison-Hinkley-Young-2003 | Davison-Hinkley-Young-2003 | NULL | bagging, bootstrap, conditional inference, empirical strength probability, parametric bootstrap, subsampling, superefficient estimator, tilted distribution, time series, weighted bootstrap |
 | Diener-Lucas-Scollon-2006 | Diener-Lucas-Scollon-2006 | NULL | coping, subjective well-being, life satisfaction, adaptation, happiness |
 | Efron-2003 | Efron-2003 | NULL | ABC method, BCA, bootstrap confidence intervals, objective Bayes, plug-in principle |
@@ -382,6 +392,7 @@
 | Ernst-Hutson-2003 | Ernst-Hutson-2003 | NULL | censored data, confidence band, L-estimator, Monte Carlo, order statistics |
 | Fairchild-MacKinnon-2009 | Fairchild-MacKinnon-2009 | mediation, mediation-jointtest | NULL |
 | Fairchild-MacKinnon-Taborga-etal-2009 | Fairchild-MacKinnon-Taborga-etal-2009 | NULL | NULL |
+| Fan-Zhang-2008 | Fan-Zhang-2008 | NULL | NULL |
 | Ferrer-McArdle-2003 | Ferrer-McArdle-2003 | NULL | NULL |
 | Ferron-Hess-2007 | Ferron-Hess-2007 | NULL | NULL |
 | Fleeson-2001 | Fleeson-2001 | NULL | NULL |
@@ -437,6 +448,8 @@
 | Kessler-Gruber-Hettema-etal-2008 | Kessler-Gruber-Hettema-etal-2008 | NULL | NULL |
 | Kieffer-Reese-Thompson-2001 | Kieffer-Reese-Thompson-2001 | research-practices | NULL |
 | King-Honaker-Joseph-etal-2001 | King-Honaker-Joseph-etal-2001 | missing, missing-mi | NULL |
+| Kirkpatrick-Meyer-2004 | Kirkpatrick-Meyer-2004 | NULL | NULL |
+| Klemera-Doubal-2006 | Klemera-Doubal-2006 | NULL | NULL |
 | Kolenikov-2009 | Kolenikov-2009 | NULL | NULL |
 | Koob-LeMoal-2008 | Koob-LeMoal-2008 | NULL | NULL |
 | Krull-MacKinnon-2001 | Krull-MacKinnon-2001 | NULL | NULL |
@@ -464,6 +477,10 @@
 | McDonald-Ho-2002 | McDonald-Ho-2002 | NULL | NULL |
 | Mehta-Neale-2005 | Mehta-Neale-2005 | NULL | NULL |
 | Mendoza-Stafford-2001 | Mendoza-Stafford-2001 | NULL | NULL |
+| Meyer-2008 | Meyer-2008 | NULL | NULL |
+| Meyer-Kirkpatrick-2005 | Meyer-Kirkpatrick-2005 | NULL | NULL |
+| Meyer-Kirkpatrick-2008 | Meyer-Kirkpatrick-2008 | NULL | NULL |
+| Miyazaki-Frank-2006 | Miyazaki-Frank-2006 | NULL | NULL |
 | Molenaar-2004 | Molenaar-2004 | NULL | NULL |
 | Molenaar-Campbell-2009 | Molenaar-Campbell-2009 | NULL | NULL |
 | Morris-Silk-Steinberg-etal-2007 | Morris-Silk-Steinberg-etal-2007 | NULL | NULL |
@@ -529,6 +546,7 @@
 | Swift-2000 | Swift-2000 | NULL | NULL |
 | Taylor-MacKinnon-Tein-2008 | Taylor-MacKinnon-Tein-2008 | mediation, mediation-bootstrap, mediation-jointtest | mediation, bootstrapping |
 | Thompson-2007 | Thompson-2007 | effect-size, effect-size-guidance | NULL |
+| Thompson-Cullis-Smith-etal-2003 | Thompson-Cullis-Smith-etal-2003 | NULL | NULL |
 | Thompson-Dizen-Berenbaum-2009 | Thompson-Dizen-Berenbaum-2009 | NULL | NULL |
 | Thompson-Higgins-2002 | Thompson-Higgins-2002 | NULL | NULL |
 | vanBuuren-Brand-GroothuisOudshoorn-etal-2006 | vanBuuren-Brand-GroothuisOudshoorn-etal-2006 | NULL | multivariate missing data, multiple imputation, distributional compatibility, Gibbs sampling, simulation, proper imputation |
@@ -536,6 +554,7 @@
 | VandenNoortgate-Onghena-2008 | VandenNoortgate-Onghena-2008 | NULL | NULL |
 | vanHouwelingen-Arends-Stijnen-2002 | vanHouwelingen-Arends-Stijnen-2002 | NULL | NULL |
 | Viechtbauer-2007 | Viechtbauer-2007 | NULL | NULL |
+| Vreeburg-Kruijtzer-vanPelt-etal-2009 | Vreeburg-Kruijtzer-vanPelt-etal-2009 | NULL | NULL |
 | West-2001 | West-2001 | missing | NULL |
 | Wills-Resko-Ainette-etal-2004 | Wills-Resko-Ainette-etal-2004 | NULL | NULL |
 | Xia-Weng-Zhang-etal-2005 | Xia-Weng-Zhang-etal-2005 | NULL | NULL |
@@ -640,6 +659,7 @@
 | Bishara-Hittner-2017 | Bishara-Hittner-2017 | bootstrap, bootstrap-application | NULL |
 | Blanca-Alarcon-Bono-2018 | Blanca-Alarcon-Bono-2018 | research-practices | NULL |
 | Blanca-Arnau-LopezMontiel-etal-2013 | Blanca-Arnau-LopezMontiel-etal-2013 | NULL | NULL |
+| Boca-Pfeiffer-Sampson-2017 | Boca-Pfeiffer-Sampson-2017 | NULL | NULL |
 | Boden-Thompson-Dizen-etal-2013 | Boden-Thompson-Dizen-etal-2013 | NULL | NULL |
 | Boettiger-Eddelbuettel-2017 | Boettiger-Eddelbuettel-2017 | container, container-docker, container-docker-rocker | NULL |
 | Boker-2015 | Boker-2015 | NULL | NULL |
@@ -669,6 +689,7 @@
 | Charles-Piazza-Mogle-etal-2013 | Charles-Piazza-Mogle-etal-2013 | NULL | NULL |
 | Cheema-2014 | Cheema-2014 | missing | NULL |
 | Chen-Daniel-Ziad-etal-2011 | Chen-Daniel-Ziad-etal-2011 | NULL | connectivity analysis, vector autoregression (VAR), structural equation modeling (SEM), structural vector autoregression (SVAR) |
+| Chen-Fang-2019 | Chen-Fang-2019 | NULL | NULL |
 | Cheung-2010 | Cheung-2010 | meta-analysis, meta-analysis-sem | NULL |
 | Cheung-2013 | Cheung-2013 | NULL | NULL |
 | Cheung-2014 | Cheung-2014 | NULL | NULL |
@@ -687,6 +708,7 @@
 | Chow-Zu-Shifren-etal-2011 | Chow-Zu-Shifren-etal-2011 | NULL | NULL |
 | Ciampi-2014 | Ciampi-2014 | machine-learning, machine-learning-trees | NULL |
 | Clapp-Madden-Mooney-etal-2017 | Clapp-Madden-Mooney-etal-2017 | NULL | NULL |
+| Cohn-Fredrickson-2010 | Cohn-Fredrickson-2010 | NULL | NULL |
 | Cornelius-Kershaw-2017 | Cornelius-Kershaw-2017 | NULL | NULL |
 | Counsell-Harlow-2017 | Counsell-Harlow-2017 | research-practices | NULL |
 | CribariNeto-daSilva-2011 | CribariNeto-daSilva-2011 | regression, regression-hc | NULL |
@@ -706,6 +728,7 @@
 | system, canonicality, nuclear reactor noise analysis |  |  |  |
 | Devlieger-Mayer-Rosseel-2016 | Devlieger-Mayer-Rosseel-2016 | NULL | NULL |
 | Devlieger-Rosseel-2017 | Devlieger-Rosseel-2017 | NULL | NULL |
+| Dmitrieva-Almeida-Dmitrieva-etal-2013 | Dmitrieva-Almeida-Dmitrieva-etal-2013 | NULL | NULL |
 | Donamayor-Strelchuk-Baek-etal-2018 | Donamayor-Strelchuk-Baek-etal-2018 | NULL | NULL |
 | Driver-Oud-Voelkle-2017 | Driver-Oud-Voelkle-2017 | NULL | NULL |
 | Driver-Voelkle-2018 | Driver-Voelkle-2018 | NULL | NULL |
@@ -737,11 +760,14 @@
 | Fritz-Morris-Richler-2012 | Fritz-Morris-Richler-2012 | effect-size, effect-size-use | NULL |
 | Fritz-Taylor-MacKinnon-2012 | Fritz-Taylor-MacKinnon-2012 | mediation, mediation-bootstrap | NULL |
 | Garland-Geschwind-Peeters-etal-2015 | Garland-Geschwind-Peeters-etal-2015 | NULL | NULL |
+| Gasparrini-Armstrong-Kenward-2012 | Gasparrini-Armstrong-Kenward-2012 | NULL | NULL |
+| Gates-Liu-2016 | Gates-Liu-2016 | NULL | NULL |
 | Gates-Molenaar-2012 | Gates-Molenaar-2012 | NULL | NULL |
 | Gates-Molenaar-Hillary-etal-2010 | Gates-Molenaar-Hillary-etal-2010 | NULL | NULL |
 | Geldhof-Preacher-Zyphur-2014 | Geldhof-Preacher-Zyphur-2014 | multilevel, multilevel-reliability | NULL |
 | George-Russell-Piontak-etal-2018 | George-Russell-Piontak-etal-2018 | NULL | NULL |
 | Gistelinck-Loeys-2019 | Gistelinck-Loeys-2019 | NULL | NULL |
+| Golden-Sanchez-DeSantis-etal-2014 | Golden-Sanchez-DeSantis-etal-2014 | NULL | NULL |
 | Greenfield-Ye-Bond-etal-2014 | Greenfield-Ye-Bond-etal-2014 | NULL | NULL |
 | Grimm-Ram-Estabrook-2010 | Grimm-Ram-Estabrook-2010 | NULL | NULL |
 | Gu-Preacher-Ferrer-2014 | Gu-Preacher-Ferrer-2014 | NULL | NULL |
@@ -752,10 +778,12 @@
 | Hamaker-Kuiper-Grasman-2015 | Hamaker-Kuiper-Grasman-2015 | NULL | cross-lagged panel, reciprocal effects, longitudinal model, trait-state models, within-person dynamics |
 | Hamaker-Schuurman-Zijlmans-2017 | Hamaker-Schuurman-Zijlmans-2017 | NULL | NULL |
 | Hamaker-Wichers-2017 | Hamaker-Wichers-2017 | NULL | NULL |
+| Han-Kim-Burr-2018 | Han-Kim-Burr-2018 | NULL | NULL |
 | Harlow-Korendijk-Hamaker-etal-2013 | Harlow-Korendijk-Hamaker-etal-2013 | research-practices | NULL |
 | Hayes-Scharkow-2013 | Hayes-Scharkow-2013 | mediation, mediation-bootstrap, mediation-montecarlo, mediation-prodclin | NULL |
 | Hedeker-Mermelstein-Demirtas-2012 | Hedeker-Mermelstein-Demirtas-2012 | NULL | NULL |
 | Hedges-Olkin-2016 | Hedges-Olkin-2016 | NULL | NULL |
+| Helm-Ram-Cole-etal-2016 | Helm-Ram-Cole-etal-2016 | NULL | NULL |
 | Herring-Zamboanga-Olthuis-etal-2016 | Herring-Zamboanga-Olthuis-etal-2016 | NULL | NULL |
 | Hesterberg-2015 | Hesterberg-2015 | NULL | bias, confidence intervals, sampling distribution, standard error, statistical concepts, teaching |
 | Hingson-Zha-Smyth-2017 | Hingson-Zha-Smyth-2017 | NULL | NULL |
@@ -763,6 +791,7 @@
 | Hollenstein-2015 | Hollenstein-2015 | NULL | NULL |
 | Houben-VandenNoortgate-Kuppens-2015 | Houben-VandenNoortgate-Kuppens-2015 | NULL | NULL |
 | Howe-Cain-Hogan-2015 | Howe-Cain-Hogan-2015 | NULL | NULL |
+| Hoyt-Ehrlich-Cham-etal-2016 | Hoyt-Ehrlich-Cham-etal-2016 | NULL | NULL |
 | Hunter-2018 | Hunter-2018 | ild, ild-software, sem, sem-software, ssm, ssm-software | state space model, software, Kalman filter, OpenMx |
 | Hussong-Curran-Bauer-2013 | Hussong-Curran-Bauer-2013 | NULL | NULL |
 | Hussong-Jones-Stein-etal-2011 | Hussong-Jones-Stein-etal-2011 | NULL | NULL |
@@ -771,6 +800,7 @@
 | IntHout-Ioannidis-Rovers-etal-2016 | IntHout-Ioannidis-Rovers-etal-2016 | NULL | NULL |
 | Jackson-Riley-White-2011 | Jackson-Riley-White-2011 | NULL | NULL |
 | Jackson-White-Riley-2012 | Jackson-White-Riley-2012 | NULL | NULL |
+| Jackson-White-Riley-2013 | Jackson-White-Riley-2013 | NULL | NULL |
 | Jensen-Turk-2014 | Jensen-Turk-2014 | NULL | NULL |
 | Jeronimus-Ormel-Aleman-etal-2013 | Jeronimus-Ormel-Aleman-etal-2013 | NULL | NULL |
 | Jeronimus-Riese-Sanderman-etal-2014 | Jeronimus-Riese-Sanderman-etal-2014 | NULL | NULL |
@@ -779,6 +809,7 @@
 | Jongerling-Laurenceau-Hamaker-2015 | Jongerling-Laurenceau-Hamaker-2015 | NULL | NULL |
 | Kamen-Jabson-Mustian-etal-2017 | Kamen-Jabson-Mustian-etal-2017 | NULL | NULL |
 | Kaplan-Fang-Kirby-2017 | Kaplan-Fang-Kirby-2017 | NULL | NULL |
+| Karlamangla-Friedman-Seeman-etal-2013 | Karlamangla-Friedman-Seeman-etal-2013 | NULL | NULL |
 | Kazak-2018 | Kazak-2018 | NULL | NULL |
 | Kelley-Preacher-2012 | Kelley-Preacher-2012 | NULL | NULL |
 | Kenny-Judd-2014 | Kenny-Judd-2014 | NULL | NULL |
@@ -792,6 +823,7 @@
 | Koval-Sutterlin-Kuppens-2016 | Koval-Sutterlin-Kuppens-2016 | NULL | NULL |
 | Kropko-Goodrich-Gelman-etal-2014 | Kropko-Goodrich-Gelman-etal-2014 | missing, missing-mi | NULL |
 | Kuiper-Ryan-2018 | Kuiper-Ryan-2018 | NULL | NULL |
+| Kumari-Shipley-Stafford-etal-2011 | Kumari-Shipley-Stafford-etal-2011 | NULL | NULL |
 | Kuppens-2015 | Kuppens-2015 | NULL | NULL |
 | Kuppens-Allen-Sheeber-2010 | Kuppens-Allen-Sheeber-2010 | NULL | NULL |
 | Kuppens-Oravecz-Tuerlinckx-2010 | Kuppens-Oravecz-Tuerlinckx-2010 | NULL | NULL |
@@ -812,20 +844,25 @@
 | Liu-2017 | Liu-2017 | NULL | NULL |
 | Liu-Xie-Lou-2019 | Liu-Xie-Lou-2019 | NULL | NULL |
 | Liu-Zhang-Grimm-2016 | Liu-Zhang-Grimm-2016 | NULL | NULL |
+| Liu-Zhou-Palumbo-etal-2016 | Liu-Zhou-Palumbo-etal-2016 | NULL | NULL |
 | Loeys-Moerkerke-Vansteelandt-2015 | Loeys-Moerkerke-Vansteelandt-2015 | mediation, mediation-jointtest | NULL |
 | Loh-2011 | Loh-2011 | machine-learning, machine-learning-trees | NULL |
 | Loh-2014a | Loh-2014a | machine-learning, machine-learning-trees | NULL |
 | Loh-2014b | Loh-2014b | machine-learning, machine-learning-trees | NULL |
+| Lu-Chow-Ram-etal-2019 | Lu-Chow-Ram-etal-2019 | NULL | NULL |
 | Lu-Westfall-2019 | Lu-Westfall-2019 | regression, standardized-regression | NULL |
 | Magnan-Cameron-2017 | Magnan-Cameron-2017 | NULL | NULL |
 | Mahalanobis-2018 | Mahalanobis-2018 | NULL | NULL |
 | Mair-Satorra-Bentler-2012 | Mair-Satorra-Bentler-2012 | sem, sem-software | NULL |
+| Major-LeNguyen-Lundberg-etal-2018 | Major-LeNguyen-Lundberg-etal-2018 | NULL | NULL |
 | Mandel-2013 | Mandel-2013 | delta-method | NULL |
 | Martone-GarciaCastro-VandenBos-2018 | Martone-GarciaCastro-VandenBos-2018 | NULL | NULL |
 | Masten-Cicchetti-2010 | Masten-Cicchetti-2010 | NULL | NULL |
 | Maxwell-Cole-Mitchell-2011 | Maxwell-Cole-Mitchell-2011 | NULL | NULL |
 | McDonald-2010 | McDonald-2010 | regression, regression-ridge | NULL |
 | Merkel-2014 | Merkel-2014 | container, container-docker | NULL |
+| Miller-Plessow-Rauh-etal-2013 | Miller-Plessow-Rauh-etal-2013 | NULL | NULL |
+| Miller-Stalder-Jarczok-etal-2016 | Miller-Stalder-Jarczok-etal-2016 | NULL | NULL |
 | Miocevic-Gonzalez-Valente-etal-2018 | Miocevic-Gonzalez-Valente-etal-2018 | NULL | NULL |
 | Miocevic-ORourke-MacKinnon-etal-2018 | Miocevic-ORourke-MacKinnon-etal-2018 | regression, standardized-regression | NULL |
 | Moeyaert-Ugille-Beretvas-etal-2017 | Moeyaert-Ugille-Beretvas-etal-2017 | NULL | NULL |
@@ -838,6 +875,7 @@
 | Northcote-Livingston-2011 | Northcote-Livingston-2011 | NULL | NULL |
 | Odgaard-Fowler-2010 | Odgaard-Fowler-2010 | effect-size, effect-size-use | NULL |
 | Odgers-Russell-2017 | Odgers-Russell-2017 | NULL | NULL |
+| Okun-Krafty-Buysse-etal-2010 | Okun-Krafty-Buysse-etal-2010 | NULL | NULL |
 | OLaughlin-Martin-Ferrer-2018 | OLaughlin-Martin-Ferrer-2018 | NULL | NULL |
 | OlveraAstivia-Zumbo-2015 | OlveraAstivia-Zumbo-2015 | simulation, simulation-nonnormal | NULL |
 | Ong-Burrow-2018 | Ong-Burrow-2018 | NULL | NULL |
@@ -846,6 +884,7 @@
 | ORourke-MacKinnon-2018 | ORourke-MacKinnon-2018 | mediation-prevention | NULL |
 | Ou-Chow-Ji-etal-2017 | Ou-Chow-Ji-etal-2017 | NULL | NULL |
 | Ou-Hunter-Chow-2019 | Ou-Hunter-Chow-2019 | ild, ild-software, r, r-packages | NULL |
+| Owen-Wang-2016 | Owen-Wang-2016 | NULL | NULL |
 | Padilla-Divers-2016 | Padilla-Divers-2016 | bootstrap, bootstrap-application | NULL |
 | Padilla-Divers-Newton-2012 | Padilla-Divers-Newton-2012 | bootstrap, bootstrap-application | NULL |
 | Pastor-Lazowski-2018 | Pastor-Lazowski-2018 | NULL | NULL |
@@ -865,8 +904,10 @@
 | Ram-Conroy-Pincus-etal-2014 | Ram-Conroy-Pincus-etal-2014 | NULL | NULL |
 | Rast-Ferrer-2018 | Rast-Ferrer-2018 | NULL | NULL |
 | Reichardt-2011 | Reichardt-2011 | NULL | NULL |
+| Rice-Fredrickson-2017 | Rice-Fredrickson-2017 | NULL | NULL |
 | Roache-KarnsWright-Goros-etal-2019 | Roache-KarnsWright-Goros-etal-2019 | NULL | NULL |
 | Rosopa-Schaffer-Schroeder-2013 | Rosopa-Schaffer-Schroeder-2013 | NULL | NULL |
+| Ross-Murphy-Adam-etal-2014 | Ross-Murphy-Adam-etal-2014 | NULL | NULL |
 | Rosseel-2012 | Rosseel-2012 | r, r-packages, sem, sem-software | NULL |
 | Rusch-Zeileis-2014 | Rusch-Zeileis-2014 | machine-learning, machine-learning-trees | NULL |
 | Rush-Rast-Almeida-etal-2019 | Rush-Rast-Almeida-etal-2019 | NULL | NULL |
@@ -880,6 +921,7 @@
 | Schuurman-Grasman-Hamaker-2016 | Schuurman-Grasman-Hamaker-2016 | NULL | NULL |
 | Schuurman-Hamaker-2019 | Schuurman-Hamaker-2019 | NULL | NULL |
 | Schuurman-Houtveen-Hamaker-2015 | Schuurman-Houtveen-Hamaker-2015 | NULL | NULL |
+| Segerstrom-Boggero-Smith-etal-2014 | Segerstrom-Boggero-Smith-etal-2014 | NULL | NULL |
 | Selya-Rose-Dierker-etal-2012 | Selya-Rose-Dierker-etal-2012 | NULL | NULL |
 | Shmueli-2010 | Shmueli-2010 | NULL | NULL |
 | Shrout-2011 | Shrout-2011 | NULL | NULL |
@@ -888,11 +930,15 @@
 | Simons-Dvorak-Batien-etal-2010 | Simons-Dvorak-Batien-etal-2010 | NULL | NULL |
 | Simons-Wills-Emery-etal-2015 | Simons-Wills-Emery-etal-2015 | NULL | NULL |
 | Singer-2012 | Singer-2012 | NULL | NULL |
+| SinghManoux-Dugravot-Elbaz-etal-2014 | SinghManoux-Dugravot-Elbaz-etal-2014 | NULL | NULL |
 | Sirota-Kostopoulou-Round-etal-2017 | Sirota-Kostopoulou-Round-etal-2017 | NULL | NULL |
 | Sjoerds-deWit-vandenBrink-etal-2013 | Sjoerds-deWit-vandenBrink-etal-2013 | NULL | addiction, fMRI, goal-directed behavior, habit formation, instrumental learning, striatum |
 | Smith-Juarascio-2019 | Smith-Juarascio-2019 | NULL | eating disorders, ambulatory assessment, ecological momentary assessment, mHealth, ecological momentary intervention |
 | Song-Ferrer-2012 | Song-Ferrer-2012 | NULL | NULL |
 | Song-Zhang-2014 | Song-Zhang-2014 | machine-learning, machine-learning-trees | NULL |
+| Stalder-Kirschbaum-Kudielka-etal-2016 | Stalder-Kirschbaum-Kudielka-etal-2016 | NULL | NULL |
+| Stawski-Almeida-Lachman-etal-2011 | Stawski-Almeida-Lachman-etal-2011 | NULL | NULL |
+| Stawski-Cichy-Piazza-etal-2013 | Stawski-Cichy-Piazza-etal-2013 | NULL | NULL |
 | Strobl-2014 | Strobl-2014 | machine-learning, machine-learning-trees | NULL |
 | Sun-Pan-Wang-2010 | Sun-Pan-Wang-2010 | NULL | NULL |
 | Szucs-Ioannidis-2017 | Szucs-Ioannidis-2017 | nhst | NULL |
@@ -922,6 +968,7 @@
 | Wang-Grimm-2012 | Wang-Grimm-2012 | NULL | NULL |
 | Wang-Hamaker-Bergeman-2012 | Wang-Hamaker-Bergeman-2012 | NULL | NULL |
 | Wang-Maxwell-2015 | Wang-Maxwell-2015 | NULL | NULL |
+| Wang-Sanchez-Golden-etal-2014 | Wang-Sanchez-Golden-etal-2014 | NULL | NULL |
 | White-Royston-Wood-2011 | White-Royston-Wood-2011 | missing, missing-mi | NULL |
 | Wichers-Groot-Psychosystems-etal-2016 | Wichers-Groot-Psychosystems-etal-2016 | NULL | NULL |
 | Wilson-Thompson-Vazire-2017 | Wilson-Thompson-Vazire-2017 | NULL | NULL |
@@ -1033,15 +1080,20 @@
 | AbrilPla-Andreani-Carroll-etal-2023 | AbrilPla-Andreani-Carroll-etal-2023 | NULL | NULL |
 | Adolf-Loossens-Tuerlinckx-etal-2021 | Adolf-Loossens-Tuerlinckx-etal-2021 | NULL | NULL |
 | Albers-Bringmann-2020 | Albers-Bringmann-2020 | NULL | NULL |
+| Almeida-Charles-Piazza-etal-2025 | Almeida-Charles-Piazza-etal-2025 | NULL | NULL |
 | Alter-Counsell-2023 | Alter-Counsell-2023 | NULL | Equivalence testing, negligible effect, linear regression, lack of association |
 | Anderson-2024 | Anderson-2024 | NULL | NULL |
 | Antonakis-Bastardoz-Ronkko-2021 | Antonakis-Bastardoz-Ronkko-2021 | NULL | NULL |
+| Arizmendi-Gates-Fredrickson-etal-2021 | Arizmendi-Gates-Fredrickson-etal-2021 | NULL | NULL |
 | Ash-Gueorguieva-Barnett-etal-2022 | Ash-Gueorguieva-Barnett-etal-2022 | NULL | NULL |
 | Baek-Luo-Lam-2023 | Baek-Luo-Lam-2023 | NULL | NULL |
+| Bailey-Hubner-Zitzmann-etal-2026 | Bailey-Hubner-Zitzmann-etal-2026 | NULL | NULL |
 | Bakk-Kuha-2021 | Bakk-Kuha-2021 | NULL | NULL |
 | Bansal-Deshpande-Sarawagi-2021 | Bansal-Deshpande-Sarawagi-2021 | NULL | NULL |
+| BarczakScarboro-VanCappellen-Fredrickson-2021 | BarczakScarboro-VanCappellen-Fredrickson-2021 | NULL | NULL |
 | BarKalifa-Bringmann-ZilchaMano-2024 | BarKalifa-Bringmann-ZilchaMano-2024 | NULL | NULL |
 | Beesley-Taylor-2021 | Beesley-Taylor-2021 | missing, missing-mi | NULL |
+| Bei-Navjeevan-2026 | Bei-Navjeevan-2026 | NULL | NULL |
 | Berk-Buja-Brown-etal-2021 | Berk-Buja-Brown-etal-2021 | NULL | NULL |
 | Berli-Inauen-Stadler-etal-2021 | Berli-Inauen-Stadler-etal-2021 | NULL | NULL |
 | Boele-Nelemans-Denissen-etal-2023 | Boele-Nelemans-Denissen-etal-2023 | NULL | NULL |
@@ -1053,6 +1105,7 @@
 | Brose-Neubauer-Schmiedek-2022 | Brose-Neubauer-Schmiedek-2022 | NULL | NULL |
 | Campbell-2024 | Campbell-2024 | NULL | NULL |
 | Cerino-Schneider-Stone-etal-2022 | Cerino-Schneider-Stone-etal-2022 | NULL | affect, ecological momentary assessment, generalizability, initial elevation bias, intensive longitudinal designs |
+| Charles-Mogle-Piazza-etal-2020 | Charles-Mogle-Piazza-etal-2020 | NULL | NULL |
 | Chen-Chow-Hammal-etal-2021 | Chen-Chow-Hammal-etal-2021 | NULL | NULL |
 | Chen-Hunter-Chow-2026 | Chen-Hunter-Chow-2026 | NULL | NULL |
 | Chen-Pustejovsky-2024 | Chen-Pustejovsky-2024 | NULL | NULL |
@@ -1063,29 +1116,38 @@
 | Cheung-Pesigan-Vong-2023 | Cheung-Pesigan-Vong-2023 | NULL | bootstrapping, effect sizes, confidence intervals |
 | Cho-Chow-Marini-etal-2024 | Cho-Chow-Marini-etal-2024 | NULL | NULL |
 | Chow-2026 | Chow-2026 | NULL | NULL |
+| Chow-Cho-Xiong-etal-2025 | Chow-Cho-Xiong-etal-2025 | NULL | NULL |
 | Courtney-Russell-2021 | Courtney-Russell-2021 | NULL | NULL |
+| Cui-Fen-2021 | Cui-Fen-2021 | NULL | NULL |
+| Dang-Ma-2026 | Dang-Ma-2026 | NULL | NULL |
 | DeCalheirosVelozo-Lafit-Viechtbauer-etal-2023 | DeCalheirosVelozo-Lafit-Viechtbauer-etal-2023 | NULL | NULL |
 | Declercq-Jamshidi-FernandezCastilla-etal-2022 | Declercq-Jamshidi-FernandezCastilla-etal-2022 | NULL | NULL |
 | Dedecker-Guedj-Taupin-2025 | Dedecker-Guedj-Taupin-2025 | NULL | NULL |
 | Deer-Harrall-Glueck-etal-2025 | Deer-Harrall-Glueck-etal-2025 | NULL | NULL |
 | DeMartini-Gueorguieva-Taylor-etal-2022 | DeMartini-Gueorguieva-Taylor-etal-2022 | NULL | alcohol, alcohol habit, Bayesian modeling, habit learning, heavy drinking |
 | Didier-King-Polley-etal-2024 | Didier-King-Polley-etal-2024 | NULL | NULL |
+| Don-VanCappellen-Fredrickson-2021 | Don-VanCappellen-Fredrickson-2021 | NULL | NULL |
 | Don-VanCappellen-Fredrickson-2022 | Don-VanCappellen-Fredrickson-2022 | NULL | NULL |
 | Dora-Piccirillo-Foster-etal-2023 | Dora-Piccirillo-Foster-etal-2023 | NULL | NULL |
+| Dou-Ariens-Ceulemans-etal-2026 | Dou-Ariens-Ceulemans-etal-2026 | NULL | NULL |
 | Driver-2025 | Driver-2025 | NULL | NULL |
 | Du-Bentler-2022 | Du-Bentler-2022 | sem, sem-nonnormality | NULL |
 | Efron-2021 | Efron-2021 | NULL | NULL |
+| Ekvall-Bottai-2026 | Ekvall-Bottai-2026 | NULL | NULL |
 | Elmer-vanDuijn-Ram-etal-2025 | Elmer-vanDuijn-Ram-etal-2025 | NULL | NULL |
 | Enders-2025 | Enders-2025 | NULL | NULL |
+| Falk-Chen-2026 | Falk-Chen-2026 | NULL | NULL |
 | Falkenstrom-Solomonov-Rubel-2026 | Falkenstrom-Solomonov-Rubel-2026 | NULL | NULL |
 | Feinn-Armeli-Tennen-2023 | Feinn-Armeli-Tennen-2023 | NULL | NULL |
 | Fisher-Chow-Molenaar-etal-2022 | Fisher-Chow-Molenaar-etal-2022 | NULL | NULL |
 | Fisher-Fatimah-Pidvirny-etal-2025 | Fisher-Fatimah-Pidvirny-etal-2025 | NULL | NULL |
 | Fisher-Kim-Fredrickson-etal-2022 | Fisher-Kim-Fredrickson-etal-2022 | NULL | NULL |
 | Fredrickson-Arizmendi-VanCappellen-2021 | Fredrickson-Arizmendi-VanCappellen-2021 | NULL | NULL |
+| Freichel-Epskamp-2024 | Freichel-Epskamp-2024 | NULL | NULL |
 | Fridberg-Wang-Porges-2022 | Fridberg-Wang-Porges-2022 | NULL | NULL |
 | Georgeson-AlvarezBartolo-MacKinnon-2025 | Georgeson-AlvarezBartolo-MacKinnon-2025 | mediation | mediation, cross-sectional mediation, sensitivity analysis |
 | Gistelinck-Loeys-2020 | Gistelinck-Loeys-2020 | NULL | NULL |
+| Giurcanu-Presnell-2023 | Giurcanu-Presnell-2023 | NULL | NULL |
 | Goldberg-Hanley-Baldwin-etal-2020 | Goldberg-Hanley-Baldwin-etal-2020 | NULL | NULL |
 | Gonzales-Li-2024 | Gonzales-Li-2024 | NULL | NULL |
 | Grayson-Harari-Matz-2026 | Grayson-Harari-Matz-2026 | NULL | NULL |
@@ -1104,6 +1166,8 @@
 | Hecht-Zitzmann-2020 | Hecht-Zitzmann-2020 | NULL | NULL |
 | Hecht-Zitzmann-2021a | Hecht-Zitzmann-2021a | NULL | NULL |
 | Hecht-Zitzmann-2021b | Hecht-Zitzmann-2021b | NULL | NULL |
+| Herriot-Wrosch-Hamm-etal-2020 | Herriot-Wrosch-Hamm-etal-2020 | NULL | NULL |
+| Higgins-LopezLopez-2026 | Higgins-LopezLopez-2026 | NULL | NULL |
 | Hinshaw-Porter-Ahmad-2024 | Hinshaw-Porter-Ahmad-2024 | NULL | NULL |
 | Hisler-Krizan-DeHart-etal-2020 | Hisler-Krizan-DeHart-etal-2020 | NULL | NULL |
 | Hoekstra-Epskamp-Borsboom-2023 | Hoekstra-Epskamp-Borsboom-2023 | NULL | NULL |
@@ -1114,9 +1178,12 @@
 | Hunter-Fisher-Geier-2024 | Hunter-Fisher-Geier-2024 | NULL | NULL |
 | Ion-Georgescu-Iliescu-etal-2025 | Ion-Georgescu-Iliescu-etal-2025 | NULL | NULL |
 | Ivkovic-Rajic-Stanojevic-2020 | Ivkovic-Rajic-Stanojevic-2020 | regression, standardized-regression | NULL |
+| Jackson-Viechtbauer-vanAert-2024 | Jackson-Viechtbauer-vanAert-2024 | NULL | NULL |
 | Jak-Cheung-2020 | Jak-Cheung-2020 | NULL | NULL |
+| Jak-Cheung-2026 | Jak-Cheung-2026 | NULL | NULL |
 | Jak-Li-Kolbe-etal-2021 | Jak-Li-Kolbe-etal-2021 | meta-analysis, meta-analysis-sem | NULL |
 | Kang-Jones-Armstrong-etal-2023 | Kang-Jones-Armstrong-etal-2023 | NULL | NULL |
+| Karlamangla-Almeida-Lachman-etal-2022 | Karlamangla-Almeida-Lachman-etal-2022 | NULL | NULL |
 | Keng-Tong-Yan-etal-2021 | Keng-Tong-Yan-etal-2021 | NULL | NULL |
 | Koslowski-Holtmann-2025 | Koslowski-Holtmann-2025 | NULL | NULL |
 | Kraiss-Vaessen-Klooster-2024 | Kraiss-Vaessen-Klooster-2024 | NULL | NULL |
@@ -1138,19 +1205,25 @@
 | Li-Oravecz-Zhou-etal-2022 | Li-Oravecz-Zhou-etal-2022 | bayesian, ild | Bayesian zero-inflated Poisson model, forecast, intensive longitudinal data, regime-switching, spatial data, substance use |
 | Li-Williams-Muth-etal-2025 | Li-Williams-Muth-etal-2025 | NULL | NULL |
 | Li-Wood-Ji-etal-2022 | Li-Wood-Ji-etal-2022 | NULL | multilevel vector autoregressive models, Bayesian modeling, missing data, affective dynamics |
+| Li-Xiong-Oravecz-etal-2026 | Li-Xiong-Oravecz-etal-2026 | NULL | NULL |
 | Liu-Cole-Tran-etal-2024 | Liu-Cole-Tran-etal-2024 | NULL | NULL |
+| Liu-Gates-Ferrer-2024 | Liu-Gates-Ferrer-2024 | NULL | NULL |
 | Liu-Kuppens-Bringmann-2021 | Liu-Kuppens-Bringmann-2021 | NULL | NULL |
 | Liu-Kwok-Chan-etal-2026 | Liu-Kwok-Chan-etal-2026 | NULL | NULL |
+| Liu-Ou-Ferrer-2021 | Liu-Ou-Ferrer-2021 | NULL | NULL |
 | Liu-Rhemtulla-2022 | Liu-Rhemtulla-2022 | NULL | NULL |
 | Lohmann-Zitzmann-Voelkle-etal-2022 | Lohmann-Zitzmann-Voelkle-etal-2022 | NULL | NULL |
 | Loossens-Mestdagh-Dejonckheere-etal-2020 | Loossens-Mestdagh-Dejonckheere-etal-2020 | NULL | NULL |
 | Loossens-Tuerlinckx-Verdonck-2021 | Loossens-Tuerlinckx-Verdonck-2021 | NULL | NULL |
+| Ludtke-Robitzsch-Ulitzsch-2023 | Ludtke-Robitzsch-Ulitzsch-2023 | NULL | NULL |
 | Luo-Zhang-Cao-etal-2023 | Luo-Zhang-Cao-etal-2023 | NULL | NULL |
 | Mader-Arslan-Schmukle-etal-2023 | Mader-Arslan-Schmukle-etal-2023 | NULL | NULL |
 | Makrooni-OShea-Geeleher-etal-2022 | Makrooni-OShea-Geeleher-etal-2022 | NULL | NULL |
 | Manthey-Hassan-Carr-etal-2021 | Manthey-Hassan-Carr-etal-2021 | NULL | NULL |
+| McGillycuddy-Warton-Popovic-etal-2025 | McGillycuddy-Warton-Popovic-etal-2025 | NULL | NULL |
 | McKee-Russell-Mennis-etal-2020 | McKee-Russell-Mennis-etal-2020 | NULL | NULL |
 | McKendrick-Graziane-2020 | McKendrick-Graziane-2020 | NULL | conditioned place preference, CPP, drug reward, addiction-like behavior, drugs of abuse, substance use disorder, addiction, rodent model |
+| McNeish-Bauer-2022 | McNeish-Bauer-2022 | NULL | NULL |
 | McNeish-Hamaker-2020 | McNeish-Hamaker-2020 | NULL | dynamic structural equation modeling, time-series analysis, intensive longitudinal data, multilevel modeling |
 | McNeish-MacKinnon-2025 | McNeish-MacKinnon-2025 | mediation, mediation-longitudinal | intensive longitudinal data, time-series, mediation, EMA, daily diary |
 | McNeish-Wolf-2020 | McNeish-Wolf-2020 | NULL | NULL |
@@ -1163,6 +1236,7 @@
 | Myroniuk-Reitsema-deJonge-etal-2025 | Myroniuk-Reitsema-deJonge-etal-2025 | NULL | NULL |
 | Nestler-2021 | Nestler-2021 | NULL | NULL |
 | Norman-Peacock-Ferguson-etal-2021 | Norman-Peacock-Ferguson-etal-2021 | NULL | NULL |
+| Norton-Baranger-Young-etal-2023 | Norton-Baranger-Young-etal-2023 | NULL | NULL |
 | Nust-Eddelbuettel-Bennett-etal-2020 | Nust-Eddelbuettel-Bennett-etal-2020 | container, container-docker, container-rocker | NULL |
 | Oh-Hunter-Chow-2025 | Oh-Hunter-Chow-2025 | NULL | NULL |
 | Ong-Dejonckheere-Ram-2025 | Ong-Dejonckheere-Ram-2025 | NULL | NULL |
@@ -1172,11 +1246,13 @@
 | Orth-Meier-Buhler-etal-2024 | Orth-Meier-Buhler-etal-2024 | NULL | NULL |
 | Orzek-Voelkle-2023 | Orzek-Voelkle-2023 | NULL | NULL |
 | Ou-Hunter-Lu-etal-2023 | Ou-Hunter-Lu-etal-2023 | NULL | NULL |
+| Ouanes-Castelao-vonGunten-etal-2020 | Ouanes-Castelao-vonGunten-etal-2020 | NULL | NULL |
 | Park-Chow-Epskamp-etal-2024 | Park-Chow-Epskamp-etal-2024 | NULL | NULL |
 | Park-Chow-Fisher-etal-2020 | Park-Chow-Fisher-etal-2020 | NULL | NULL |
 | Park-Fisher-Chow-etal-2023 | Park-Fisher-Chow-etal-2023 | NULL | NULL |
 | Park-Fisher-Chow-etal-2024 | Park-Fisher-Chow-etal-2024 | NULL | NULL |
 | Park-Fisher-Hunter-etal-2025 | Park-Fisher-Hunter-etal-2025 | NULL | NULL |
+| Pawel-Bartos-Siepe-etal-2026 | Pawel-Bartos-Siepe-etal-2026 | NULL | NULL |
 | Pesigan-Cheung-2020 | Pesigan-Cheung-2020 | mediation, mediation-likelihood, mediation-bootstrap, mediation-montecarlo | mediation, nonnormal, confidence interval, structural equation modeling, bootstrapping |
 | Pesigan-Cheung-2024 | Pesigan-Cheung-2024 | mediation, mediation-missing, mediation-bootstrap, mediation-montecarlo, mediation-jointtest, sem, r, r-packages | Monte Carlo method, nonparametric bootstrap, indirect effect, mediation, missing completely at random, missing at random, full-information maximum likelihood, multiple imputation |
 | Pesigan-Cheung-Wu-etal-2026 | Pesigan-Cheung-Wu-etal-2026 | NULL | model comparison, BIC, posterior probability, confidence set, structural equation modeling |
@@ -1185,13 +1261,17 @@
 | Pesigan-Russell-Chow-2026 | Pesigan-Russell-Chow-2026 | NULL | NULL |
 | Pesigan-Sun-Cheung-2023 | Pesigan-Sun-Cheung-2023 | r, r-packages | standardized regression coefficients, confidence intervals, delta method standard errors, heteroskedasticity-consistent standard errors, R package |
 | Pick-Kasper-Allegue-etal-2023 | Pick-Kasper-Allegue-etal-2023 | NULL | NULL |
+| Prinzing-LeNguyen-Fredrickson-2023 | Prinzing-LeNguyen-Fredrickson-2023 | NULL | NULL |
+| Prinzing-VanCappellen-Fredrickson-2023 | Prinzing-VanCappellen-Fredrickson-2023 | NULL | NULL |
 | Rackoff-Newman-2020 | Rackoff-Newman-2020 | NULL | NULL |
 | RajhWeber-Huber-Arendasy-2025 | RajhWeber-Huber-Arendasy-2025 | NULL | NULL |
 | RajhWeber-Huber-Arendasy-2026 | RajhWeber-Huber-Arendasy-2026 | NULL | NULL |
+| Rast-Martin-Liu-etal-2022 | Rast-Martin-Liu-etal-2022 | NULL | NULL |
 | Ray-Du-Grodin-etal-2020 | Ray-Du-Grodin-etal-2020 | NULL | habit, alcohol, cigarette, smoking, drinking, human |
 | Reitsema-Jeronimus-vanDijk-etal-2022 | Reitsema-Jeronimus-vanDijk-etal-2022 | NULL | NULL |
 | Revol-Ariens-Lafit-etal-2025 | Revol-Ariens-Lafit-etal-2025 | NULL | NULL |
 | Rhemtulla-vanBork-Borsboom-2020 | Rhemtulla-vanBork-Borsboom-2020 | NULL | NULL |
+| Rice-Adair-Tepper-etal-2020 | Rice-Adair-Tepper-etal-2020 | NULL | NULL |
 | Richards-Barnett-Cook-etal-2023 | Richards-Barnett-Cook-etal-2023 | NULL | NULL |
 | Richards-Glenn-Turrisi-etal-2024 | Richards-Glenn-Turrisi-etal-2024 | NULL | NULL |
 | Richards-Mallett-Turrisi-etal-2025 | Richards-Mallett-Turrisi-etal-2025 | NULL | NULL |
@@ -1200,6 +1280,7 @@
 | Rizzo-Cashin-Bagg-etal-2022 | Rizzo-Cashin-Bagg-etal-2022 | NULL | NULL |
 | Robette-2021 | Robette-2021 | machine-learning, machine-learning-trees | NULL |
 | Rohrer-Hunermund-Arslan-etal-2022 | Rohrer-Hunermund-Arslan-etal-2022 | NULL | NULL |
+| Rose-2024 | Rose-2024 | NULL | NULL |
 | Rousselet-Pernet-Wilcox-2021 | Rousselet-Pernet-Wilcox-2021 | NULL | bootstrap, confidence interval, correlation, R, simulation, trimmed mean, median, reaction time, skewness, group comparison, open materials |
 | Rowland-Wenzel-2020 | Rowland-Wenzel-2020 | NULL | NULL |
 | Rowland-Wenzel-Kubiak-2020 | Rowland-Wenzel-Kubiak-2020 | NULL | NULL |
@@ -1216,14 +1297,19 @@
 | Schurz-2024 | Schurz-2024 | NULL | NULL |
 | Shao-Ong-2026 | Shao-Ong-2026 | NULL | NULL |
 | Shaygan-Karami-2020 | Shaygan-Karami-2020 | NULL | NULL |
+| Siepe-Bartos-Morris-etal-2024 | Siepe-Bartos-Morris-etal-2024 | NULL | NULL |
+| Siepe-Kloft-Zhang-etal-2025 | Siepe-Kloft-Zhang-etal-2025 | NULL | NULL |
 | Sladekova-Poupa-Field-2026 | Sladekova-Poupa-Field-2026 | NULL | NULL |
 | Somers-Luecken-McNeish-etal-2022 | Somers-Luecken-McNeish-etal-2022 | NULL | NULL |
+| Sorjonen-Nilsonne-Ghaderi-etal-2026 | Sorjonen-Nilsonne-Ghaderi-etal-2026 | NULL | NULL |
 | Sun-Chang-Yang-etal-2026 | Sun-Chang-Yang-etal-2026 | NULL | NULL |
 | Taraldsen-2023 | Taraldsen-2023 | correlation, correlation-fisher-z | NULL |
 | Tofighi-Kelley-2020a | Tofighi-Kelley-2020a | mediation, mediation-bayesian, mediation-bootstrap, mediation-likelihood, mediation-montecarlo | indirect effect, confidence interval, sequential mediation, Bayesian credible interval |
 | Tofighi-Kelley-2020b | Tofighi-Kelley-2020b | NULL | NULL |
+| Tsui-Richards-SinghManoux-etal-2020 | Tsui-Richards-SinghManoux-etal-2020 | NULL | NULL |
 | Usami-2021 | Usami-2021 | NULL | NULL |
 | Usami-2023 | Usami-2023 | NULL | NULL |
+| Usami-2026 | Usami-2026 | NULL | NULL |
 | Valentine-Cheung-Smith-etal-2022 | Valentine-Cheung-Smith-etal-2022 | meta-analysis, meta-analysis-sem | NULL |
 | VanCappellen-Catalino-Fredrickson-2020 | VanCappellen-Catalino-Fredrickson-2020 | NULL | NULL |
 | Vandekar-Tao-Blume-2020 | Vandekar-Tao-Blume-2020 | NULL | NULL |
@@ -1243,6 +1329,7 @@
 | Xie-Riordan-Baldwin-etal-2024 | Xie-Riordan-Baldwin-etal-2024 | NULL | NULL |
 | You-Hunter-Chen-etal-2020 | You-Hunter-Chen-etal-2020 | NULL | NULL |
 | Yuan-Zhang-2024 | Yuan-Zhang-2024 | NULL | NULL |
+| Zainal-Noble-2026 | Zainal-Noble-2026 | NULL | NULL |
 | Zeileis-Koll-Graham-2020 | Zeileis-Koll-Graham-2020 | NULL | NULL |
 | Zhang-Ku-Wu-etal-2020 | Zhang-Ku-Wu-etal-2020 | NULL | NULL |
 | Zhang-Lee-Li-etal-2025 | Zhang-Lee-Li-etal-2025 | NULL | NULL |

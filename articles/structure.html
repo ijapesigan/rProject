@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.128</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.129</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-23 17:46:18</h4>
+            <h4 data-toc-skip class="date">2026-12-24 05:51:17</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -1270,7 +1270,40 @@ private repository. <code>make auto</code> assumes a built project, and
 image <code>ijapesigan/&lt;name&gt;</code> (Docker Hub, GHCR), built
 from <code>ijapesigan/docker-&lt;name&gt;</code>, never holds
 proprietary software; its sif is a plain pull,
-<code>~/work/sif/&lt;name&gt;.sif</code>. An add-on such as Mplus is
+<code>~/work/sif/&lt;name&gt;.sif</code>.</p>
+<p><strong>A project’s own image.</strong> A project that needs its own
+image declares it in <code>.sif/pull.sh</code>, which pins the published
+image by digest
+(<code>docker://&lt;namespace&gt;/&lt;name&gt;@sha256:&lt;digest&gt;</code>)
+and is tracked in the private repository; a tag is never a pin. The
+image file is named by the digest,
+<code>~/work/sif/&lt;name&gt;-&lt;the first 12 characters of the digest&gt;.sif</code>,
+so each pin has its own file, and <code>.sif/&lt;name&gt;.sif</code> is
+a link to it. <code>rp sif-pin</code> takes another folder as its last
+argument (for example <code>/scratch/&lt;user&gt;/sif</code>: a pinned
+image can be pulled again after a purge); <code>pull.sh</code> names the
+folder, and <code>bash pull.sh --file</code> prints the file. When the
+file is missing, <code>.sim/make.sh</code> runs <code>pull.sh</code>,
+which links it to <code>~/work/sif/&lt;name&gt;.sif</code> when that
+already is the pinned image (the label
+<code>org.opencontainers.image.base.digest</code>) and pulls it
+otherwise; the job stops when <code>pull.sh</code> has no digest or the
+pull fails. No registry is asked. Only
+<code>bash .verify/.setup/scripts/rp sif-pin &lt;project&gt; &lt;namespace&gt;/&lt;name&gt;@sha256:&lt;digest&gt;</code>
+(in rProject) moves the pin: it writes <code>pull.sh</code> from
+<code>inst/template/once/sif-pull.sh</code>, without pulling; with no
+argument it lists the image files that no <code>pull.sh</code> names. An
+image that cannot be published (proprietary software) has
+<code>.sif/build.sh</code> instead (from
+<code>inst/template/once/sif-build.sh</code>): it builds
+<code>~/work/sif/&lt;name&gt;.sif</code> from
+<code>.sif/&lt;name&gt;.def</code>, and <code>make.sh</code> runs it
+when the file is missing or the definition’s SHA-256 is not the one in
+<code>~/work/sif/&lt;name&gt;.sif.def.sha256</code>; a failed build
+stops the job, and so do <code>pull.sh</code> and <code>build.sh</code>
+together. A project with no script in <code>.sif/</code> uses
+<code>~/work/sif/docs.sif</code>, and <code>make.sh</code> says so;
+<code>SIF=&lt;path&gt;</code> always wins. An add-on such as Mplus is
 built locally from that sif with <code>Bootstrap: localimage</code> into
 <code>~/work/sif/&lt;name&gt;-plus.sif</code> (template:
 <code>system.file("plus", "plus.def", package = "rProject")</code>) and
