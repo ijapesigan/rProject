@@ -415,6 +415,7 @@ Short messages from the user to an AI agent:
 | “PUB” | a public repository was pushed (`.sim/make.sh`): check it and its CI |
 | “build docs” | publish the docker images in order and rebuild the `docs` images |
 | “build rProject” | build and publish rProject from a verified private push |
+| “on ” | after a keyword that submits Slurm jobs (“build rProject on ”): the Slurm account of that run (`SBATCH_ACCOUNT`); without it, the default in `slurm.sh` |
 | “CI ” | wait for the last push’s runs and read the failed logs |
 | “rollout ” | run a make target across projects, stopping at the first failure |
 | “sim status ” | count a simulation’s jobs against its design |

@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.131</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.132</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-24 08:43:47</h4>
+            <h4 data-toc-skip class="date">2026-12-24 20:10:41</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -1361,55 +1361,64 @@ images</td>
 <td>build and publish rProject from a verified private push</td>
 </tr>
 <tr class="even">
+<td>“on <account>”</account>
+</td>
+<td>after a keyword that submits Slurm jobs (“build rProject on
+<account>”): the Slurm account of that run
+(<code>SBATCH_ACCOUNT</code>); without it, the default in
+<code>slurm.sh</code></account>
+</td>
+</tr>
+<tr class="odd">
 <td>“CI <project>”</project>
 </td>
 <td>wait for the last push’s runs and read the failed logs</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“rollout <set><target>”</target></set>
 </td>
 <td>run a make target across projects, stopping at the first
 failure</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“sim status <project>”</project>
 </td>
 <td>count a simulation’s jobs against its design</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“status <set>”</set>
 </td>
 <td>report each project’s private and public version, tag, and flags
 (<code>make status</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“build lib”</td>
 <td>publish the lib-* libraries, then rebuild <code>bib.bib</code> on
 rProject’s <code>main</code> and <code>latex</code> branches from
 them</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“pub <set>”</set>
 </td>
 <td>publish a set’s changed projects from their private repositories, on
 the local machine (<code>pub.sh</code>, which runs each project’s
 <code>.sim/make.sh</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“lib inbox”</td>
 <td>scan the <code>organize-lib</code> inbox, show what to file, and
 file what the user approves</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“handoff”</td>
 <td>rewrite <code>.setup/ai/handoff.md</code> without leaving</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“wrap”</td>
 <td>write the handoff, then <code>rp wrap &lt;topic&gt;</code>: checks,
 <code>claude.txt</code>, and the send, ready to clear or exit</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“start”</td>
 <td>a fresh session: <code>rp start</code> (pending pushes, handoff,
 <code>todo.txt</code>, deadlines), report, and wait</td>

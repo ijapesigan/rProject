@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.131</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.132</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,23 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.132" id="rproject-00132">rProject 0.0.132<a class="anchor" aria-label="anchor" href="#rproject-00132"></a></h2>
+<div class="section level3">
+<h3 id="changed-0-0-132">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-132"></a></h3>
+<ul><li>The Slurm account is a variable. No script gives <code>sbatch</code> an account: <code>sbatch</code> reads <code>SBATCH_ACCOUNT</code>, and <code>.setup/scripts/slurm.sh</code> (new, sourced) is the one place that names the default, <code>open</code>. <code>SBATCH_ACCOUNT=&lt;account&gt;</code> in front of <code>build-docs.sh</code>, <code>build-rproject.sh</code>, <code>pub.sh</code>, <code>release-run.sh</code>, or <code>rp tmp-clean pack</code> changes it for one run, and the keywords take “on <account>” (“build rProject on <account>”). Each script logs its account.</account></account></li>
+<li>
+<code>slurm_wait</code> (in <code>slurm.sh</code>) replaces <code>sbatch --wait</code> in <code>release-run.sh</code> and in the image step of <code>build-docs.sh</code>: a job counts only when Slurm reports <code>COMPLETED</code> (a job cancelled in the queue made “build docs” say <code>done</code> without an image), and a job that waits 10 minutes for a limit of the account (<code>AssocGrpBillingMinutes</code>: no minutes left) is cancelled and stops the run with the account’s name. <code>release-run.sh</code> prints <code>failed slurm</code> for such a job.</li>
+<li>
+<code>.sim/make.sh</code> (the template): the usage line no longer names an account.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="added-0-0-132">Added<a class="anchor" aria-label="anchor" href="#added-0-0-132"></a></h3>
+<ul><li>
+<code>make lint</code>, rule <code>sh-account</code> (<code>.LintShScript</code>): a script that names a Slurm account (<code>--account</code>, <code>sbatch -A</code>, <code>#SBATCH -A</code>).</li>
+<li>Style guides 007 (shell) and 008 (simulation): no account in a script.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.131" id="rproject-00131">rProject 0.0.131<a class="anchor" aria-label="anchor" href="#rproject-00131"></a></h2>
 <div class="section level3">
