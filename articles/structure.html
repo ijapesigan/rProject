@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.130</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.131</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-24 07:49:34</h4>
+            <h4 data-toc-skip class="date">2026-12-24 08:43:47</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -1271,9 +1271,16 @@ image <code>ijapesigan/&lt;name&gt;</code> (Docker Hub, GHCR), built
 from <code>ijapesigan/docker-&lt;name&gt;</code>, never holds
 proprietary software; its sif is a plain pull,
 <code>~/work/sif/&lt;name&gt;.sif</code>.</p>
-<p><strong>A project’s own image.</strong> A project that needs its own
-image declares it in <code>.sif/pull.sh</code>, which pins the published
-image by digest
+<p><strong>A project’s own image.</strong> Every manuscript and talk
+freezes its image: it declares it in <code>.sif/pull.sh</code> (its own
+image, or a digest of <code>ijapesigan/docs</code>), keeps it until the
+pin is moved, and is built with it by hand and by the keyword builds
+alike (<code>release-run.sh</code> passes no image to a pinned project).
+The other types have no <code>pull.sh</code> and use the current
+<code>docs.sif</code>; <code><a href="../reference/Conform.html">Conform()</a></code> (rule
+<code>sif-pin</code>) flags both mistakes. A new pin goes to
+<code>/scratch/&lt;user&gt;/sif</code> where that exists.
+<code>pull.sh</code> pins the published image by digest
 (<code>docker://&lt;namespace&gt;/&lt;name&gt;@sha256:&lt;digest&gt;</code>)
 and is tracked in the private repository; a tag is never a pin. The
 image file is named by the digest,

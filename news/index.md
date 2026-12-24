@@ -1,5 +1,31 @@
 # Changelog
 
+## rProject 0.0.131
+
+### Changed
+
+- Which projects pin their image: every manuscript (`man`) and talk
+  (`talk`) has `.sif/pull.sh`, pinned to its own image or to a digest of
+  `ijapesigan/docs`, and keeps that image until the pin is moved. The
+  other types have no `pull.sh` and use the current
+  `~/work/sif/docs.sif`. rProject’s own `.sif/pull.sh` (0.0.130, a
+  trial) is removed.
+- `release-run.sh` (and so “pub ”, “build docs”, and “build rProject”)
+  no longer passes its image to a project that pins one (`.sif/pull.sh`
+  with a digest, and a `.sim/make.sh` that reads it): the project is
+  built with its pinned image, by hand or by keyword.
+- `rp sif-pin`: a new pin goes to `/scratch/<user>/sif` where
+  `/scratch/<user>` exists (a pinned image can be pulled again after a
+  purge), else to `~/work/sif`; an existing pin keeps its folder.
+
+### Added
+
+- [`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md),
+  rule `sif-pin` (`decide`): a manuscript or a talk without a pinned
+  `.sif/pull.sh` (or a `.sif/build.sh`), and a `pull.sh` in a project of
+  another type.
+- `rp start` says when a manuscript or a talk has no pin.
+
 ## rProject 0.0.130
 
 ### Fixed

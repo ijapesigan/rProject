@@ -362,12 +362,20 @@ Rules:
 `ijapesigan/docker-<name>`, never holds proprietary software; its sif is
 a plain pull, `~/work/sif/<name>.sif`.
 
-**A project’s own image.** A project that needs its own image declares
-it in `.sif/pull.sh`, which pins the published image by digest
-(`docker://<namespace>/<name>@sha256:<digest>`) and is tracked in the
-private repository; a tag is never a pin. The image file is named by the
-digest, `~/work/sif/<name>-<the first 12 characters of the digest>.sif`,
-so each pin has its own file, and `.sif/<name>.sif` is a link to it.
+**A project’s own image.** Every manuscript and talk freezes its image:
+it declares it in `.sif/pull.sh` (its own image, or a digest of
+`ijapesigan/docs`), keeps it until the pin is moved, and is built with
+it by hand and by the keyword builds alike (`release-run.sh` passes no
+image to a pinned project). The other types have no `pull.sh` and use
+the current `docs.sif`;
+[`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md)
+(rule `sif-pin`) flags both mistakes. A new pin goes to
+`/scratch/<user>/sif` where that exists. `pull.sh` pins the published
+image by digest (`docker://<namespace>/<name>@sha256:<digest>`) and is
+tracked in the private repository; a tag is never a pin. The image file
+is named by the digest,
+`~/work/sif/<name>-<the first 12 characters of the digest>.sif`, so each
+pin has its own file, and `.sif/<name>.sif` is a link to it.
 `rp sif-pin` takes another folder as its last argument (for example
 `/scratch/<user>/sif`: a pinned image can be pulled again after a
 purge); `pull.sh` names the folder, and `bash pull.sh --file` prints the

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.130</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.131</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,24 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.131" id="rproject-00131">rProject 0.0.131<a class="anchor" aria-label="anchor" href="#rproject-00131"></a></h2>
+<div class="section level3">
+<h3 id="changed-0-0-131">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-131"></a></h3>
+<ul><li>Which projects pin their image: every manuscript (<code>man</code>) and talk (<code>talk</code>) has <code>.sif/pull.sh</code>, pinned to its own image or to a digest of <code>ijapesigan/docs</code>, and keeps that image until the pin is moved. The other types have no <code>pull.sh</code> and use the current <code>~/work/sif/docs.sif</code>. rProject’s own <code>.sif/pull.sh</code> (0.0.130, a trial) is removed.</li>
+<li>
+<code>release-run.sh</code> (and so “pub <set>”, “build docs”, and “build rProject”) no longer passes its image to a project that pins one (<code>.sif/pull.sh</code> with a digest, and a <code>.sim/make.sh</code> that reads it): the project is built with its pinned image, by hand or by keyword.</set></li>
+<li>
+<code>rp sif-pin</code>: a new pin goes to <code>/scratch/&lt;user&gt;/sif</code> where <code>/scratch/&lt;user&gt;</code> exists (a pinned image can be pulled again after a purge), else to <code>~/work/sif</code>; an existing pin keeps its folder.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="added-0-0-131">Added<a class="anchor" aria-label="anchor" href="#added-0-0-131"></a></h3>
+<ul><li>
+<code><a href="../reference/Conform.html">Conform()</a></code>, rule <code>sif-pin</code> (<code>decide</code>): a manuscript or a talk without a pinned <code>.sif/pull.sh</code> (or a <code>.sif/build.sh</code>), and a <code>pull.sh</code> in a project of another type.</li>
+<li>
+<code>rp start</code> says when a manuscript or a talk has no pin.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.130" id="rproject-00130">rProject 0.0.130<a class="anchor" aria-label="anchor" href="#rproject-00130"></a></h2>
 <div class="section level3">
