@@ -108,7 +108,16 @@ lapply(
         testthat::expect_false(object = grepl(pattern = "Unused-2022", x = bib))
         testthat::expect_equal(
           object = readLines(con = file.path(latex, "clean", ".gitignore")),
-          expected = c("*", "*/", "!.gitignore")
+          expected = c("*", "*/")
+        )
+        # nothing of the private folder is in the public export
+        testthat::expect_false(
+          object = any(
+            startsWith(
+              x = .PublicExport(root = root),
+              prefix = ".setup/latex/clean/"
+            )
+          )
         )
         testthat::expect_error(
           object = LatexClean(path = root, file = "absent"),

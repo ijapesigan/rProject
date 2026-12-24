@@ -25,7 +25,8 @@
 #' `% begin revision support` to `% end revision support` is dropped.
 #'
 #' `.setup/latex/clean/` is private: its `.gitignore` keeps it out of the
-#' public repository, and `Verify()` and `SizeCheck()` skip it.
+#' public repository (the `.gitignore` too), and `Verify()` and
+#' `SizeCheck()` skip it.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
@@ -114,7 +115,8 @@ LatexClean <- function(path,
     clean <- file.path(latex, "clean")
     dir.create(path = clean, showWarnings = FALSE, recursive = TRUE)
     writeLines(
-      text = c("*", "*/", "!.gitignore"),
+      # no "!.gitignore": the folder is private, so the file ignores itself
+      text = c("*", "*/"),
       con = file.path(clean, ".gitignore")
     )
     files <- list.files(
