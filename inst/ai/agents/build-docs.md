@@ -11,6 +11,8 @@ Run from rProject. Check `<work>/tmp/*-build-docs.status` first: one run at a ti
 2. Each project is published by its own `.sim/make.sh` (a Slurm job, account `open`); the script has no push of its own. The image step submits its own Slurm job (account `open`, 1 core, 16 GB, 12 h).
 3. Watch the status file (`running`, then `done` or `STOPPED: <reason>`), then read the log next to it.
 
+"build sif <project>" (a project's own image): report the digest of the published image and the pin in the project's `.sif/pull.sh`; the main session asks the user. After the yes: `bash .verify/.setup/scripts/rp sif-pin <project> <namespace>/<name>@sha256:<digest>`, then `bash .sif/pull.sh` of the project in a Slurm job. Never pin a tag.
+
 Return the summary table and the image lines. At a failure: what failed, and how to resume (`[first]`). The main session writes the build-docs log and `index.md`.
 
 ## Rules

@@ -36,10 +36,34 @@
 #
 # Settings (environment variables):
 #   PROJECT      the project folder (default: the folder above .sim/)
-#   SIF          the image; default, the first that exists: the <name>.sif
-#                that .sif/pull.sh of PROJECT builds, in ~/work/sif/; then
-#                ~/work/sif/<project folder in lower case>.sif; then
-#                ~/work/sif/docs.sif
+#   SIF          the image file; given, it is used as it is. Default: the
+#                image a script in .sif/ of PROJECT declares:
+#                - .sif/pull.sh (written by "rp sif-pin"), which pins a
+#                  published image by digest, never by a tag
+#                  (docker://<namespace>/<name>@sha256:<digest>): the image
+#                  file is <folder>/<name>-<the first 12 characters of
+#                  the digest>.sif, so each pin has its own file; pull.sh
+#                  names the folder (~/work/sif, or one "rp sif-pin" was
+#                  given, such as /scratch/<user>/sif) and the file
+#                  ("bash pull.sh --file"). When it
+#                  is missing (or was built from another digest: its label
+#                  org.opencontainers.image.base.digest), pull.sh makes it:
+#                  a link when ${SIF_DIR}/<name>.sif is the pinned image,
+#                  else a pull, about 40 minutes for a 4 GB image, within
+#                  this job's --time and --mem, with its temporary files
+#                  on the node's local disk. A pull.sh without a digest,
+#                  or a failed pull, stops the job. No registry is asked;
+#                  the pin moves only by "rp sif-pin".
+#                - .sif/build.sh (copied from rProject's
+#                  inst/template/once/sif-build.sh), for an image that
+#                  cannot be published: it builds ${SIF_DIR}/<name>.sif
+#                  from .sif/<name>.def. It runs when the image file is
+#                  missing or the definition's SHA-256 is not the one in
+#                  ${SIF_DIR}/<name>.sif.def.sha256; a failed build stops
+#                  the job. pull.sh and build.sh together stop it too.
+#                - no script: ${SIF_DIR}/docs.sif, with a message.
+#   SIF_DIR      where the image files live (default: ~/work/sif; for a
+#                pinned image, the folder its pull.sh names)
 #   PUSH=0       make all only: no secret scan, no make auto (default: 1)
 #   FRESH=1      clone the private repository (.setup/repo/private-github.md
 #                of PROJECT) into ${FRESH_DIR}/fresh-<repo>-<job>/ and build
@@ -75,20 +99,91 @@ if [ -n "${SLURM_JOB_ID:-}" ] && [ "${SLURM_JOB_NAME:-make}" = "make" ]; then
     true
 fi
 # the project's image (before FRESH=1: .sif/ is local, not in the clone)
-if [ -z "${SIF:-}" ]; then
-  SIF_DIR=${HOME}/work/sif
-  NAME=$(basename "${PROJECT}")
-  PULLED=""
-  if [ -f "${PROJECT}/.sif/pull.sh" ]; then
-    PULLED=$(grep -oE '[A-Za-z0-9_.-]+\.sif' "${PROJECT}/.sif/pull.sh" | head -n 1 || true)
+# the digest an image file was built from (empty: no file, or no label)
+SifDigest() {
+  if [ -f "$1" ]; then
+    apptainer inspect --labels "$1" 2>/dev/null |
+      awk '$1 == "org.opencontainers.image.base.digest:" { print $2 }' || true
   fi
-  for CANDIDATE in "${PULLED}" "${NAME,,}.sif" docs.sif; do
-    if [ -n "${CANDIDATE}" ] && [ -f "${SIF_DIR}/${CANDIDATE}" ]; then
-      SIF=${SIF_DIR}/${CANDIDATE}
-      break
+}
+if [ -z "${SIF:-}" ]; then
+  # given, SIF_DIR is exported, so pull.sh and build.sh use it too
+  [ -z "${SIF_DIR:-}" ] || export SIF_DIR
+  SIF_DIR=${SIF_DIR:-${HOME}/work/sif}
+  NAME=$(basename "${PROJECT}")
+  PULL=${PROJECT}/.sif/pull.sh
+  if [ -f "${PULL}" ] && [ -f "${PROJECT}/.sif/build.sh" ]; then
+    echo "Image: .sif/ has pull.sh and build.sh: keep one" >&2
+    exit 1
+  elif [ -f "${PULL}" ]; then
+    REFERENCE=$(grep -oE 'docker://[A-Za-z0-9_./-]+@sha256:[0-9a-f]{64}' \
+      "${PULL}" | head -n 1 || true)
+    SIF_NAME=$(grep -oE '[A-Za-z0-9_-][A-Za-z0-9_.-]*\.sif' "${PULL}" |
+      head -n 1 || true)
+    if [ -z "${REFERENCE}" ] || [ -z "${SIF_NAME}" ]; then
+      echo "Image: .sif/pull.sh does not pin an image by digest." \
+        "Pin it: rp sif-pin ${NAME}" >&2
+      exit 1
     fi
-  done
-  SIF=${SIF:-${SIF_DIR}/docs.sif}
+    PINNED=${REFERENCE##*@}
+    # pull.sh names the folder and the file (it may be purgeable storage)
+    if ! grep -q -e '--file' "${PULL}"; then
+      echo "Image: .sif/pull.sh is not rProject's (no --file)." \
+        "Write it again: rp sif-pin ${NAME}" >&2
+      exit 1
+    fi
+    SIF=$(bash "${PULL}" --file)
+    if [ "$(SifDigest "${SIF}")" != "${PINNED}" ]; then
+      echo "Image: ${SIF} is missing or is not the pinned image: pull.sh" \
+        "(${REFERENCE}; a pull takes about 40 minutes)"
+      APPTAINER_TMPDIR=${TMPDIR:-/tmp}/apptainer-${USER}-${SLURM_JOB_ID:-$$}
+      mkdir -p "${APPTAINER_TMPDIR}"
+      export APPTAINER_TMPDIR
+      PULLED=0
+      (cd "${PROJECT}/.sif" && env -u APPTAINER_BIND bash pull.sh) ||
+        PULLED=$?
+      rm -rf "${APPTAINER_TMPDIR}"
+      unset APPTAINER_TMPDIR
+      if [ "${PULLED}" != "0" ] ||
+        [ "$(SifDigest "${SIF}")" != "${PINNED}" ]; then
+        echo "Image: the pull failed (exit ${PULLED}), or ${SIF} is not" \
+          "the pinned image (${PINNED}). Stopping." >&2
+        exit 1
+      fi
+    fi
+  elif [ -f "${PROJECT}/.sif/build.sh" ]; then
+    SIF_NAME=$(grep -oE '[A-Za-z0-9_-][A-Za-z0-9_.-]*\.sif' \
+      "${PROJECT}/.sif/build.sh" | head -n 1 || true)
+    DEF=${PROJECT}/.sif/${SIF_NAME%.sif}.def
+    if [ -z "${SIF_NAME}" ] || [ ! -f "${DEF}" ]; then
+      echo "Image: .sif/build.sh names no image file, or its definition" \
+        "(${DEF}) is missing. Stopping." >&2
+      exit 1
+    fi
+    SIF=${SIF_DIR}/${SIF_NAME}
+    STAMP=$(sha256sum < "${DEF}" | awk '{ print $1 }')
+    if [ ! -f "${SIF}" ] ||
+      [ "$(cat "${SIF}.def.sha256" 2>/dev/null || true)" != "${STAMP}" ]; then
+      echo "Image: building ${SIF} from ${DEF} (the image is missing or" \
+        "the definition changed)"
+      APPTAINER_TMPDIR=${TMPDIR:-/tmp}/apptainer-${USER}-${SLURM_JOB_ID:-$$}
+      mkdir -p "${APPTAINER_TMPDIR}"
+      export APPTAINER_TMPDIR SIF_DIR
+      BUILT=0
+      (cd "${PROJECT}/.sif" && env -u APPTAINER_BIND bash build.sh) ||
+        BUILT=$?
+      rm -rf "${APPTAINER_TMPDIR}"
+      unset APPTAINER_TMPDIR
+      if [ "${BUILT}" != "0" ] || [ ! -f "${SIF}" ] ||
+        [ "$(cat "${SIF}.def.sha256" 2>/dev/null || true)" != "${STAMP}" ]; then
+        echo "Image: the build failed (exit ${BUILT}). Stopping." >&2
+        exit 1
+      fi
+    fi
+  else
+    SIF=${SIF_DIR}/docs.sif
+    echo "Image: no .sif/pull.sh or build.sh: the default image, ${SIF}"
+  fi
 fi
 # ~/work is a symlink on some machines: bind its target, so that git in the
 # container finds the SSH keys (make auto clones and pushes)
