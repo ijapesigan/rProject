@@ -1,3 +1,14 @@
+# rProject 0.0.130
+
+## Fixed
+
+- ShellCheck in CI (the Shell Check failure of 0.0.129): `rp-tmp-clean.sh` no longer pipes into `grep -q` under `pipefail` (SC2337).
+- `rp sif-pin` with no argument (the image files that no `pull.sh` names) reads the scratch folder from `RP_SCRATCH`, as `rp start` does, so `rp test` stays in its own folders.
+
+## Changed
+
+- rProject's own image is declared by `.sif/pull.sh` (pinned to a digest of `ijapesigan/docs`), and its `.sim/make.sh` is the 0.0.129 script.
+
 # rProject 0.0.129
 
 ## Changed

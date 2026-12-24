@@ -63,7 +63,8 @@ trap 'rm -f "${names}" "${counts}"' EXIT
   cat "${work}"/*/.setup/ai/handoff.md "${work}"/*/.setup/ai/plan.md 2> /dev/null || true
   for f in "${root}"/.setup/ai/specs/*.md; do
     [[ -f "${f}" ]] || continue
-    if sed -n '3p' "${f}" | grep -qE 'Status: (draft|approved|waiting)'; then
+    status="$(sed -n '3p' "${f}")"
+    if [[ "${status}" =~ Status:\ (draft|approved|waiting) ]]; then
       cat "${f}"
     fi
   done

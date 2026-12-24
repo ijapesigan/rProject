@@ -37,7 +37,7 @@ unused() {
     grep -oE "${pattern}" | sed -E 's|.*/([^/@]+)@sha256:(.{12}).*|\1-\2.sif|' |
     sort -u || true)"
   for f in "${HOME}/work/sif"/*-????????????.sif \
-    "/scratch/${USER}/sif"/*-????????????.sif; do
+    "${RP_SCRATCH:-/scratch/${USER}}/sif"/*-????????????.sif; do
     [[ -f "${f}" && "${f##*/}" =~ -[0-9a-f]{12}\.sif$ ]] || continue
     if ! grep -qxF "${f##*/}" <<< "${named}"; then
       count=$((count + 1))
@@ -45,7 +45,7 @@ unused() {
     fi
   done
   echo "sif-pin: ${count} image files that no pull.sh names" \
-    "(~/work/sif, /scratch/${USER}/sif)"
+    "(~/work/sif, ${RP_SCRATCH:-/scratch/${USER}}/sif)"
 }
 
 name="${1:-}"
