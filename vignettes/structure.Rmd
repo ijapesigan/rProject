@@ -346,6 +346,34 @@ Rules:
 A public image `ijapesigan/<name>` (Docker Hub, GHCR), built from
 `ijapesigan/docker-<name>`, never holds proprietary software;
 its sif is a plain pull, `~/work/sif/<name>.sif`.
+
+**A project's own image.**
+A project that needs its own image declares it in `.sif/pull.sh`, which
+pins the published image by digest
+(`docker://<namespace>/<name>@sha256:<digest>`) and is tracked in the
+private repository; a tag is never a pin. The image file is named by the
+digest, `~/work/sif/<name>-<the first 12 characters of the digest>.sif`,
+so each pin has its own file, and `.sif/<name>.sif` is a link to it.
+`rp sif-pin` takes another folder as its last argument (for example
+`/scratch/<user>/sif`: a pinned image can be pulled again after a purge);
+`pull.sh` names the folder, and `bash pull.sh --file` prints the file. When
+the file is missing, `.sim/make.sh` runs `pull.sh`, which links it to
+`~/work/sif/<name>.sif` when that already is the pinned image (the label
+`org.opencontainers.image.base.digest`) and pulls it otherwise; the job
+stops when `pull.sh` has no digest or the pull fails. No registry is
+asked. Only
+`bash .verify/.setup/scripts/rp sif-pin <project> <namespace>/<name>@sha256:<digest>`
+(in rProject) moves the pin: it writes `pull.sh` from
+`inst/template/once/sif-pull.sh`, without pulling; with no argument it
+lists the image files that no `pull.sh` names. An image that
+cannot be published (proprietary software) has `.sif/build.sh` instead
+(from `inst/template/once/sif-build.sh`): it builds
+`~/work/sif/<name>.sif` from `.sif/<name>.def`, and `make.sh` runs it
+when the file is missing or the definition's SHA-256 is not the one in
+`~/work/sif/<name>.sif.def.sha256`; a failed build stops the job, and so
+do `pull.sh` and `build.sh` together. A project with no
+script in `.sif/` uses `~/work/sif/docs.sif`, and `make.sh` says so;
+`SIF=<path>` always wins.
 An add-on such as Mplus is built locally from that sif with
 `Bootstrap: localimage` into `~/work/sif/<name>-plus.sif`
 (template: `system.file("plus", "plus.def", package = "rProject")`)

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Tests of rp start, rp papers, rp wrap, rp conform-all, and release-run.sh on throwaway projects with local
+# Tests of rp start, rp papers, rp wrap, rp conform-all, rp tmp-clean, rp sif-pin
+# (with the image block of .sim/make.sh), and release-run.sh on throwaway projects with local
 # git remotes: nothing reaches GitHub, and make is replaced by a stand-in.
 # The cases run at the same time, each in its own folder.
 # Usage: bash .setup/scripts/rp test
@@ -208,6 +209,157 @@ STUB
   has "${out}" "1 fix, 0 decide, 1 errors, 0 excepted; new 1, gone 1 since 2026-01-01"
   out="$(IMAGE="${base}/none.sif" rp conform-all 2>&1)" && fail "no image passed"
   has "${out}" "no image"
+}
+# rp tmp-clean: the list (kept: named, an OWNER file, recent), then the pack
+test_tmp_clean() {
+  local out list
+  mkdir -p "${work}/tmp/2025-12-01-old/sub" "${work}/tmp/2026-01-01-new" \
+    "${work}/tmp/undated" "${work}/tmp/named" "${work}/tmp/owned" "${work}/tmp/passed"
+  echo "a" > "${work}/tmp/2025-12-01-old/sub/a.txt"
+  echo "b" > "${work}/tmp/undated/b.txt"
+  echo "until: 2026-02-01" > "${work}/tmp/owned/OWNER"
+  echo "until: 2025-12-31" > "${work}/tmp/passed/OWNER"
+  echo "- see tmp/named" >> .setup/ai/handoff.md
+  out="$(RP_TODAY=2026-01-02 rp tmp-clean)"
+  has "${out}" "tmp-clean: 6 folders, 11 files; pack 3 (7 files), keep 3"
+  list="${work}/tmp/2026-01-02-tmp-clean.tsv"
+  has "$(cat "${list}")" "$(printf '2025-12-01-old\t3\tpack')"
+  has "$(cat "${list}")" "$(printf '2026-01-01-new\t1\tkeep')"
+  has "$(cat "${list}")" "$(printf 'named\t1\tkeep')"
+  has "$(cat "${list}")" "$(printf 'owned\t2\tkeep')"
+  has "$(cat "${list}")" "$(printf 'passed\t2\tpack')"
+  # BUILD=host: the pack runs here, not as a Slurm job
+  out="$(BUILD=host RP_ARCHIVE="${base}/archive" \
+    RP_TODAY=2026-01-02 rp tmp-clean pack "${list}")"
+  has "${out}" "tmp-pack: 3 packed, 0 failed, 0 skipped"
+  [[ ! -e "${work}/tmp/2025-12-01-old" && ! -e "${work}/tmp/undated" ]] ||
+    fail "a packed folder is still there"
+  [[ -d "${work}/tmp/named" && -d "${work}/tmp/owned" ]] || fail "a kept folder is gone"
+  has "$(tar -tzf "${base}/archive"/*-tmp/2025-12-01-old.tar.gz)" "2025-12-01-old/sub/a.txt"
+}
+# rp start warns above 70% of the file limit
+test_sif_pin() {
+  local out a b sif make
+  a="sha256:$(printf 'a%.0s' {1..64})"
+  b="sha256:$(printf 'b%.0s' {1..64})"
+  sif="${work}/sif/manfoo-aaaaaaaaaaaa.sif"
+  make="${foo}/.sim/make.sh"
+  unset SLURM_JOB_ID SLURM_JOB_NAME SIF SIF_DIR
+  # stand-ins: an image file holds its labels; no registry is ever asked
+  cat > "${base}/bin/apptainer" <<'STUB'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+case "$1" in
+  inspect) cat "${@: -1}" ;;
+  build)
+    [[ -z "${FAIL_BUILD:-}" ]] || exit 1
+    ref="${*: -1}"
+    [[ ! -f "${ref}" ]] || ref="built from $(cat "${ref}")"
+    echo "org.opencontainers.image.base.digest: ${ref##*@}" > "${@: -2:1}"
+    ;;
+  exec) echo "ran: ${*: -2} in $(basename "${@: -3:1}")" ;;
+esac
+STUB
+  printf '#!/usr/bin/env bash\necho "curl was called" >&2\nexit 1\n' \
+    > "${base}/bin/curl"
+  chmod +x "${base}/bin/"*
+  mkdir -p "${foo}/.sim" "${foo}/.sif"
+  cp "${work}/rProject/inst/template/once/sim-make.sh" "${make}"
+  : > "${foo}/Makefile"
+  export PROJECT="${foo}" PUSH=0
+  # no script in .sif/: the default image, with a message
+  out="$(bash "${make}")"
+  has "${out}" "no .sif/pull.sh or build.sh: the default image"
+  has "${out}" "ran: make all in docs.sif"
+  # a pull.sh with a tag stops the job, and a tag is not a pin
+  echo "apptainer pull manfoo.sif docker://ijapesigan/manfoo:2026-01-01" \
+    > "${foo}/.sif/pull.sh"
+  out="$(bash "${make}" 2>&1)" && fail "a pull.sh with a tag passed"
+  has "${out}" "rp sif-pin manFoo"
+  out="$(rp sif-pin manFoo 2>&1)" && fail "sif-pin without a digest passed"
+  has "${out}" "holds no digest"
+  out="$(rp sif-pin manFoo ijapesigan/manfoo:latest 2>&1)" &&
+    fail "sif-pin with a tag passed"
+  has "${out}" "a tag is not a pin"
+  # the pin; nothing is pulled
+  out="$(rp sif-pin manFoo "ijapesigan/manfoo@${a}")"
+  has "${out}" "ijapesigan/manfoo; pin  -> ${a}"
+  has "${out}" "pull.sh rewritten; nothing pulled"
+  has "${out}" "manfoo-aaaaaaaaaaaa.sif (not there yet)"
+  grep -q "docker://ijapesigan/manfoo@${a}" "${foo}/.sif/pull.sh" ||
+    fail "pull.sh does not hold the pin"
+  [[ ! -e "${sif}" ]] || fail "sif-pin pulled"
+  out="$(rp sif-pin manFoo)"
+  has "${out}" "pin ${a} -> ${a}"
+  has "${out}" "pull.sh unchanged"
+  # a missing image file is pulled, under the digest's name
+  out="$(bash "${make}" 2>&1)"
+  has "${out}" "manfoo-aaaaaaaaaaaa.sif is missing or is not"
+  has "${out}" "ran: make all in manfoo-aaaaaaaaaaaa.sif"
+  hasnt "${out}" "curl was called"
+  [[ "${foo}/.sif/manfoo.sif" -ef "${sif}" ]] || fail "no link in .sif/"
+  # a matching image file is used
+  out="$(bash "${make}")"
+  hasnt "${out}" "is missing or is not"
+  # a moved pin and a failed pull: the job stops; the other pin's file stays
+  rp sif-pin manFoo "ijapesigan/manfoo@${b}" > /dev/null
+  out="$(FAIL_BUILD=1 bash "${make}" 2>&1)" && fail "a failed pull passed"
+  has "${out}" "Stopping."
+  out="$(bash "${make}")"
+  has "${out}" "ran: make all in manfoo-bbbbbbbbbbbb.sif"
+  grep -q "${a}" "${sif}" || fail "the pull replaced the image of another pin"
+  out="$(rp sif-pin)"
+  has "${out}" "sif/manfoo-aaaaaaaaaaaa.sif"
+  has "${out}" "1 image files"
+  # the pinned image under its plain name: a link, no pull
+  echo "org.opencontainers.image.base.digest: ${a}" > "${work}/sif/manbar.sif"
+  rp sif-pin manFoo "ijapesigan/manbar@${a}" > /dev/null
+  out="$(FAIL_BUILD=1 bash "${make}")"
+  has "${out}" "ran: make all in manbar-aaaaaaaaaaaa.sif"
+  [[ "${work}/sif/manbar-aaaaaaaaaaaa.sif" -ef "${work}/sif/manbar.sif" ]] ||
+    fail "not a link to the plain name"
+  # a folder of its own, kept by a later pin
+  rp sif-pin manFoo "${base}/scratch/sif" > /dev/null
+  out="$(bash "${make}" 2>&1)"
+  has "${out}" "ran: make all in manbar-aaaaaaaaaaaa.sif"
+  [[ "${foo}/.sif/manbar.sif" -ef "${base}/scratch/sif/manbar-aaaaaaaaaaaa.sif" ]] ||
+    fail "the image is not in the folder pull.sh names"
+  out="$(rp sif-pin manFoo "ijapesigan/manbar@${b}")"
+  has "${out}" "${base}/scratch/sif/manbar-bbbbbbbbbbbb.sif (not there yet)"
+  # SIF given wins; pull.sh and build.sh together stop
+  out="$(SIF="${work}/sif/docs.sif" bash "${make}")"
+  has "${out}" "ran: make all in docs.sif"
+  sed 's/@NAME@/manfoo-plus/' \
+    "${work}/rProject/inst/template/once/sif-build.sh" > "${foo}/.sif/build.sh"
+  out="$(bash "${make}" 2>&1)" && fail "pull.sh and build.sh passed"
+  has "${out}" "keep one"
+  out="$(rp sif-pin manFoo 2>&1)" && fail "sif-pin with build.sh passed"
+  # build.sh alone: built when missing or when the definition changed
+  rm "${foo}/.sif/pull.sh"
+  out="$(bash "${make}" 2>&1)" && fail "build.sh without a definition passed"
+  has "${out}" "is missing. Stopping."
+  echo "one" > "${foo}/.sif/manfoo-plus.def"
+  out="$(bash "${make}")"
+  has "${out}" "Image: building"
+  has "${out}" "ran: make all in manfoo-plus.sif"
+  out="$(bash "${make}")"
+  hasnt "${out}" "Image: building"
+  echo "two" > "${foo}/.sif/manfoo-plus.def"
+  out="$(FAIL_BUILD=1 bash "${make}" 2>&1)" && fail "a failed build passed"
+  has "${out}" "the build failed"
+  grep -q "one" "${work}/sif/manfoo-plus.sif" || fail "the old image is gone"
+  out="$(bash "${make}")"
+  has "${out}" "Image: building"
+  grep -q "two" "${work}/sif/manfoo-plus.sif" || fail "not rebuilt"
+}
+test_start_quota() {
+  local out
+  mkdir -p "${base}/scratch"
+  printf '#!/usr/bin/env bash\necho "%s   315.9 ( 1%%)   821522 (82%%)"\n' \
+    "${base}/scratch" > "${base}/bin/check_storage_quotas"
+  chmod +x "${base}/bin/check_storage_quotas"
+  out="$(RP_SCRATCH="${base}/scratch" rp start)"
+  has "${out}" "is at 82% of its file limit: rp tmp-clean"
 }
 test_start_long() {
   local out

@@ -98,12 +98,21 @@ papers_block() {
   bash "${here}/rp-papers.sh" 2>&1 | cap 9 man-status/generated/dashboard.md
 }
 
+# The file limit of the scratch folder (Roar: 1,000,000 files; a job that hits
+# it fails with "disk quota exceeded"). check_storage_quotas knows the user's
+# quota; df knows only the file system's.
 quota_block() {
-  local folder="${RP_SCRATCH:-/scratch/${USER}}" used
+  local folder="${RP_SCRATCH:-/scratch/${USER}}" used=""
   [[ -d "${folder}" ]] || return 0
-  used="$(df -Pi "${folder}" 2> /dev/null | awk 'NR == 2 { sub("%", "", $5); print $5 }')"
+  if command -v check_storage_quotas > /dev/null 2>&1; then
+    used="$(check_storage_quotas 2> /dev/null |
+      awk -v f="${folder}" '$1 == f { gsub(/[(%)]/, "", $NF); print $NF }' || true)"
+  fi
+  if [[ ! "${used}" =~ ^[0-9]+$ ]]; then
+    used="$(df -Pi "${folder}" 2> /dev/null | awk 'NR == 2 { sub("%", "", $5); print $5 }')"
+  fi
   if [[ "${used}" =~ ^[0-9]+$ && ${used} -gt 70 ]]; then
-    echo "WARNING: ${folder} is at ${used}% of its file count"
+    echo "WARNING: ${folder} is at ${used}% of its file limit: rp tmp-clean"
   fi
 }
 

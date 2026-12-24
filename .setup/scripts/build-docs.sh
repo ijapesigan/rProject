@@ -37,7 +37,8 @@
 # [multi]" (it runs on the commit that Make Project pushes), retries failed
 # multi jobs once, and stops at the first failure.
 # After docker-docs: docs-plus/run-def.sh builds both images on one core into
-# a staging folder in <work>/tmp (temporary build files too); an image replaces the current one only if that one is not
+# a staging folder in <work>/tmp (temporary build files: the node's local disk
+# in a Slurm job, else <work>/tmp/apptainer; BUILD_BASE overrides); an image replaces the current one only if that one is not
 # in use (this node, or a Slurm job script of the user). Where sbatch exists,
 # the images build as a Slurm job (account open, 1 core, 16 GB, 12 h), which
 # this script waits for; BUILD=host builds them here instead.
@@ -333,12 +334,19 @@ if [[ "${images}" == TRUE && "${dry_run}" != "1" ]] &&
   [[ -d "${sif_dir}" ]] || fail "images: no ${sif_dir} on this machine"
   grep -q 'SIF_DIR:-' "${notes}/run-def.sh" ||
     fail "images: docker-docs run-def.sh does not take SIF_DIR"
-  # Build in <work>/tmp (on Roar: scratch), not in ~/work: the storage
+  # Stage in <work>/tmp (on Roar: scratch), not in ~/work: the storage
   # quota there once stopped a build ("disk quota exceeded", 2026-12-23).
   # Only a finished image moves into ${sif_dir}.
+  # The temporary build files (an unpacked image: several hundred thousand
+  # files) go to the node's local disk in a Slurm job: scratch has a limit on
+  # the number of files, which stopped the next build. BUILD_BASE overrides.
   stage="${work}/tmp/sif-staging-$(date +%Y%m%d-%H%M%S)"
   build_base="${work}/tmp/apptainer"
+  [[ -n "${SLURM_JOB_ID:-}" ]] &&
+    build_base="${TMPDIR:-/tmp}/apptainer-${USER}-${SLURM_JOB_ID}"
+  build_base="${BUILD_BASE:-${build_base}}"
   mkdir -p "${stage}" "${build_base}"
+  log "images: temporary build files in ${build_base}"
   log "images: building on one core into ${stage}"
   # In a Slurm job the allocation limits the cores, and core 0 may not be in it
   pin=(taskset -c 0)

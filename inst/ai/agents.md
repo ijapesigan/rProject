@@ -12,7 +12,7 @@ maintains (aims, data, notation, co-authors, open issues).
 - Name: `{{project}}`
 - Type: {{types}}
 - Private repository: {{private_github}} (primary: `send.sh` pushes here)
-- Overleaf mirror: {{private_overleaf}} (`none`: no mirror; a manuscript is shared through
+- Overleaf mirror: {{private_overleaf}} (`none`: no mirror; a manuscript is also shared through
   the share repository in `.setup/repo/share-github.md`, `share.sh`)
 - Public repository: {{public_github}} (`make auto` pushes here)
 - These come from `.setup/repo/` (private). `make verify` checks the private
