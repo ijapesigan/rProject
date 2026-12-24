@@ -15,8 +15,9 @@
 #              written again from the template with the pin it holds.
 #   <folder>   where the image file lives, an absolute path (for example
 #              /scratch/<user>/sif: a pinned image can be pulled again
-#              after a purge). Without it: the folder pull.sh names now,
-#              else ~/work/sif.
+#              after a purge). Without it: the folder pull.sh names now;
+#              for a new pin, /scratch/<user>/sif where /scratch/<user>
+#              exists (RP_SCRATCH), else ~/work/sif.
 # pull.sh is tracked: send it with the project's next change set.
 set -Eeuo pipefail
 
@@ -87,6 +88,8 @@ fi
     folder="$(sed -n 's/^SIF_DIR=\${SIF_DIR:-\(.*\)}$/\1/p' "${pull}" |
       head -n 1)"
   fi
+  scratch="${RP_SCRATCH:-/scratch/${USER}}"
+  [[ -n "${folder}" || ! -d "${scratch}" ]] || folder="${scratch}/sif"
   [[ -n "${folder}" ]] || folder='${HOME}/work/sif'
 }
 [[ -n "${image}" ]] || image="${old}"

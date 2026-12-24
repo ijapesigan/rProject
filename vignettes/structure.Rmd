@@ -348,7 +348,13 @@ A public image `ijapesigan/<name>` (Docker Hub, GHCR), built from
 its sif is a plain pull, `~/work/sif/<name>.sif`.
 
 **A project's own image.**
-A project that needs its own image declares it in `.sif/pull.sh`, which
+Every manuscript and talk freezes its image: it declares it in
+`.sif/pull.sh` (its own image, or a digest of `ijapesigan/docs`), keeps
+it until the pin is moved, and is built with it by hand and by the
+keyword builds alike (`release-run.sh` passes no image to a pinned
+project). The other types have no `pull.sh` and use the current
+`docs.sif`; `Conform()` (rule `sif-pin`) flags both mistakes. A new pin
+goes to `/scratch/<user>/sif` where that exists. `pull.sh`
 pins the published image by digest
 (`docker://<namespace>/<name>@sha256:<digest>`) and is tracked in the
 private repository; a tag is never a pin. The image file is named by the

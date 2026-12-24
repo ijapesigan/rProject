@@ -7,7 +7,9 @@
 #   bash .setup/scripts/release-run.sh <copy> <image> <output file>
 #
 #   <copy>         the project to build (a clone of its private repository)
-#   <image>        the Apptainer image (make.sh's SIF)
+#   <image>        the Apptainer image (make.sh's SIF). Not passed when the copy
+#                  pins its image (.sif/pull.sh with a digest, and a make.sh
+#                  that reads it): make.sh then uses the pinned image
 #   <output file>  the output of make.sh (the Slurm job's, or the run's)
 #   PUSH=0         make all only: nothing is pushed (make.sh's PUSH)
 #   CLEAN=1        make.sh's CLEAN (make clean, and the vignettes knitted again)
@@ -29,7 +31,7 @@
 set -Eeuo pipefail
 
 if [[ $# -ne 3 ]]; then
-  sed -n '6,17p' "$0" >&2
+  sed -n '6,19p' "$0" >&2
   exit 2
 fi
 copy="$(readlink -f "$1")"
@@ -48,7 +50,15 @@ if [[ ! -d "${copy}" || ! -f "${make_sh}" || ! -f "${image}" ]]; then
 fi
 
 before="$(git -C "${copy}" rev-parse HEAD 2> /dev/null || true)"
-export PROJECT="${copy}" SIF="${image}" PUSH="${PUSH:-1}"
+export PROJECT="${copy}" PUSH="${PUSH:-1}"
+# a pinned project (a manuscript, a talk) is built with its pinned image
+pin='docker://[A-Za-z0-9_./-]+@sha256:[0-9a-f]{64}'
+if grep -qE "${pin}" "${copy}/.sif/pull.sh" 2> /dev/null &&
+  grep -q -e '--file' "${make_sh}"; then
+  unset SIF
+else
+  export SIF="${image}"
+fi
 code=0
 if [[ "${BUILD:-}" != "host" ]] && command -v sbatch > /dev/null 2>&1; then
   read -r -a sbatch_args <<< "${SBATCH_ARGS:-}"

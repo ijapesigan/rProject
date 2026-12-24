@@ -60,6 +60,8 @@ a \verb{*-zzz-references.Rtex} outside rProject (rule \code{references-rtex}),
 the file names and one function per file (locked copies from
 \verb{.setup/r-dependencies/} and \verb{.setup/cpp/} are exempt),
 \code{lint_error <- FALSE}, the missing \code{rproject.lock},
+the image (rule \code{sif-pin}: a manuscript or a talk pins it by digest in
+\code{.sif/pull.sh}, the other types have no \code{pull.sh}),
 and \verb{.setup/repo/} (placeholder text, repository name, Overleaf URL).
 A \code{.gitignore} that Overleaf renamed to \code{gitignore} is accepted.
 A finding that the \code{reference} has too is not reported.

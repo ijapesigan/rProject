@@ -116,6 +116,19 @@ quota_block() {
   fi
 }
 
+# A manuscript or a talk pins its image by digest (rp sif-pin); an image built
+# in the project (.sif/build.sh) needs no pin.
+image_block() {
+  local type
+  type="$(project_type)"
+  [[ "${type}" == "man" || "${type}" == "talk" ]] || return 0
+  [[ ! -f .sif/build.sh ]] || return 0
+  if ! grep -qsE 'docker://[A-Za-z0-9_./-]+@sha256:[0-9a-f]{64}' .sif/pull.sh; then
+    echo "image: not pinned (.sif/pull.sh): show the digest, ask, then" \
+      "rp sif-pin $(basename "${project}")"
+  fi
+}
+
 handoff_text() {
   local text
   if [[ ! -f .setup/ai/handoff.md ]]; then
@@ -148,6 +161,7 @@ after="$(
   todo_block
   repositories_block
   quota_block
+  image_block
   papers_block
 )"
 

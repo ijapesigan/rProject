@@ -129,6 +129,10 @@ test_start() {
   has "${out}" "- first task"
   has "${out}" "an item"
   has "${out}" "no dashboard"
+  has "${out}" "image: not pinned (.sif/pull.sh)"
+  mkdir -p "${foo}/.sif"
+  echo "docker://ijapesigan/docs@sha256:$(printf 'a%.0s' {1..64})" > "${foo}/.sif/pull.sh"
+  hasnt "$(rp start)" "image: not pinned"
   hasnt "${out}" "HIDDEN"
   hasnt "${out}" "  .setup/scripts/send.sh"
 }
@@ -326,6 +330,11 @@ STUB
     fail "the image is not in the folder pull.sh names"
   out="$(rp sif-pin manFoo "ijapesigan/manbar@${b}")"
   has "${out}" "${base}/scratch/sif/manbar-bbbbbbbbbbbb.sif (not there yet)"
+  # a new pin goes to the scratch folder, where there is one
+  rm "${foo}/.sif/pull.sh"
+  out="$(RP_SCRATCH="${base}/scratch" rp sif-pin manFoo "ijapesigan/manbar@${a}")"
+  has "${out}" "pull.sh new"
+  has "${out}" "${base}/scratch/sif/manbar-aaaaaaaaaaaa.sif (there)"
   # SIF given wins; pull.sh and build.sh together stop
   out="$(SIF="${work}/sif/docs.sif" bash "${make}")"
   has "${out}" "ran: make all in docs.sif"
@@ -514,6 +523,11 @@ case "${MODE}" in
     git -c user.name=test -c user.email=test@example.com commit -q -m "Automated build."
     git -c user.name=test -c user.email=test@example.com tag -a v0.0.1 -m v0.0.1
     ;;
+  image)
+    # --file: a make.sh that reads the pin
+    echo "image ${SIF:-pinned}"
+    exit 0
+    ;;
   same)
     echo "nothing to commit, working tree clean"
     echo "make: *** [Makefile:297: auto] Error 1"
@@ -538,6 +552,14 @@ EOF
   res="$(MODE=broken bash "${run}" "${copy}" "${work}/sif/docs.sif" "${out}")" &&
     fail "a failed build passed"
   [[ "${res}" == "failed build" ]] || fail "failed build: ${res}"
+  # a pinned copy is built with its pinned image: SIF is not passed
+  PUSH=0 MODE=image bash "${run}" "${copy}" "${work}/sif/docs.sif" "${out}" > /dev/null
+  grep -q "image ${work}/sif/docs.sif" "${out}" || fail "not pinned: $(cat "${out}")"
+  mkdir -p "${copy}/.sif"
+  echo "docker://ijapesigan/docs@sha256:$(printf 'a%.0s' {1..64})" > "${copy}/.sif/pull.sh"
+  PUSH=0 MODE=image SIF=/other.sif bash "${run}" "${copy}" "${work}/sif/docs.sif" "${out}" > /dev/null
+  grep -q "image pinned" "${out}" || fail "pinned: $(cat "${out}")"
+  rm -r "${copy}/.sif"
   res="$(bash "${run}" "${copy}" "${base}/none.sif" "${out}")" && fail "no image passed"
   [[ "${res}" == "failed -" ]] || fail "no image: ${res}"
 }
