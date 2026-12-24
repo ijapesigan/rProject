@@ -16,6 +16,8 @@
 #' the file names and one function per file (locked copies from
 #' `.setup/r-dependencies/` and `.setup/cpp/` are exempt),
 #' `lint_error <- FALSE`, the missing `rproject.lock`,
+#' the image (rule `sif-pin`: a manuscript or a talk pins it by digest in
+#' `.sif/pull.sh`, the other types have no `pull.sh`),
 #' and `.setup/repo/` (placeholder text, repository name, Overleaf URL).
 #' A `.gitignore` that Overleaf renamed to `gitignore` is accepted.
 #' A finding that the `reference` has too is not reported.
