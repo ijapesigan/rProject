@@ -10,7 +10,9 @@
 #   --rebuild   publish a version equal to the public one (never a lower one)
 #   BUILD=host  run make.sh here instead of as a Slurm job
 #   DRY_RUN=1   make all only (make.sh's PUSH=0): no push
-#   SBATCH_ARGS the job's options (default "--account=open --partition=basic")
+#   SBATCH_ARGS the job's options (default "--partition=basic")
+#   SBATCH_ACCOUNT the job's account (slurm.sh has the default; the keyword
+#               takes "on <account>")
 #
 # Agents start it detached, as build-docs.sh. The log is
 # <work>/tmp/YYYY-MM-DD-build-rproject.log; the status file next to it says
@@ -45,7 +47,7 @@ if [[ "${1:-}" == "--rebuild" ]]; then
   shift
 fi
 if [[ $# -lt 1 ]]; then
-  sed -n '6,13p' "$0" >&2
+  sed -n '6,15p' "$0" >&2
   exit 2
 fi
 image="$1"
@@ -56,6 +58,8 @@ if [[ -d /scratch/ibp5092 ]]; then
 fi
 
 root="${BUILD_RPROJECT_ROOT}"
+# shellcheck source=.setup/scripts/slurm.sh
+source "${root}/.setup/scripts/slurm.sh"
 work="$(dirname "${root}")"
 dir="${work}/tmp/$(date +%Y-%m-%d)-build-rproject"
 log_file="${dir}.log"
@@ -162,7 +166,7 @@ log "private ${version}, public ${public_version}"
 # make.sh on the copy: make project, then make release (make all, the secret
 # scan, make auto). The one push is make auto's; DRY_RUN=1 is PUSH=0 (make all)
 out="${dir}.make.out"
-log "make.sh (output: ${out})"
+log "make.sh (output: ${out}; account: ${SBATCH_ACCOUNT})"
 push=1
 [[ "${dry_run}" == "1" ]] && push=0
 # strict: R CMD check stops the build on a note (Build(), rProject 0.0.123).
@@ -170,7 +174,7 @@ push=1
 # a push first, and its output is read before anything is published.
 run_make() {
   PUSH=$1 CPUS=4 MEM=16G RCMDCHECK_ERROR_ON=note NOT_CRAN=true \
-    SBATCH_ARGS="${SBATCH_ARGS:---account=open --partition=basic}" \
+    SBATCH_ARGS="${SBATCH_ARGS:---partition=basic}" \
     JOB_NAME=build-rproject RELEASE_RUN_ROOT="${root}" \
     bash "${root}/.setup/scripts/release-run.sh" "${copy}" "${image}" "$2"
 }

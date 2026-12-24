@@ -191,6 +191,10 @@ kept in \texttt{R}, so a block is reproducible and can be rerun alone.
 	\item Cap the elements running at once with \texttt{\%N} in \texttt{--array},
 	starting low on a new simulation.
 	\item Mail: \texttt{--mail-type=END,FAIL}, not \texttt{ALL}.
+	\item Account: never in the job script
+	(no \texttt{\#SBATCH --account}, no \texttt{-A}).
+	\texttt{sbatch} reads \texttt{SBATCH\_ACCOUNT},
+	and without it uses the default account.
 	\item Output and error files per element.
 	\item Keep temporary files on the node, and compress when a stage ends.
 	Summaries and compression also go through \texttt{sbatch}.

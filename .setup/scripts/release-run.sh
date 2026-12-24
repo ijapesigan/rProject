@@ -16,7 +16,8 @@
 #   BUILD=host     run make.sh here, not as a Slurm job
 #   JOB_NAME       the job's name (default: the folder's name)
 #   CPUS, MEM, TIME  the job's --cpus-per-task (1), --mem (4G), --time (06:00:00)
-#   SBATCH_ARGS    more sbatch options, e.g. "--account=open"
+#   SBATCH_ARGS    more sbatch options, e.g. "--partition=basic"
+#   SBATCH_ACCOUNT the job's account (slurm.sh has the default)
 #
 # make.sh is the copy's own .sim/make.sh; a copy without one gets rProject's
 # (inst/template/once/sim-make.sh). Where sbatch exists the run is a Slurm job
@@ -26,12 +27,14 @@
 #   pushed <sha> <tag or ->   make release committed and pushed
 #   skipped                   the export had nothing to commit
 #   built                     PUSH=0: make all passed
-#   failed <make target or ->
+#   failed <make target, "slurm", or ->   "slurm": the job did not run to
+#                             its end (cancelled, the account has no minutes,
+#                             out of time); the output file's last line says
 
 set -Eeuo pipefail
 
 if [[ $# -ne 3 ]]; then
-  sed -n '6,19p' "$0" >&2
+  sed -n '6,20p' "$0" >&2
   exit 2
 fi
 copy="$(readlink -f "$1")"
@@ -39,6 +42,8 @@ image="$2"
 out="$3"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 root="${RELEASE_RUN_ROOT:-${root}}"
+# shellcheck source=.setup/scripts/slurm.sh
+source "${root}/.setup/scripts/slurm.sh"
 
 make_sh="${copy}/.sim/make.sh"
 if [[ ! -f "${make_sh}" ]]; then
@@ -62,7 +67,8 @@ fi
 code=0
 if [[ "${BUILD:-}" != "host" ]] && command -v sbatch > /dev/null 2>&1; then
   read -r -a sbatch_args <<< "${SBATCH_ARGS:-}"
-  sbatch --wait --quiet --export=ALL --job-name="${JOB_NAME:-$(basename "${copy}")}" \
+  # a job that did not complete (cancelled, no minutes) is a failure
+  slurm_wait --export=ALL --job-name="${JOB_NAME:-$(basename "${copy}")}" \
     --cpus-per-task="${CPUS:-1}" --mem="${MEM:-4G}" --time="${TIME:-06:00:00}" \
     --output="${out}" --error="${out}" "${sbatch_args[@]}" "${make_sh}" \
     > /dev/null 2>&1 || code=$?
@@ -93,5 +99,13 @@ if [[ "${target}" == "auto" ]] &&
   echo "skipped"
   exit 0
 fi
+# the job itself: cancelled, an account without minutes, out of time
+case "${slurm_state}" in
+  "" | COMPLETED | FAILED) ;;
+  *)
+    echo "slurm: job ${slurm_job:--} ${slurm_state}" >> "${out}"
+    target="slurm"
+    ;;
+esac
 echo "failed ${target:--}"
 exit 1

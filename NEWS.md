@@ -1,3 +1,16 @@
+# rProject 0.0.132
+
+## Changed
+
+- The Slurm account is a variable. No script gives `sbatch` an account: `sbatch` reads `SBATCH_ACCOUNT`, and `.setup/scripts/slurm.sh` (new, sourced) is the one place that names the default, `open`. `SBATCH_ACCOUNT=<account>` in front of `build-docs.sh`, `build-rproject.sh`, `pub.sh`, `release-run.sh`, or `rp tmp-clean pack` changes it for one run, and the keywords take "on <account>" ("build rProject on <account>"). Each script logs its account.
+- `slurm_wait` (in `slurm.sh`) replaces `sbatch --wait` in `release-run.sh` and in the image step of `build-docs.sh`: a job counts only when Slurm reports `COMPLETED` (a job cancelled in the queue made "build docs" say `done` without an image), and a job that waits 10 minutes for a limit of the account (`AssocGrpBillingMinutes`: no minutes left) is cancelled and stops the run with the account's name. `release-run.sh` prints `failed slurm` for such a job.
+- `.sim/make.sh` (the template): the usage line no longer names an account.
+
+## Added
+
+- `make lint`, rule `sh-account` (`.LintShScript`): a script that names a Slurm account (`--account`, `sbatch -A`, `#SBATCH -A`).
+- Style guides 007 (shell) and 008 (simulation): no account in a script.
+
 # rProject 0.0.131
 
 ## Changed

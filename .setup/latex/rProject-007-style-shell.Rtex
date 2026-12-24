@@ -89,6 +89,9 @@ All checks in \texttt{make lint} are warnings.
 	A command that may fail on purpose is handled where it runs.
 	\item Quote every expansion, and use \texttt{"\$@"}.
 	\item Never hard-code a user's home or scratch folder in a template.
+	\item Never name a Slurm account in a script
+	(\texttt{--account}, \texttt{-A}, or \texttt{\#SBATCH --account}):
+	\texttt{sbatch} reads \texttt{SBATCH\_ACCOUNT}.
 	\item Check a path before \texttt{rm -rf}:
 	never build it from a variable that can be empty.
 	\item Scripts are shellcheck-clean; a disabled check says why.

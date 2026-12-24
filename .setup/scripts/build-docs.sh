@@ -29,7 +29,7 @@
 # Per project: the private repository is downloaded (Template() first when
 # the Makefile or make-project.R is missing), and its .sim/make.sh publishes it
 # (release-run.sh: make project, then make release; a Slurm job where sbatch
-# exists, SBATCH_ARGS default "--account=open"). This script has no git push
+# exists; SBATCH_ARGS has more options). This script has no git push
 # of its own, and Public() stops a push that would delete a workflow. The
 # image itself is built and published by the public repository's CI, which the
 # push starts. The script waits
@@ -40,7 +40,7 @@
 # a staging folder in <work>/tmp (temporary build files: the node's local disk
 # in a Slurm job, else <work>/tmp/apptainer; BUILD_BASE overrides); an image replaces the current one only if that one is not
 # in use (this node, or a Slurm job script of the user). Where sbatch exists,
-# the images build as a Slurm job (account open, 1 core, 16 GB, 12 h), which
+# the images build as a Slurm job (1 core, 16 GB, 12 h), which
 # this script waits for; BUILD=host builds them here instead.
 #
 # The script runs from a copy of itself in <work>/tmp, so an edit to this file
@@ -92,6 +92,9 @@ fi
 dry_run="${DRY_RUN:-0}"
 
 root="${BUILD_DOCS_ROOT}"
+# the account of every job (SBATCH_ACCOUNT), and slurm_wait
+# shellcheck source=.setup/scripts/slurm.sh
+source "${root}/.setup/scripts/slurm.sh"
 list="${root}/.setup/scripts/build-docs.txt"
 work="$(dirname "${root}")"
 # the Slurm job of the image step shares the run's folder and log
@@ -181,6 +184,7 @@ elif [[ -n "${first}" ]]; then
 fi
 log "projects: ${projects[*]:-(none: images only)}"
 log "downloads: ${dir}"
+log "account: ${SBATCH_ACCOUNT}"
 
 # GitHub over SSH: github.com, else the <owner> alias in ~/.ssh/config
 # (Roar has no default key). url.insteadOf is set for this script only.
@@ -269,7 +273,7 @@ for p in "${projects[@]}"; do
   [[ "${dry_run}" == "1" ]] && push=0
   since="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
   cd "${dir}"
-  result="$(PUSH=${push} JOB_NAME="${p}" SBATCH_ARGS="${SBATCH_ARGS:---account=open}" \
+  result="$(PUSH=${push} JOB_NAME="${p}" SBATCH_ARGS="${SBATCH_ARGS:-}" \
     RELEASE_RUN_ROOT="${root}" bash "${root}/.setup/scripts/release-run.sh" \
     "${dir}/${p}" "${image}" "${dir}.${p}.out")" ||
     fail "${p}: make.sh ${result} (see ${dir}.${p}.out)"
@@ -312,12 +316,13 @@ if [[ "${images}" == TRUE && "${dry_run}" != "1" && "${BUILD:-}" != "host" ]] &&
   [[ -z "${SLURM_JOB_ID:-}" ]] && command -v sbatch > /dev/null 2>&1 &&
   { [[ "${images_only}" == TRUE ]] ||
     grep -qx docker-docs < <(printf '%s\n' "${projects[@]}"); }; then
-  log "images: Slurm job (account open, 1 core, 16 GB, 12 h); waiting"
-  BUILD_DOCS_CHILD=1 BUILD_DOCS_DIR="${dir}" sbatch --wait --account=open --cpus-per-task=1 \
+  log "images: Slurm job (account ${SBATCH_ACCOUNT}, 1 core, 16 GB, 12 h); waiting"
+  BUILD_DOCS_CHILD=1 BUILD_DOCS_DIR="${dir}" slurm_wait --cpus-per-task=1 \
     --mem=16G --time=12:00:00 --job-name=build-docs-images \
     --output="${dir}.images-%j.out" --export=ALL \
     --wrap="bash ${BUILD_DOCS_COPY} --images-only ${image}" ||
-    fail "images: the Slurm job failed (see ${dir}.images-*.out)"
+    fail "images: Slurm job ${slurm_job:--} ${slurm_state} (see ${dir}.images-*.out)"
+  log "images: Slurm job ${slurm_job} ${slurm_state}"
   images=FALSE
   images_only_done=TRUE
 fi

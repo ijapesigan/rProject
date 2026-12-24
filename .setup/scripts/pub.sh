@@ -21,6 +21,8 @@
 #               jobs queued at once, and Slurm schedules them
 #   MEM         memory per job (default 4G); TIME (default 06:00:00)
 #   SBATCH_ARGS more sbatch options, e.g. "-p debug"
+#   SBATCH_ACCOUNT the jobs' account (slurm.sh has the default; the keyword
+#               takes "on <account>")
 #   IMAGE       the image (default ~/work/sif/docs.sif)
 #   SKIP        more projects to leave out (space-separated)
 #   FORCE=1     sif: build even while Slurm jobs of this user run
@@ -75,7 +77,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 if [[ $# -lt 1 ]]; then
-  sed -n '7,25p' "$0" >&2
+  sed -n '7,27p' "$0" >&2
   exit 2
 fi
 set_name="$1"
@@ -94,6 +96,8 @@ if [[ ${bib_only} -eq 1 && "${set_name}" != lib ]]; then
 fi
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck source=.setup/scripts/slurm.sh
+source "${root}/.setup/scripts/slurm.sh"
 work="$(dirname "${root}")"
 image="${IMAGE:-${HOME}/work/sif/docs.sif}"
 gh="$(command -v gh || echo "${HOME}/.local/bin/gh")"
@@ -154,7 +158,7 @@ trap 'reason="hangup"; exit 129' HUP
 trap 'reason="interrupted"; exit 130' INT
 trap 'reason="terminated"; exit 143' TERM
 echo "running $$ $(hostname) $(date '+%F %T')" > "${status_file}"
-log "pub ${set_name} (dry run ${dry_run}, CLEAN=${CLEAN:-1}, MAX=${MAX:-none})"
+log "pub ${set_name} (dry run ${dry_run}, CLEAN=${CLEAN:-1}, MAX=${MAX:-none}, account ${SBATCH_ACCOUNT})"
 
 [[ -x "${gh}" ]] || fail "gh not found"
 

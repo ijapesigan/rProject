@@ -7,7 +7,7 @@
 # Usage: bash .verify/.setup/scripts/rp tmp-clean            list (read-only)
 #        bash .verify/.setup/scripts/rp tmp-clean pack <list> pack the "pack"
 #          rows of a list (after the user's yes): tmp-pack.sh, a Slurm job
-#          where sbatch exists (SBATCH_ARGS, default "--account=open";
+#          where sbatch exists (SBATCH_ARGS; the account: slurm.sh;
 #          BUILD=host packs here instead)
 # A folder is kept when a handoff, an open spec, or a plan names it
 # ("tmp/<name>"), when its OWNER file has no date or a date that has not passed
@@ -20,6 +20,8 @@ set -Eeuo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=.setup/scripts/rp-common.sh
 source "${here}/rp-common.sh"
+# shellcheck source=.setup/scripts/slurm.sh
+source "${here}/slurm.sh"
 
 today="${RP_TODAY:-$(date +%F)}"
 days="${RP_TMP_DAYS:-14}"
@@ -40,10 +42,10 @@ if [[ "${1:-}" == "pack" ]]; then
   if [[ "${BUILD:-}" != "host" ]] && command -v sbatch > /dev/null 2>&1; then
     # the arguments of sbatch are words
     # shellcheck disable=SC2086
-    job="$(sbatch --parsable ${SBATCH_ARGS:---account=open} --cpus-per-task=1 \
+    job="$(sbatch --parsable ${SBATCH_ARGS:-} --cpus-per-task=1 \
       --mem=8G --time=12:00:00 --job-name=tmp-pack --output="${out}.out" \
       "${pack}" "${list}" "${out}.tsv")"
-    echo "tmp-clean: Slurm job ${job}; status: ${out}.tsv"
+    echo "tmp-clean: Slurm job ${job} (account ${SBATCH_ACCOUNT}); status: ${out}.tsv"
   else
     bash "${pack}" "${list}" "${out}.tsv"
   fi

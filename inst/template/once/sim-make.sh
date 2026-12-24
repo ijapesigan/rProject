@@ -15,7 +15,8 @@
 # Every project type (package, talk, lib, docker) has one.
 #
 # Usage (on the submit node, from .sim/):
-#   sbatch -A open make.sh                 # build and publish the project
+#   sbatch make.sh                         # build and publish the project
+#   SBATCH_ACCOUNT=<account> sbatch make.sh  # under another Slurm account
 #   PUSH=0 sbatch make.sh                  # make all only; nothing is pushed
 #   FRESH=1 sbatch make.sh                 # publish a fresh private clone
 #   CLEAN=1 sbatch make.sh                 # make clean first (a full rebuild)
