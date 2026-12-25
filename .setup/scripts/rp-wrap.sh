@@ -130,7 +130,11 @@ if [[ -n "${other}" ]] && ! grep -qxF "${handoff}" <<< "${changed}"; then
 fi
 
 write_sessions
-if ! grep -qF '.setup/notes/claude.txt' "${log}"; then
+# make log lists claude.txt only where the private repository tracks it
+if ! git -C .verify ls-files --error-unmatch .setup/notes/claude.txt \
+  > /dev/null 2>&1; then
+  echo "claude.txt stays local: the private repository does not track it"
+elif ! grep -qF '.setup/notes/claude.txt' "${log}"; then
   echo "claude.txt is not in the log: it goes with a later send"
 fi
 

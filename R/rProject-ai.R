@@ -35,6 +35,10 @@
 #' project, and the public GitHub repository) comes from `.setup/repo/`,
 #' which [Project()] creates when it is missing.
 #'
+#' The "Make targets" table of `AGENTS.md` lists only the targets of the
+#' project's `Makefile` (when there is none, of its type's template
+#' `Makefile`), and its `make all` row says what `all` runs for the type.
+#'
 #' The user chooses the Apptainer image and runs `apptainer exec`;
 #' the instructions tell agents not to pick an image.
 #'
@@ -150,7 +154,11 @@ AI <- function(path,
   agents <- c(
     header,
     "",
-    .AIFill(text = .AITemplate(file = "agents.md"), values = values)
+    .AITargets(
+      text = .AIFill(text = .AITemplate(file = "agents.md"), values = values),
+      path = path,
+      type = type
+    )
   )
   written <- c(
     .AIWrite(

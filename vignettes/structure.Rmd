@@ -165,6 +165,16 @@ Notes:
   the project's own: `make conform` does not compare their values, and the
   keyword builds (`release-run.sh`) use them unless `MEM` or `TIME` is
   given.
+- A simulation (a `man` project with `.sim/README.md`) also gets, once,
+  `.sim/sim-move.sh`, `.sim/sim-move-job.sh`, and `.sim/sim-split.sh`
+  (`inst/template/once/`); a `man` project that is not a simulation gets
+  none of them. The mover packs each
+  finished block of a simulation (`DONE`) from the fast tier (`SIM_OUTPUT`)
+  into one `.tar.gz` and a checksum list in the archive (`SIM_ARCHIVE`), as
+  one Slurm job after the array; `sim-split.sh` cuts a `.tar.gz` over 2 GB
+  into parts for an upload and joins them after a download. `Conform()` flags
+  a copy that differs (rule `sim-move`). The rules are in the simulation
+  style guide.
 - A build does not change its tools: `make project` installs the rProject
   of the lock, or keeps the one in `.library` when the project has no lock
   (it says when a newer one exists). `make upgrade` moves to the newest
@@ -276,7 +286,9 @@ knitr::kable(
    its Overleaf project as a mirror (the user pulls from GitHub in
    Overleaf, and pushes to GitHub right after editing there; the next
    pull, `verify.sh`, copies those files into the local copy where it did
-   not change them, and prints `O2G: <n> commits, <n> files`).
+   not change them, and prints `O2G: <n> commits, <n> files`; a file whose
+   local copy is an earlier version of the pushed one is behind, not
+   changed, and is copied too, `(<n> behind an earlier push)`).
 2. **Log.**
    Every change set (one push) has a log in
    `.setup/logs/YYYY-MM-DD-<topic>.md` (`make log`),

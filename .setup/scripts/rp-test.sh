@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Tests of rp start, rp papers, rp wrap, rp conform-all, rp tmp-clean, rp data, rp sif-pin, rp audit,
-# free_files_check, the cleanup of build-rproject.sh, the in-use check of build-docs.sh
+# the copy of a file behind an earlier push (verify.sh),
+# free_files_check, the cleanup of build-rproject.sh, the in-use check of build-docs.sh,
+# the mover and the split of a simulation (sim-move.sh, sim-move-job.sh, sim-split.sh)
 # (with the image block, the job block, and CLEAN_DATA=1 of .sim/make.sh), and release-run.sh on throwaway projects with local
 # git remotes: nothing reaches GitHub, and make is replaced by a stand-in.
-# The cases run at the same time, each in its own folder.
+# The cases run at the same time, each in its own folder, at most RP_TEST_JOBS at once.
 # Usage: bash .setup/scripts/rp test
+#   RP_TEST_JOBS  the number of cases that run at once (default 8)
 set -Eeuo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -162,6 +165,69 @@ test_start_o2g() {
     fail "the base is not the commit before the pull"
   out="$(rp start)"
   hasnt "${out}" "O2G"
+}
+# a push of the user that an earlier pull brought in without copying it
+# (a verify.sh without the copy step): .verify is already at the commit
+earlier_push() {
+  (
+    cd "${base}/first"
+    echo "old" > README.md
+    echo "y <- 1" > R/b.R
+    git add --all
+    git commit -q -m "Before"
+    echo "x <- 9" > R/a.R
+    echo "y <- 2" > R/b.R
+    echo "new" > README.md
+    echo "new" > .setup/scripts/send.sh
+    git add --all
+    git commit -q -m "Update on Overleaf"
+    git push -q "${remote}/manFoo.git" HEAD:refs/heads/main
+  )
+  echo "old" > README.md
+  echo "y <- 1" > R/b.R
+  git clone -q "${remote}/manFoo.git" .verify
+}
+# a file behind an earlier push is copied and counted, with no new commit
+test_verify_behind() {
+  local out
+  earlier_push
+  out="$(bash .setup/scripts/verify.sh)"
+  has "${out}" "O2G: 0 commits, 2 files (2 behind an earlier push)"
+  hasnt "${out}" "not copied"
+  [[ "$(cat R/a.R)" == "x <- 9" && "$(cat R/b.R)" == "y <- 2" ]] ||
+    fail "the files behind were not copied"
+  has "$(cat .setup/logs/index.md)" "| - | Update on Overleaf | pulled (not a send) |"
+  has "$(cat "${work}/tmp/"*-verify.log)" "behind R/a.R ("
+  hasnt "$(bash .setup/scripts/verify.sh)" "O2G"
+}
+# a file changed here (no earlier version of it), and one that the log of a
+# pending push names, are not copied
+test_verify_behind_changed() {
+  local out
+  earlier_push
+  echo "x <- 5" > R/a.R
+  printf '# log\n\n- R/b.R\n' > .setup/logs/2026-01-02-topic.md
+  echo "| 2026-01-02 | (pending) | 2026-01-02-topic.md | a change | |" \
+    >> .setup/logs/index.md
+  out="$(bash .setup/scripts/verify.sh)"
+  hasnt "${out}" "behind"
+  has "${out}" "O2G: not copied, changed here too (a send overwrites): R/b.R"
+  hasnt "${out}" "R/a.R"
+  [[ "$(cat R/a.R)" == "x <- 5" && "$(cat R/b.R)" == "y <- 1" ]] ||
+    fail "a file changed here was replaced"
+  hasnt "$(cat .setup/logs/index.md)" "Update on Overleaf"
+}
+# a generated file, a script make writes, and a file deleted here are left
+test_verify_behind_skipped() {
+  local out mine
+  earlier_push
+  rm R/a.R R/b.R
+  mine="$(cat .setup/scripts/send.sh)"
+  out="$(bash .setup/scripts/verify.sh)"
+  hasnt "${out}" "O2G"
+  [[ "$(cat README.md)" == "old" ]] || fail "a generated file was copied"
+  [[ "$(cat .setup/scripts/send.sh)" == "${mine}" ]] || fail "a script was copied"
+  [[ ! -e R/a.R && ! -e R/b.R ]] || fail "a file deleted here was restored"
 }
 # the status words: waiting is not open, and needs its "Waits for" line
 test_spec_status() {
@@ -513,6 +579,35 @@ test_wrap() {
 claude --resume new
 claude --resume old
 codex resume abc" ]] || fail "claude.txt: $(cat .setup/notes/claude.txt)"
+  # the private repository does not track claude.txt: wrap does not wait for it
+  has "${out}" "claude.txt stays local: the private repository does not track it"
+  hasnt "${out}" "a later send"
+  [[ ! -e .verify/.setup/notes/claude.txt ]] || fail "claude.txt was sent"
+}
+# the private repository tracks claude.txt: it is sent when the log lists it,
+# and otherwise goes with a later send
+test_wrap_tracked() {
+  local out
+  bash .setup/scripts/verify.sh > /dev/null
+  mkdir -p .verify/.setup/notes
+  echo "cd old" > .verify/.setup/notes/claude.txt
+  git -C .verify add --all
+  git -C .verify commit -q -m "the resume commands"
+  git -C .verify push -q origin HEAD:refs/heads/main
+  change
+  out="$(rp wrap topic 2>&1)"
+  has "${out}" "claude.txt is not in the log: it goes with a later send"
+  hasnt "${out}" "stays local"
+  has "${out}" "sent: "
+  echo "x <- 3" > R/a.R
+  echo "- third task" >> .setup/ai/handoff.md
+  echo "- .setup/notes/claude.txt" >> .setup/logs/2026-01-02-topic.md
+  echo "| 2026-01-02 | (pending) | 2026-01-02-topic.md | a fix-up | |" \
+    >> .setup/logs/index.md
+  out="$(rp wrap topic --fixup 2>&1)"
+  hasnt "${out}" "claude.txt is not in the log"
+  hasnt "${out}" "stays local"
+  has "$(cat .verify/.setup/notes/claude.txt)" "claude --resume new"
 }
 # a pull rewrites no file of the clone that did not change (on NFS, a rewritten
 # script that runs leaves a .nfs* file, and Send() stops), and rp removes its copy
@@ -893,6 +988,8 @@ EOF
 # stop under 100,000 free files
 test_free_files() {
   local out
+  # the inner shell expands $1
+  # shellcheck disable=SC2016
   local check=(bash -c 'source "$1" && free_files_check' _
     "${work}/rProject/.setup/scripts/rp-common.sh")
   quota() {
@@ -1011,26 +1108,206 @@ test_docs_in_use() {
   ! script_uses "(null)" docs.sif || fail "a job with no script counts"
 }
 
+# sim-move.sh: a block with DONE becomes one .tar.gz and a checksum list of its cells; a block
+# without DONE or with a marker stays; a corrupted copy is refused and its source stays; a second
+# run moves nothing; an archived block is never written again; the refusals
+test_sim_move() {
+  local out b sums
+  local move="${work}/rProject/inst/template/once/sim-move.sh"
+  local output="${base}/output" archive="${base}/archive" study="${base}/output/study"
+  local packed="${base}/archive/manFoo/study"
+  export SIM_PROJECT=manFoo SIM_TMP="${TMPDIR}" SIM_LOG_DIR="${work}/tmp"
+  unset SIM_OUTPUT SIM_ARCHIVE SIM_COPY
+  cells() {
+    find "${output}" -type f -name 'sim-*.Rds' | wc -l
+  }
+  for b in 1 2 3 4; do
+    mkdir -p "${study}/block-0000${b}"
+    printf 'cell %s a\n' "${b}" > "${study}/block-0000${b}/sim-0000${b}-00001.Rds"
+    printf 'cell %s b\n' "${b}" > "${study}/block-0000${b}/sim-0000${b}-00002.Rds"
+  done
+  # 1 and 4 are finished; 2 has no DONE; 3 has DONE and a marker
+  touch "${study}/block-00001/DONE" "${study}/block-00003/DONE" "${study}/block-00004/DONE"
+  touch "${study}/block-00001/tmp-half" "${study}/block-00003/sim-00003-00003.marker"
+  sums="$(cd "${study}/block-00001" && sha256sum sim-*.Rds)"
+  # the refusals: nothing is made or moved
+  out="$(bash "${move}")" && fail "ran with nothing set"
+  has "${out}" "sim-move: STOPPED: SIM_OUTPUT is not set"
+  out="$(SIM_OUTPUT="${output}" bash "${move}")" && fail "ran without SIM_ARCHIVE"
+  has "${out}" "sim-move: STOPPED: SIM_ARCHIVE is not set"
+  out="$(bash "${move}" "${output}" "${output}")" && fail "ran with one folder for both"
+  has "${out}" "the same folder"
+  out="$(bash "${move}" "${output}" "${output}/archive")" && fail "ran with a nested archive"
+  has "${out}" "inside each other"
+  [[ ! -e "${archive}" && ! -e "${output}/archive" ]] || fail "a refusal made a folder"
+  [[ "$(cells)" == "8" ]] || fail "a refusal moved a cell"
+  # a copy that arrives corrupted: nothing is accepted, and the source stays
+  # the script written here expands $1 and $2
+  # shellcheck disable=SC2016
+  printf '#!/usr/bin/env bash\ncp "$1" "$2"\n[[ "$2" != *.tar.gz ]] || echo x > "$2"\n' \
+    > "${base}/bin/badcp"
+  chmod +x "${base}/bin/badcp"
+  out="$(SIM_COPY=badcp bash "${move}" "${output}" "${archive}")" && fail "a bad copy passed"
+  has "${out}" "sim-move: manFoo: 0 moved, 0 already archived, 1 not done, 1 with a marker, 2 failed"
+  [[ "$(wc -l <<< "${out}")" == "1" ]] || fail "more than one line: ${out}"
+  [[ "$(cells)" == "8" && -f "${study}/block-00001/DONE" ]] || fail "a bad copy lost a source"
+  [[ -z "$(find "${packed}" -maxdepth 1 -type f)" ]] || fail "a bad copy was accepted"
+  # the move, with the settings from the environment
+  out="$(SIM_OUTPUT="${output}" SIM_ARCHIVE="${archive}" bash "${move}")" ||
+    fail "the move failed: ${out} $(tail -n 5 "${work}/tmp/"*-sim-move-manFoo.log)"
+  has "${out}" "sim-move: manFoo: 2 moved, 0 already archived, 1 not done, 1 with a marker, 0 failed"
+  [[ ! -e "${study}/block-00001" && ! -e "${study}/block-00004" ]] || fail "a moved block is still there"
+  [[ -d "${study}/block-00002" && -d "${study}/block-00003" && "$(cells)" == "4" ]] ||
+    fail "a block that is not finished was moved"
+  [[ "$(find "${packed}" -type f | wc -l)" == "4" && ! -e "${packed}/.incoming" ]] ||
+    fail "not two files a block: $(find "${packed}")"
+  # the list is the checksums of the cells as they were, and the .tar.gz holds those cells
+  [[ "$(cat "${packed}/block-00001.sha256")" == "${sums}" ]] || fail "the list is not the cells' checksums"
+  [[ "$(tar -tzf "${packed}/block-00001.tar.gz" | sort | tr '\n' ' ')" == \
+    "sim-00001-00001.Rds sim-00001-00002.Rds " ]] || fail "members: $(tar -tzf "${packed}/block-00001.tar.gz")"
+  mkdir "${base}/unpacked"
+  tar -xzf "${packed}/block-00001.tar.gz" -C "${base}/unpacked"
+  (cd "${base}/unpacked" && sha256sum --quiet -c "${packed}/block-00001.sha256") ||
+    fail "the unpacked cells do not match the list"
+  # a second run moves nothing and changes nothing
+  sums="$(cd "${packed}" && sha256sum block-*)"
+  out="$(bash "${move}" "${output}" "${archive}")" || fail "the second run failed: ${out}"
+  has "${out}" "sim-move: manFoo: 0 moved, 0 already archived, 1 not done, 1 with a marker, 0 failed"
+  [[ "$(cd "${packed}" && sha256sum block-*)" == "${sums}" ]] || fail "the second run changed the archive"
+  # a source left by a killed run: the same cells are deleted; other cells are a failure, and
+  # the archive and the source are both kept
+  mkdir "${study}/block-00001" "${study}/block-00004"
+  tar -xzf "${packed}/block-00001.tar.gz" -C "${study}/block-00001"
+  echo "other" > "${study}/block-00004/sim-00004-00001.Rds"
+  touch "${study}/block-00001/DONE" "${study}/block-00004/DONE"
+  out="$(bash "${move}" "${output}" "${archive}")" && fail "a block that differs passed"
+  has "${out}" "sim-move: manFoo: 0 moved, 1 already archived, 1 not done, 1 with a marker, 1 failed"
+  [[ ! -e "${study}/block-00001" && -f "${study}/block-00004/sim-00004-00001.Rds" ]] ||
+    fail "the sources of archived blocks are not as they should be"
+  [[ "$(cd "${packed}" && sha256sum block-*)" == "${sums}" ]] || fail "an archived block was written again"
+  # the marker goes and block 2 finishes: both move; a second run at the same time is refused
+  rm "${study}/block-00003/sim-00003-00003.marker" "${study}/block-00004/sim-00004-00001.Rds" \
+    "${study}/block-00004/DONE"
+  rmdir "${study}/block-00004"
+  touch "${study}/block-00002/DONE"
+  out="$(bash "${move}" "${output}" "${archive}")" || fail "the last run failed: ${out}"
+  has "${out}" "sim-move: manFoo: 2 moved"
+  exec 8> "${archive}/manFoo/.sim-move.lock"
+  flock -n 8
+  out="$(bash "${move}" "${output}" "${archive}")" && fail "ran while another run holds the lock"
+  has "${out}" "another sim-move runs"
+  exec 8>&-
+  [[ -z "$(find "${output}" -mindepth 1)" ]] || fail "left on the fast tier: $(find "${output}")"
+  [[ "$(find "${packed}" -type f | wc -l)" == "8" ]] || fail "not 8 files in the archive"
+  [[ -z "$(find "${TMPDIR}" -mindepth 1)" ]] || fail "files left in ${TMPDIR}"
+}
+# sim-split.sh: a file over the limit is split into parts with checksums and joins back byte for
+# byte; a file under the limit is left; a changed part is refused; nothing is deleted or replaced
+test_sim_split() {
+  local out sum
+  local split="${work}/rProject/inst/template/once/sim-split.sh"
+  local staging="${base}/staging" down="${base}/download"
+  mkdir -p "${staging}/study" "${down}"
+  head -c 10000 /dev/urandom > "${staging}/study/block-00001.tar.gz"
+  head -c 3000 /dev/urandom > "${staging}/study/block-00002.tar.gz"
+  echo "list" > "${staging}/study/block-00001.sha256"
+  sum="$(sha256sum < "${staging}/study/block-00001.tar.gz")"
+  export SIM_SPLIT_BYTES=4096
+  out="$(bash "${split}" split "${staging}")" || fail "split failed: ${out}"
+  has "${out}" "sim-split: split: 2 files, 1 split (3 parts), 0 already split, 0 failed"
+  [[ "$(find "${staging}" -name '*.part-*' | wc -l)" == "3" ]] || fail "not 3 parts"
+  [[ "$(stat -c %s "${staging}/study/block-00001.tar.gz.part-000")" == "4096" ]] || fail "a part is not 4096 bytes"
+  [[ "$(wc -l < "${staging}/study/block-00001.tar.gz.parts.sha256")" == "4" ]] || fail "not 4 checksums"
+  [[ "$(sha256sum < "${staging}/study/block-00001.tar.gz")" == "${sum}" ]] || fail "split changed the file"
+  out="$(bash "${split}" split "${staging}")" || fail "the second split failed: ${out}"
+  has "${out}" "0 split (0 parts), 1 already split, 0 failed"
+  # the download: the parts and their list, without the whole file
+  cp "${staging}/study/"*.part* "${down}/"
+  out="$(bash "${split}" join "${down}")" || fail "join failed: ${out}"
+  has "${out}" "sim-split: join: 1 joined, 0 already joined, 0 failed"
+  cmp "${down}/block-00001.tar.gz" "${staging}/study/block-00001.tar.gz" || fail "the joined file differs"
+  [[ "$(find "${down}" -type f | wc -l)" == "5" ]] || fail "join left files: $(ls "${down}")"
+  out="$(bash "${split}" join "${down}/block-00001.tar.gz.parts.sha256")" || fail "the second join failed"
+  has "${out}" "0 joined, 1 already joined, 0 failed"
+  # a changed part is refused, and no file is written; a file that differs is not replaced
+  rm "${down}/block-00001.tar.gz"
+  echo "x" >> "${down}/block-00001.tar.gz.part-001"
+  out="$(bash "${split}" join "${down}" 2>&1)" && fail "a changed part passed"
+  has "${out}" "sim-split: join: 0 joined, 0 already joined, 1 failed"
+  [[ ! -e "${down}/block-00001.tar.gz" ]] || fail "a file was joined from a changed part"
+  [[ "$(find "${down}" -type f | wc -l)" == "4" ]] || fail "a refused join left files: $(ls "${down}")"
+  echo "mine" > "${down}/block-00001.tar.gz"
+  out="$(bash "${split}" join "${down}" 2>&1)" && fail "a file that differs passed"
+  [[ "$(cat "${down}/block-00001.tar.gz")" == "mine" ]] || fail "join replaced a file"
+  out="$(SIM_SPLIT_BYTES=2GB bash "${split}" split "${staging}")" && fail "a limit that is no number passed"
+  has "${out}" "sim-split: STOPPED: SIM_SPLIT_BYTES"
+}
+# sim-move-job.sh: the Slurm job of the mover takes the project from the folder above .sim/, needs
+# SIM_ARCHIVE, and names no account
+test_sim_move_job() {
+  local out
+  local once="${work}/rProject/inst/template/once"
+  local output="${base}/output" archive="${base}/archive"
+  mkdir -p "${foo}/.sim" "${output}/block-00001"
+  cp "${once}/sim-move.sh" "${once}/sim-move-job.sh" "${foo}/.sim/"
+  echo "cell" > "${output}/block-00001/sim-00001-00001.Rds"
+  touch "${output}/block-00001/DONE"
+  export SIM_TMP="${TMPDIR}" SIM_LOG_DIR="${work}/tmp" SIM_OUTPUT="${output}"
+  unset SIM_ARCHIVE SIM_PROJECT SIM_COPY SLURM_SUBMIT_DIR
+  ! grep -qE -- '--account|^#SBATCH +-A' "${once}/sim-move-job.sh" || fail "the job names an account"
+  has "$(cat "${once}/sim-move-job.sh")" "#SBATCH --cpus-per-task=1"
+  cd "${foo}/.sim"
+  out="$(bash sim-move-job.sh)" && fail "ran without SIM_ARCHIVE"
+  has "${out}" "sim-move-job: STOPPED: SIM_ARCHIVE is not set"
+  [[ -f "${output}/block-00001/DONE" && ! -e "${archive}" ]] || fail "a refusal moved a block"
+  # submitted from the project folder or from .sim/
+  cd "${foo}"
+  out="$(SIM_ARCHIVE="${archive}" bash .sim/sim-move-job.sh)" || fail "the job failed: ${out}"
+  has "${out}" "sim-move: manFoo: 1 moved, 0 already archived, 0 not done, 0 with a marker, 0 failed"
+  [[ -f "${archive}/manFoo/block-00001.tar.gz" && -f "${archive}/manFoo/block-00001.sha256" ]] ||
+    fail "no packed block in ${archive}/manFoo"
+  [[ ! -e "${output}/block-00001" ]] || fail "the moved block is still there"
+  out="$(cd "${base}" && SIM_ARCHIVE="${archive}" bash "${foo}/.sim/sim-move-job.sh")" &&
+    fail "ran from a folder that is not the project"
+  has "${out}" "sim-move-job: STOPPED: submit from .sim/"
+}
+
 tests=()
 while read -r _ _ name; do
   [[ "${name}" != test_* ]] || tests+=("${name}")
 done < <(declare -F)
-pids=()
+# at most RP_TEST_JOBS cases at a time: all at once, git now and then cannot
+# fork on a submit node. A case that passes leaves a status file, since
+# wait -n does not say which case ended
+jobs_max="${RP_TEST_JOBS:-8}"
+[[ "${jobs_max}" =~ ^[1-9][0-9]*$ ]] || jobs_max=8
+running=0
 for name in "${tests[@]}"; do
+  if [[ ${running} -ge ${jobs_max} ]]; then
+    # the status of a case is read from its file below
+    wait -n || true
+    running=$((running - 1))
+  fi
   (
-    setup "${name}"
-    "${name}"
-  ) > "${top}/${name}.out" 2>&1 &
-  pids+=("$!")
+    # errexit must stay on in the case (no || here): a failed case ends this
+    # subshell, and leaves no status file
+    (
+      setup "${name}"
+      "${name}"
+    ) > "${top}/${name}.out" 2>&1
+    echo "0" > "${top}/${name}.status"
+  ) &
+  running=$((running + 1))
 done
+wait
 failed=0
-for i in "${!tests[@]}"; do
-  if wait "${pids[${i}]}"; then
-    echo "ok   ${tests[${i}]}"
+for name in "${tests[@]}"; do
+  if [[ "$(cat "${top}/${name}.status" 2> /dev/null || true)" == "0" ]]; then
+    echo "ok   ${name}"
   else
     failed=$((failed + 1))
-    echo "FAIL ${tests[${i}]}"
-    tail -n 15 "${top}/${tests[${i}]}.out"
+    echo "FAIL ${name}"
+    tail -n 15 "${top}/${name}.out"
   fi
 done
 echo "rp test: ${#tests[@]} tests, ${failed} failed"

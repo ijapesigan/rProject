@@ -68,6 +68,18 @@ lapply(
           object = paste0("Log: .setup/logs/", log) %in% lines
         )
         testthat::expect_true(object = "| (pending) | | |" %in% lines)
+        # the block of the commit message names its language (md-fence),
+        # and Send() reads it
+        block <- which(x = lines == "## Commit message") + 2L
+        testthat::expect_equal(object = lines[block], expected = "```text")
+        testthat::expect_equal(
+          object = lines[block + 1L],
+          expected = "rProject 9.9.9: a summary"
+        )
+        testthat::expect_equal(
+          object = .SendSubject(lines = lines, fixup = FALSE),
+          expected = "rProject 9.9.9: a summary"
+        )
         testthat::expect_true(
           object = "Spec: .setup/ai/specs/2026-01-01-topic.md" %in% lines
         )

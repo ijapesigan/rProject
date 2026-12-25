@@ -23,7 +23,7 @@
     "",
     "## Commit message",
     "",
-    "```",
+    "```text",
     summary,
     "",
     "- TODO",

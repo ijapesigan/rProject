@@ -40,9 +40,12 @@
   bad_github <- is.na(x = github) ||
     !grepl(pattern = "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$", x = github) ||
     grepl(pattern = "PLACEHOLDER|UNKNOWN", x = github)
-  bad_overleaf <- is.na(x = overleaf) || !grepl(
-    pattern = "^https://www\\.overleaf\\.com/project/[0-9a-f]{24}$",
-    x = overleaf
+  # "none": no Overleaf mirror, on purpose, as Verify() ("Repo info") reads
+  bad_overleaf <- !.RepoOverleafNone(info = info) && (
+    is.na(x = overleaf) || !grepl(
+      pattern = "^https://www\\.overleaf\\.com/project/[0-9a-f]{24}$",
+      x = overleaf
+    )
   )
   rows <- list(
     .ConformRow(

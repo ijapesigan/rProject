@@ -6,7 +6,9 @@
   # "Log: .setup/logs/" line: the user's push from Overleaf) changed since
   # `base`, and that the send replaces with a different version; one line
   # each. `base`: the commit before the session's first pull, which
-  # verify.sh keeps in <work>/tmp/verify/<project>.base
+  # verify.sh keeps in <work>/tmp/verify/<project>.base. A push older than
+  # `base` is found when the copy here is an older version of the file
+  # (.SendOverwrittenBase()); with no `base`, only those are found
   if (is.null(x = base)) {
     base_file <- file.path(
       dirname(path = path),
@@ -30,11 +32,11 @@
       )
     )
   ) > 0L
-  out <- character(length = 0L)
-  if (known) {
-    lines <- lapply(
-      X = files,
-      FUN = function(file) {
+  lines <- lapply(
+    X = files,
+    FUN = function(file) {
+      commits <- character(length = 0L)
+      if (known) {
         commits <- .VerifyGit(
           private = private,
           args = c(
@@ -47,26 +49,38 @@
             .ShellQuote(x = file)
           )
         )
-        theirs <- .VerifyGit(
-          private = private,
-          args = c(
-            "rev-parse",
-            "-q",
-            "--verify",
-            .ShellQuote(x = paste0("HEAD:", file))
+      }
+      theirs <- .VerifyGit(
+        private = private,
+        args = c(
+          "rev-parse",
+          "-q",
+          "--verify",
+          .ShellQuote(x = paste0("HEAD:", file))
+        )
+      )
+      mine <- .VerifyGit(
+        private = private,
+        args = c(
+          "hash-object",
+          "--no-filters",
+          "--",
+          .ShellQuote(x = file.path(path, file))
+        )
+      )
+      line <- character(length = 0L)
+      if (!identical(x = mine, y = theirs)) {
+        # a stale copy (an older version of the file): the user's commits
+        # after that version, whenever they were pushed
+        commits <- union(
+          x = commits,
+          y = .SendOverwrittenBase(
+            private = private,
+            file = file,
+            mine = mine
           )
         )
-        mine <- .VerifyGit(
-          private = private,
-          args = c(
-            "hash-object",
-            "--no-filters",
-            "--",
-            .ShellQuote(x = file.path(path, file))
-          )
-        )
-        line <- character(length = 0L)
-        if (length(x = commits) > 0L && !identical(x = mine, y = theirs)) {
+        if (length(x = commits) > 0L) {
           line <- paste0(
             "overwrites: ",
             file,
@@ -75,10 +89,9 @@
             ")"
           )
         }
-        line
       }
-    )
-    out <- as.character(x = unlist(x = lines))
-  }
-  out
+      line
+    }
+  )
+  as.character(x = unlist(x = lines))
 }

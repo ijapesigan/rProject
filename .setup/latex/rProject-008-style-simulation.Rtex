@@ -90,6 +90,12 @@ Existing simulations follow it when next reused.
 	\item \texttt{sim-compress.R} and \texttt{sim-compress.sh}: collect and compress results.
 	\item \texttt{sum-*.R} and \texttt{sum-*.sh}: summaries for the paper.
 	\item \texttt{monitor.sh}: progress, and the cells to check.
+	\item \texttt{sim-move.sh}, \texttt{sim-move-job.sh}, and \texttt{sim-split.sh}:
+	the mover of finished blocks, its SLURM job, and the split of a packed block for an upload.
+	The template writes the three once, only in a simulation
+	(a \texttt{man} project with \texttt{.sim/README.md}),
+	and \texttt{Conform()} flags a copy that differs:
+	do not edit them in a project.
 \end{itemize}
 
 The functions that do the work live in \texttt{R}, documented and tested;
@@ -149,13 +155,89 @@ Keep the product of attempts, tasks, and replications below the largest integer 
 
 \begin{itemize}
 	\item One file per cell, with the condition and replication in its name.
-	\item Resume by skipping files that exist.
+	\item Resume by skipping cells that are done:
+	the files that exist, and the cells of the archived blocks
+	(Section~\ref{sec:rProject-sim-tiers}).
 	\item Write to a temporary name and rename, so a killed job leaves no half file.
 	\item Save \texttt{.Rds} files with \texttt{xz}; every file stays under 50 MB,
 	and only summaries go to Overleaf.
 	\item \texttt{tryCatch()} prints the task and replication of a cell to check,
 	so that \texttt{monitor.sh} can list them.
 \end{itemize}
+
+\section{Tiers and the Archive}
+\label{sec:rProject-sim-tiers}
+
+A running study writes many small files,
+and a shared file system limits their number.
+Cells are written to a fast tier,
+and each finished block is packed into one file in an archive.
+
+\begin{enumerate}
+	\item Two settings, read from the environment in \texttt{sim-args.R}.
+	\texttt{SIM\_OUTPUT} is the fast tier, where cells are written while a study runs
+	(by default a folder of the project on the scratch file system).
+	\texttt{SIM\_ARCHIVE} is the archive of all projects, where packed blocks are staged.
+	A block is a folder, \texttt{<SIM\_OUTPUT>/<study>/block-00001},
+	with its cells, its markers, and \texttt{DONE}.
+	Packed, it is two files,
+	\texttt{<SIM\_ARCHIVE>/<project>/<study>/block-00001.tar.gz} and \texttt{block-00001.sha256}.
+	\item \texttt{DONE}.
+	A block writes the file \texttt{DONE}, under a temporary name and then renamed,
+	when every cell of its range has a file, reseeded and failed cells included.
+	It then ends: an array element packs nothing.
+	A block with a cell still to check writes no \texttt{DONE}.
+	\item The mover, \texttt{sim-move.sh}, is plain bash: no R and no image.
+	For each block with \texttt{DONE} and no marker,
+	it writes the SHA-256 checksum of each cell into the list, before any compression,
+	packs the cells as one \texttt{.tar.gz} on the node's local disk,
+	copies both to a folder \texttt{.incoming} of the archive,
+	unpacks the copy and checks every cell against the list,
+	renames the \texttt{.tar.gz} into place and then the list,
+	and only then deletes the block's folder.
+	The list is the mark that a block is archived.
+	One mover runs at a time for a project.
+	A failure leaves the block on the fast tier, and the next run tries again.
+	An archived block is never written again.
+	The mover stops when one of the two settings is not set,
+	when they name the same folder, or when one folder is inside the other.
+	It uploads nothing, and it touches no file to defeat a purge.
+	\item The mover runs after the array only, as one SLURM job on one core:
+	\texttt{sbatch --dependency=afterany:<array job> sim-move-job.sh}.
+	Agents never run the mover on real output; they give the user the command.
+	\item Resume.
+	A cell is done when its file is on the fast tier,
+	or its name is in a checksum list of the archive.
+	The functions that list the missing cells read the lists, never the \texttt{.tar.gz} files.
+	\texttt{monitor.sh} reports the cells on the fast tier, the blocks archived, and the blocks missing.
+	\item Compress and summaries.
+	The compress step reads cells from both places.
+	It unpacks one archived block at a time on the node's local disk
+	(\texttt{mktemp -d}, with a \texttt{trap} to remove it).
+	Only summaries go to the project.
+	\item Without \texttt{SIM\_ARCHIVE}, cells stay on the fast tier and nothing is moved.
+	The seed of a cell does not depend on the settings,
+	so the summaries are the same with the archive and without it.
+	\item File counts.
+	The live files are at most the blocks running or waiting for the mover,
+	times the replications per block plus two.
+	An archived block is two files.
+	\texttt{sim.sh} stops before R starts
+	when the fast tier has fewer free files than the array can write.
+	The study's \texttt{README.md} states its worst case.
+	\item Uploads.
+	The archive is a staging place, not the final copy:
+	the final copy is a separate, explicit step for each study.
+	A block may be any size, and an upload may have a limit (a release asset stops at 2~GB).
+	Before an upload, \texttt{sim-split.sh split} cuts each \texttt{.tar.gz} over the limit into parts,
+	and writes the checksum of each part and of the whole file.
+	After a download, \texttt{sim-split.sh join} checks each part, joins them,
+	and checks the whole file.
+	Neither deletes a file.
+	\item A study that is not for a paper keeps its summaries only.
+	Its packed blocks stay in the staging place until the purge,
+	and its \texttt{README.md} says so.
+\end{enumerate}
 
 \section{SLURM}
 
@@ -211,7 +293,8 @@ kept in \texttt{R}, so a block is reproducible and can be rerun alone.
 	and without it uses the default account.
 	\item Output and error files per element.
 	\item Keep temporary files on the node, and compress when a stage ends.
-	Summaries and compression also go through \texttt{sbatch}.
+	Summaries, compression, and the mover also go through \texttt{sbatch}.
+	Finished blocks leave the fast tier (Section~\ref{sec:rProject-sim-tiers}).
 \end{itemize}
 
 \subsection{When to Use GNU Parallel}

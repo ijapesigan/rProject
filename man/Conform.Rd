@@ -62,6 +62,9 @@ the file names and one function per file (locked copies from
 \code{lint_error <- FALSE}, the missing \code{rproject.lock},
 the image (rule \code{sif-pin}: a manuscript or a talk pins it by digest in
 \code{.sif/pull.sh}, the other types have no \code{pull.sh}),
+the mover of a simulation, its Slurm job, and the split (rule
+\code{sim-move}: \code{.sim/sim-move.sh}, \code{sim-move-job.sh}, and \code{sim-split.sh}
+are the template's, written once in a \code{man} project),
 a file of \verb{.setup/data-analysis/} or \verb{.setup/data-process/} that is not
 a script and is outside \verb{results/} (rule \code{results-folder}: generated
 files belong in \verb{results/}; \verb{not-run/} is left alone),

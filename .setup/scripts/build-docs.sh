@@ -437,7 +437,15 @@ if [[ "${images}" == TRUE && "${dry_run}" != "1" ]] &&
       log "images: ${f} is in use (${why}); the new one stays in ${stage}"
       built+=" ${f}:staged"
     else
-      mv -f "${stage}/${f}" "${sif_dir}/${f}"
+      # the staging folder is on another file system, where mv is a copy: a
+      # job that starts meanwhile would read half an image. Copy under another
+      # name next to the image, then rename (one step, on one file system)
+      if ! cp -f "${stage}/${f}" "${sif_dir}/.${f}.new.$$"; then
+        rm -f "${sif_dir}/.${f}.new.$$"
+        fail "images: ${f} could not be copied to ${sif_dir} (staging kept: ${stage})"
+      fi
+      mv -f "${sif_dir}/.${f}.new.$$" "${sif_dir}/${f}"
+      rm -f "${stage}/${f}"
       log "images: ${f} replaced"
       built+=" ${f}:replaced"
     fi

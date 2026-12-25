@@ -1,6 +1,7 @@
 .TemplateOnce <- function(path,
                           root,
-                          check) {
+                          check,
+                          type = NULL) {
   # the test helper and the smoke test: written once, when missing, and the
   # project's after that; only in a package with unit tests
   tests <- file.path(path, "tests", "testthat")
@@ -53,8 +54,24 @@
   # missing (regular files in Overleaf, since the script runs before make;
   # a simulation keeps its own .gitignore); Conform() flags a make.sh that
   # differs
+  # a simulation (a "man" project with .sim/README.md, the house mark of a
+  # simulation) also gets the mover (sim-move.sh), its Slurm job
+  # (sim-move-job.sh), and the split of a packed block for an upload
+  # (sim-split.sh): Conform() flags a copy that differs (sim-move); a "man"
+  # project that is not a simulation gets none of the three
   sim <- file.path(path, ".sim")
   once <- c("make.sh" = "sim-make.sh", ".gitignore" = "sim-gitignore")
+  if (
+    identical(x = type, y = "man") &&
+      file.exists(file.path(sim, "README.md"))
+  ) {
+    once <- c(
+      once,
+      "sim-move.sh" = "sim-move.sh",
+      "sim-move-job.sh" = "sim-move-job.sh",
+      "sim-split.sh" = "sim-split.sh"
+    )
+  }
   for (file in names(x = once)) {
     if (!file.exists(file.path(sim, file))) {
       written <- c(written, file.path(".sim", file))
@@ -64,7 +81,7 @@
           from = file.path(root, "once", once[[file]]),
           to = file.path(sim, file)
         )
-        if (file == "make.sh") {
+        if (endsWith(x = file, suffix = ".sh")) {
           Sys.chmod(paths = file.path(sim, file), mode = "0755")
         }
       }

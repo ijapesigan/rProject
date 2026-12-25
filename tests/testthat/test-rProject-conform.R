@@ -308,6 +308,35 @@ lapply(
         )
         repos <- .TestConformRows(path = root, rule = "repo")
         testthat::expect_equal(object = nrow(x = repos), expected = 2L)
+        # "none" (no Overleaf mirror), with and without a final newline, is
+        # accepted, as Verify() accepts it; any other word is not
+        writeLines(
+          text = "none",
+          con = file.path(repo, "private-overleaf.md")
+        )
+        repos <- .TestConformRows(path = root, rule = "repo")
+        testthat::expect_equal(
+          object = repos$file,
+          expected = ".setup/repo/private-github.md"
+        )
+        cat("none", file = file.path(repo, "private-overleaf.md"))
+        repos <- .TestConformRows(path = root, rule = "repo")
+        testthat::expect_equal(
+          object = repos$file,
+          expected = ".setup/repo/private-github.md"
+        )
+        testthat::expect_true(
+          object = .RepoOverleafNone(info = .RepoInfo(path = root))
+        )
+        writeLines(
+          text = "None yet",
+          con = file.path(repo, "private-overleaf.md")
+        )
+        repos <- .TestConformRows(path = root, rule = "repo")
+        testthat::expect_equal(object = nrow(x = repos), expected = 2L)
+        testthat::expect_false(
+          object = .RepoOverleafNone(info = .RepoInfo(path = root))
+        )
         unlink(
           x = file.path(repo, c("private-github.md", "private-overleaf.md"))
         )

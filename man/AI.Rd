@@ -58,6 +58,10 @@ Where the project lives (the private GitHub repository, the Overleaf
 project, and the public GitHub repository) comes from \verb{.setup/repo/},
 which \code{\link[=Project]{Project()}} creates when it is missing.
 
+The "Make targets" table of \code{AGENTS.md} lists only the targets of the
+project's \code{Makefile} (when there is none, of its type's template
+\code{Makefile}), and its \verb{make all} row says what \code{all} runs for the type.
+
 The user chooses the Apptainer image and runs \verb{apptainer exec};
 the instructions tell agents not to pick an image.
 }
