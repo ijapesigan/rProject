@@ -9,7 +9,7 @@ locally: `latexmk -f` would otherwise leave a stub PDF and succeed.
 ## Usage
 
 ``` r
-LatexCompile(path, clean = FALSE)
+LatexCompile(path, clean = FALSE, file = NULL)
 ```
 
 ## Arguments
@@ -21,6 +21,11 @@ LatexCompile(path, clean = FALSE)
 - clean:
 
   Logical. Clean `latexmk` output except `*.pdf`
+
+- file:
+
+  Character string or `NULL`. One document (its name without the
+  extension); `NULL` for all.
 
 ## Value
 

@@ -17,6 +17,9 @@ the file names and one function per file (locked copies from
 lint_error &amp;lt;- FALSE, the missing rproject.lock,
 the image (rule sif-pin: a manuscript or a talk pins it by digest in
 .sif/pull.sh, the other types have no pull.sh),
+a file of .setup/data-analysis/ or .setup/data-process/ that is not
+a script and is outside results/ (rule results-folder: generated
+files belong in results/; not-run/ is left alone),
 and .setup/repo/ (placeholder text, repository name, Overleaf URL).
 A .gitignore that Overleaf renamed to gitignore is accepted.
 A finding that the reference has too is not reported."><meta property="og:description" content="Compares a project with the rProject standard and returns what differs
@@ -37,6 +40,9 @@ the file names and one function per file (locked copies from
 lint_error &amp;lt;- FALSE, the missing rproject.lock,
 the image (rule sif-pin: a manuscript or a talk pins it by digest in
 .sif/pull.sh, the other types have no pull.sh),
+a file of .setup/data-analysis/ or .setup/data-process/ that is not
+a script and is outside results/ (rule results-folder: generated
+files belong in results/; not-run/ is left alone),
 and .setup/repo/ (placeholder text, repository name, Overleaf URL).
 A .gitignore that Overleaf renamed to gitignore is accepted.
 A finding that the reference has too is not reported."></head><body>
@@ -47,7 +53,7 @@ A finding that the reference has too is not reported."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.134</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.143</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,6 +106,9 @@ the file names and one function per file (locked copies from
 <code>lint_error &lt;- FALSE</code>, the missing <code>rproject.lock</code>,
 the image (rule <code>sif-pin</code>: a manuscript or a talk pins it by digest in
 <code>.sif/pull.sh</code>, the other types have no <code>pull.sh</code>),
+a file of <code>.setup/data-analysis/</code> or <code>.setup/data-process/</code> that is not
+a script and is outside <code>results/</code> (rule <code>results-folder</code>: generated
+files belong in <code>results/</code>; <code>not-run/</code> is left alone),
 and <code>.setup/repo/</code> (placeholder text, repository name, Overleaf URL).
 A <code>.gitignore</code> that Overleaf renamed to <code>gitignore</code> is accepted.
 A finding that the <code>reference</code> has too is not reported.</p>

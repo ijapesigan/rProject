@@ -5,7 +5,11 @@ and prints one table of findings: file, line, rule, message, and level.
 The R and C++ checks are warnings until a project sets
 `lint_error <- TRUE` in `.setup/scripts/project.R`: then they stop
 `make lint`. The LaTeX and Markdown checks are always warnings. Talks
-(project type `talk`) run the rules kept in talks only.
+(project type `talk`) run the rules kept in talks only. Where the public
+CI lints (project types `cran`, `rProject`, `man`, and `talk`), any
+`lintr` finding stops `make lint`, as it fails the CI job; findings in
+locked copies of another library are only counted.
+`LINTR_ERROR_ON_LINT=false` switches this off.
 
 ## Usage
 

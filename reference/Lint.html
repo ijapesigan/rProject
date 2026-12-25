@@ -4,12 +4,20 @@ and prints one table of findings: file, line, rule, message, and level.
 The R and C++ checks are warnings until a project sets
 lint_error &amp;lt;- TRUE in .setup/scripts/project.R: then they stop
 make lint. The LaTeX and Markdown checks are always warnings. Talks
-(project type talk) run the rules kept in talks only."><meta property="og:description" content="Runs lintr on the R code, then the house checks of the style guides,
+(project type talk) run the rules kept in talks only.
+Where the public CI lints (project types cran, rProject, man, and
+talk), any lintr finding stops make lint, as it fails the CI job;
+findings in locked copies of another library are only counted.
+LINTR_ERROR_ON_LINT=false switches this off."><meta property="og:description" content="Runs lintr on the R code, then the house checks of the style guides,
 and prints one table of findings: file, line, rule, message, and level.
 The R and C++ checks are warnings until a project sets
 lint_error &amp;lt;- TRUE in .setup/scripts/project.R: then they stop
 make lint. The LaTeX and Markdown checks are always warnings. Talks
-(project type talk) run the rules kept in talks only."></head><body>
+(project type talk) run the rules kept in talks only.
+Where the public CI lints (project types cran, rProject, man, and
+talk), any lintr finding stops make lint, as it fails the CI job;
+findings in locked copies of another library are only counted.
+LINTR_ERROR_ON_LINT=false switches this off."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +25,7 @@ make lint. The LaTeX and Markdown checks are always warnings. Talks
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.134</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.143</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +65,11 @@ and prints one table of findings: file, line, rule, message, and level.
 The R and C++ checks are warnings until a project sets
 <code>lint_error &lt;- TRUE</code> in <code>.setup/scripts/project.R</code>: then they stop
 <code>make lint</code>. The LaTeX and Markdown checks are always warnings. Talks
-(project type <code>talk</code>) run the rules kept in talks only.</p>
+(project type <code>talk</code>) run the rules kept in talks only.
+Where the public CI lints (project types <code>cran</code>, <code>rProject</code>, <code>man</code>, and
+<code>talk</code>), any <code>lintr</code> finding stops <code>make lint</code>, as it fails the CI job;
+findings in locked copies of another library are only counted.
+<code>LINTR_ERROR_ON_LINT=false</code> switches this off.</p>
     </div>
 
     <div class="section level2">

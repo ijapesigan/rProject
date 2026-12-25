@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.134</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.143</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-25 00:13:09</h4>
+            <h4 data-toc-skip class="date">2026-12-25 19:27:34</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -89,9 +89,9 @@ example <code>type &lt;- "cran"</code>. Each type uses a few sets of
 template files (<code>inst/template/&lt;set&gt;/</code>).</p>
 <table class="table">
 <colgroup>
-<col width="6%">
-<col width="22%">
-<col width="70%">
+<col width="4%">
+<col width="15%">
+<col width="80%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">type</th>
@@ -148,12 +148,15 @@ grant-<sponsor></sponsor></topic></mechanism></sponsor>
 <td align="left">infra</td>
 <td align="left">common, infra</td>
 <td align="left">machines, dotfiles, and tools without an R package
-(home-*), private: the shared layer only</td>
+(home-*), private: the shared layer only (no LaTeX preamble, knitr
+scripts, load.R, or texHelper)</td>
 </tr>
 <tr class="even">
 <td align="left">docker</td>
-<td align="left">docker</td>
-<td align="left">container images (docker-*)</td>
+<td align="left">common, docker</td>
+<td align="left">container images (docker-*): the shared layer (no LaTeX
+preamble, knitr scripts, load.R, texHelper, or image-lock.sh) and the
+image’s own Makefile, workflows, and scripts/</td>
 </tr>
 <tr class="odd">
 <td align="left">review</td>
@@ -176,13 +179,13 @@ that are missing or not standard for its type. The last column names an
 example: a file in rProject, or a project that is the reference for that
 folder. The examples stay in rProject; <code>make project</code> does
 not copy them.</p>
-<table style="width:99%;" class="table">
+<table class="table">
 <colgroup>
 <col width="7%">
-<col width="18%">
+<col width="19%">
 <col width="2%">
 <col width="2%">
-<col width="53%">
+<col width="52%">
 <col width="16%">
 </colgroup>
 <thead><tr class="header">
@@ -301,8 +304,8 @@ uploaded)</td>
 </tr>
 <tr class="even">
 <td align="left"><code>detritus/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize,
+grant</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">LaTeX by-products (the <code>.tex</code> knitted from
@@ -312,7 +315,7 @@ infra</td>
 <tr class="odd">
 <td align="left"><code>.library/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra, review</td>
+infra, docker, review</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">the project’s R library (local only)</td>
@@ -376,7 +379,8 @@ make scripts</td>
 <td align="left">yes</td>
 <td align="left"></td>
 <td align="left">where the project lives: private and public repository,
-Overleaf project</td>
+Overleaf project; <code>local-only.tsv</code> (what is only on the
+machine on purpose, and where its real copy is)</td>
 <td align="left"></td>
 </tr>
 <tr class="odd">
@@ -434,7 +438,7 @@ infra, docker</td>
 <tr class="even">
 <td align="left"><code>.setup/latex/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra, review</td>
+review</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">LaTeX sources (<code>.Rtex</code>),
@@ -446,8 +450,8 @@ generated</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/latex/clean/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize,
+grant</td>
 <td align="left">yes</td>
 <td align="left"></td>
 <td align="left">clean copies of the LaTeX documents with tracked
@@ -466,8 +470,8 @@ the tracked PDF, and a zip</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/load/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize,
+grant</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">
@@ -522,8 +526,8 @@ and Quarto</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>.setup/r-miscellaneous/</code></td>
-<td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra</td>
+<td align="left">rProject, cran, man, lib, talk, cv, organize,
+grant</td>
 <td align="left"></td>
 <td align="left">yes</td>
 <td align="left">helpers that are not part of the package (for example
@@ -767,11 +771,46 @@ on the public CI. The private repository holds every private input they
 read (<code>.setup/data-private/</code> and the intermediate files a
 later script reads, each under 50 MB, compressed); a script without one
 reports it with <code><a href="https://rdrr.io/r/base/message.html" class="external-link">message()</a></code> and returns, never an error.
-<code>.sim/make.sh</code>: <code>CLEAN=1</code> also knits every
-precompiled vignette again; <code>CLEAN_DATA=1</code> removes the
-scripts’ outputs (<code>*.Rds</code>, and <code>data/*.rda</code> when a
-script builds them), so <code>make all</code> reruns every analysis.
-Rules in the R style guide (Data Scripts).</li>
+<code>.sim/make.sh</code>: <code>CLEAN=1</code> (a clean build) rebuilds
+the package, the documents, and the sites, and also knits every
+precompiled vignette again; it keeps the saved results, so no model is
+fitted again. <code>CLEAN_DATA=1</code> removes the scripts’ outputs
+(everything in a <code>results/</code> folder, every <code>*.Rds</code>
+outside it, and <code>data/*.rda</code> when a script builds them), so
+<code>make all</code> reruns every analysis; the job lists the removed
+files in <code>tmp/</code> next to the project and, at its end, names
+those that no script wrote again. The job’s first lines (“This job:”)
+say what it rebuilds, what it keeps, and whether it publishes.</li>
+<li>The lines <code>#SBATCH --mem</code> and <code>#SBATCH --time</code>
+of <code>.sim/make.sh</code> are the project’s own:
+<code>make conform</code> does not compare their values, and the keyword
+builds (<code>release-run.sh</code>) use them unless <code>MEM</code> or
+<code>TIME</code> is given.</li>
+<li>A build does not change its tools: <code>make project</code>
+installs the rProject of the lock, or keeps the one in
+<code>.library</code> when the project has no lock (it says when a newer
+one exists). <code>make upgrade</code> moves to the newest and writes
+its commit and version to the lock when there is one. A publish
+(<code>.sim/make.sh</code> without <code>PUSH=0</code>) runs
+<code>make upgrade</code> first. Each run prints
+<code>rProject &lt;old&gt; -&gt; &lt;new&gt;</code> or
+<code>rProject &lt;version&gt; (unchanged)</code>, and the job repeats
+it at its end.</li>
+<li>Generated files of the data scripts go in <code>results/</code> of
+the stage (<code>.setup/data-analysis/results/</code>,
+<code>.setup/data-process/results/</code>); everything outside it is a
+source. <code>make conform</code> names a file outside
+<code>results/</code> that is not a script (rule
+<code>results-folder</code>).</li>
+<li>A folder named <code>not-run/</code>, at any depth in
+<code>.setup/data-analysis/</code> or <code>.setup/data-process/</code>,
+is left alone: <code><a href="../reference/DataAnalysis.html">DataAnalysis()</a></code> and
+<code><a href="../reference/DataProcess.html">DataProcess()</a></code> do not source its scripts (they report how
+many), and <code>clean = TRUE</code> and <code>CLEAN_DATA=1</code> do
+not remove its files. Keep there a script that belongs to the project
+but is not part of the build. It is public unless the project’s
+<code>.gitignore</code> lists the folder. Rules in the R style guide
+(Data Scripts).</li>
 </ul>
 </div>
 <div class="section level2">
@@ -1184,10 +1223,11 @@ one)</td>
 <code>make release</code> runs <code>make all</code>, the secret scan,
 and <code>make auto</code>, and stops at the first failure. A public
 repository is pushed only by the project’s <code>.sim/make.sh</code>,
-which runs <code>make project</code> and then <code>make release</code>;
-the scripts that publish several projects (<code>pub.sh</code>,
-<code>build-docs.sh</code>, <code>build-rproject.sh</code>) run it for
-each and have no push of their own.</p>
+which runs <code>make upgrade</code> (the newest rProject) and then
+<code>make release</code>; the scripts that publish several projects
+(<code>pub.sh</code>, <code>build-docs.sh</code>,
+<code>build-rproject.sh</code>) run it for each and have no push of
+their own.</p>
 </div>
 <div class="section level2">
 <h2 id="reproducible-builds">Reproducible builds<a class="anchor" aria-label="anchor" href="#reproducible-builds"></a>
@@ -1247,8 +1287,8 @@ a package the image has adds it to the image.</li>
 <li>
 <code>make project</code> says when a newer rProject exists, or when
 the running sif is not the image in the lock; <code>make upgrade</code>
-moves forward, and the next <code>make auto</code> records the running
-image.</li>
+moves forward (it writes the new rProject to the lock), and the next
+<code>make auto</code> records the running image.</li>
 <li>Before installing an rProject, <code>make project</code> checks that
 the image provides its imports; otherwise it stops (“rebuild
 docs.sif”).</li>
@@ -1361,6 +1401,29 @@ images</td>
 <td>build and publish rProject from a verified private push</td>
 </tr>
 <tr class="even">
+<td>“data put <project><path> …”</path></project>
+</td>
+<td>upload large files as release assets of the project’s private data
+repository (<code>rp data put</code>; “data get” and “data status”
+read)</td>
+</tr>
+<tr class="odd">
+<td>“audit <project>”</project>
+</td>
+<td>is the private repository enough to continue the project: each file
+against the pushed state (<code>rp audit</code>; <code>all</code> for
+every project; <code>--write</code> proposes rows of
+<code>.setup/repo/local-only.tsv</code>)</td>
+</tr>
+<tr class="even">
+<td>“clean build”</td>
+<td>
+<code>CLEAN=1</code> of <code>.sim/make.sh</code>: rebuild the
+package, documents, and sites; saved results are kept. “clean results”,
+“refit”, or “from scratch”: <code>CLEAN=1 CLEAN_DATA=1</code>, every
+data script runs again. On “clean” alone, the agent asks which</td>
+</tr>
+<tr class="odd">
 <td>“on <account>”</account>
 </td>
 <td>after a keyword that submits Slurm jobs (“build rProject on
@@ -1369,56 +1432,56 @@ images</td>
 <code>slurm.sh</code></account>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“CI <project>”</project>
 </td>
 <td>wait for the last push’s runs and read the failed logs</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“rollout <set><target>”</target></set>
 </td>
 <td>run a make target across projects, stopping at the first
 failure</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“sim status <project>”</project>
 </td>
 <td>count a simulation’s jobs against its design</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“status <set>”</set>
 </td>
 <td>report each project’s private and public version, tag, and flags
 (<code>make status</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“build lib”</td>
 <td>publish the lib-* libraries, then rebuild <code>bib.bib</code> on
 rProject’s <code>main</code> and <code>latex</code> branches from
 them</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“pub <set>”</set>
 </td>
 <td>publish a set’s changed projects from their private repositories, on
 the local machine (<code>pub.sh</code>, which runs each project’s
 <code>.sim/make.sh</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“lib inbox”</td>
 <td>scan the <code>organize-lib</code> inbox, show what to file, and
 file what the user approves</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“handoff”</td>
 <td>rewrite <code>.setup/ai/handoff.md</code> without leaving</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“wrap”</td>
 <td>write the handoff, then <code>rp wrap &lt;topic&gt;</code>: checks,
 <code>claude.txt</code>, and the send, ready to clear or exit</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>“start”</td>
 <td>a fresh session: <code>rp start</code> (pending pushes, handoff,
 <code>todo.txt</code>, deadlines), report, and wait</td>

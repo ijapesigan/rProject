@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.134</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.143</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,12 +61,24 @@ Project path.</p></dd>
 
 <dt id="arg-clean">clean<a class="anchor" aria-label="anchor" href="#arg-clean"></a></dt>
 <dd><p>Logical.
-Remove all <code>.Rds</code> files in <code>data-process</code> before running.</p></dd>
+Before running, remove the generated files in <code>data-process</code>:
+everything in a <code>results/</code> folder, and every <code>.Rds</code> file outside it.
+Files below <code>not-run/</code>, and a <code>.gitignore</code>, stay.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Called for its side effects; the value is not meaningful.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Every <code>.R</code> file below <code>.setup/data-process/</code> is sourced, in
+alphabetical order of its path.
+A folder named <code>not-run/</code>, at any depth, is left alone:
+its scripts are not sourced, and <code>clean = TRUE</code> does not remove its
+files. The number of scripts left out is reported.
+Keep there a script that belongs to the project but is not part of
+the build. It is public unless the project's <code>.gitignore</code> lists it.</p>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>

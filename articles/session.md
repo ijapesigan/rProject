@@ -30,7 +30,7 @@
 `#> [1] stats     graphics  grDevices utils     datasets  methods   base     `\
 `#> `\
 `#> other attached packages:`\
-`#> [1] rProject_0.0.134`\
+`#> [1] rProject_0.0.143`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#> [1] compiler_4.6.2 cli_3.6.6.9000 tools_4.6.2    otel_0.3.0     knitr_1.53    `\
@@ -41,7 +41,7 @@
 \
 `utils``::`[`installed.packages`](https://rdrr.io/r/utils/installed.packages.html)`(``)``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"Package"``, ``"Version"``)``]`\
 `#>                   Package             Version     `\
-`#> rProject          "rProject"          "0.0.134"   `\
+`#> rProject          "rProject"          "0.0.143"   `\
 `#> abind             "abind"             "1.4-8"     `\
 `#> Amelia            "Amelia"            "1.8.3"     `\
 `#> approxCTVAR       "approxCTVAR"       "0.1.0"     `\
@@ -465,7 +465,7 @@
     #> Core(s) per socket:                   32
     #> Socket(s):                            2
     #> Stepping:                             8
-    #> CPU(s) scaling MHz:                   91%
+    #> CPU(s) scaling MHz:                   87%
     #> CPU max MHz:                          3400.0000
     #> CPU min MHz:                          800.0000
     #> BogoMIPS:                             4200.00
@@ -502,6 +502,6 @@
 ## Memory
 
     #>                total        used        free      shared  buff/cache   available
-    #> Mem:           251Gi        14Gi        93Gi       5.7Gi       150Gi       236Gi
+    #> Mem:           251Gi        54Gi        19Gi       5.6Gi       185Gi       197Gi
     #> Swap:             0B          0B          0B
-    #> Total:         251Gi        14Gi        93Gi
+    #> Total:         251Gi        54Gi        19Gi

@@ -5,7 +5,7 @@ Knit `.setup/latex/*.Rtex`
 ## Usage
 
 ``` r
-LatexKnit(path)
+LatexKnit(path, file = NULL)
 ```
 
 ## Arguments
@@ -13,6 +13,11 @@ LatexKnit(path)
 - path:
 
   Character string. Project path.
+
+- file:
+
+  Character string or `NULL`. One document (its name without the
+  extension); `NULL` for all.
 
 ## Value
 
@@ -27,5 +32,6 @@ Ivan Jacob Agaloos Pesigan
 ``` r
 if (FALSE) { # \dontrun{
 LatexKnit(path = getwd())
+LatexKnit(path = getwd(), file = "paper-cover-letter")
 } # }
 ```

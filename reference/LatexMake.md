@@ -1,6 +1,14 @@
 # Compile Output of `LatexKnit`
 
-Compile Output of `LatexKnit`
+Knits and compiles every document. A response letter (a document that
+loads `rproject-revision` with the option `letter`) takes its page
+numbers from the manuscript's last compilation, so each letter whose
+pages differ from the new ones is then knitted and compiled once more:
+one `make latex` is enough, also after `make clean`. A `\pg` or `\pp`
+key that still has no page (no `\revlabel` with that name) gives a
+warning that names it;
+[`LatexClean()`](https://ijapesigan.github.io/rProject/reference/LatexClean.md)
+stops on it.
 
 ## Usage
 

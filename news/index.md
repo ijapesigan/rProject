@@ -1,5 +1,346 @@
 # Changelog
 
+## rProject 0.0.143
+
+### Added
+
+- `rp audit` (in rProject:
+  `bash .verify/.setup/scripts/rp audit [<project> | all] [--write]`;
+  keyword “audit ”): is the private repository enough to continue a
+  project? Each file of the folder is compared, byte by byte, with the
+  pushed state as pulled (`.verify`), and is one of: the same;
+  different; rebuilt by make (`.library`, `detritus/`, the sites, the
+  clones, `man/`, the PDFs and figures, the template’s files, the copies
+  of library files, the images of `.sif/`); listed; or only here. A
+  project passes when `.verify` is the pushed state, nothing differs,
+  and nothing is only here. It prints one line; the tables are
+  `<work>/tmp/YYYY-MM-DD-audit.tsv` and `.detail.tsv`
+  (`audit.<project>.*` for one project). Read-only, and nothing is
+  pulled; `REMOTE=1` also asks the repository for its newest commit. A
+  file with `secrets` in its path, a `.Renviron`, and a `.Rhistory` are
+  named and never opened. The global instructions say that a project’s
+  folder is removed from a machine only after `rp audit <project>` says
+  “pass”.
+- `.setup/repo/local-only.tsv` (new, tracked, per project): what is only
+  on the machine on purpose (`path`, `kind`, `where`: the place of the
+  real copy, or `none`). A folder’s row covers what is in it, and the
+  rows of the data manifest (`.setup/repo/data.tsv`) count too.
+  `rp audit <project> --write` adds a row with `TODO` for each folder or
+  file that is only here; a row counts once its `TODO` is replaced, and
+  the file goes out with the project’s next send.
+
+### Changed
+
+- `make lint` stops on every `lintr` finding, not only on a line over 80
+  characters, in the projects whose public CI lints (types `cran`,
+  `rProject`, `man`, and `talk`): the CI job (“Lint R Package”,
+  `LINTR_ERROR_ON_LINT: true`) fails on any finding, and until now such
+  a finding passed `make lint`, `make all`, and `make auto` and failed
+  on GitHub after the release. `.LintGate()` prints one summary line and
+  the findings grouped by file (the first 20, then “… and more”).
+  Findings in locked copies of another library
+  (`.setup/r-dependencies/<lib>/` and their copies in `R/`) do not stop:
+  they are counted in one line and fixed in the parent library. A
+  justified `# nolint: <linter>. Reason: <why>.` and
+  `LINTR_ERROR_ON_LINT=false` work as before. `make verify` still checks
+  line length only.
+- Type `docker` takes the `common` set like every other pushed type
+  (`.TemplateSets()`: `docker = c("common", "docker")`), so a shared
+  script is one file, not two: the six copies in
+  `inst/template/docker/dot-setup/scripts/` (`.gitignore`, `clone.sh`,
+  `make-install.R`, `make-packages.R`, `make-project.R`, `send.sh`) are
+  deleted. `.TemplateSkip()` leaves out, for `docker`, `.setup/latex/`,
+  `.setup/load/`, `.setup/r-miscellaneous/`, and the file
+  `.setup/scripts/image-lock.sh` (an image has no lock); an entry of
+  `.TemplateSkip()` is now a folder or the full path of one file. A
+  `docker-*` project gains five files (`.github/.gitignore`,
+  `agents.sh`, `clone-private.sh`, `clone-overleaf.sh`, `share.sh`) and
+  loses none: `make agents` and `share.sh` now find their scripts.
+- The `Makefile` of type `docker` has only what an image uses: the
+  targets `pkgdown`, `quarto`, `latex`, `pdf`, `latexclean`, `coverage`,
+  `vignettes`, `tikz`, `bib`, `bibrproject`, `tinytex`, `tinytexforce`,
+  `cleantinytex`, `data`, `dependencies`, `manifest`, and `install` are
+  gone. `make push` (the Make Project workflow) is `build`, `docs`, and
+  `cleanpush`; `make all` is `project`, `lint`, `build`, and `docs`;
+  `build` is `project`, `pkg`, and `lint`; `docs` is `readme`.
+  `make project` and `make upgrade` take a missing `make-project.R` from
+  the `common` set. `.library/` is a standard folder for `docker`
+  (`make tree`).
+- `build-rproject.sh` and `pub.sh` clean up after themselves, as
+  `build-docs.sh` does. The clones are throwaway: a run that ends well
+  removes its folder in `<work>/tmp` and leaves its logs and status
+  file; a run that stops keeps the folder, writes an `OWNER` file in it,
+  and names it in its one line and in the status file
+  (`folder kept: <folder>`); an empty folder is removed. In a Slurm job
+  that runs `make.sh` itself (`BUILD=host`), the folder is on the node’s
+  local disk (`${TMPDIR:-/tmp}/$USER-<job>`). The removal checks the
+  folder’s name first. `build-docs.sh` names its folder the same way
+  when it stops.
+- `build-docs.sh`, `build-rproject.sh`, and `pub.sh` stop, before they
+  clone or unpack, when the scratch folder has fewer than 100,000 files
+  free: `free_files_check` in `rp-common.sh` reads
+  `check_storage_quotas` as the quota line of `rp start` does
+  (`RP_FREE_FILES` and `RP_FILE_LIMIT` change the numbers), and is
+  silent where that command does not exist.
+- The agents `pub-check`, `rollout`, and `verify` put their clones and
+  scratch files in the session’s scratchpad or on the node’s local disk,
+  never in `<work>/tmp`, and remove them before they return
+  (`make aiglobal` on each machine).
+- The global instructions name the folder of a new pin as `rp sif-pin`
+  chooses it since 0.0.131 (`/scratch/ibp5092/sif` on Roar, else
+  `~/work/sif`).
+
+### Fixed
+
+- `build-docs.sh` no longer leaves a new `docs.sif` staged for a job
+  that does not use it. The “in use” check looked for the text
+  `docs.sif` in each queued job’s script, and every `.sim/make.sh` has
+  it in a comment and in its fallback line, so the job of a project on
+  its own pinned image counted (2026-12-24). A comment no longer counts,
+  the name must match as a whole, and a `.sim/make.sh` whose project has
+  `.sif/pull.sh` or `.sif/build.sh` counts only when that script names
+  the image.
+- `rp test`: `test_wrap_clone` no longer depends on file times. Its hard
+  link changed the file’s ctime, and a second that passed between the
+  clone and the link made the next pull rewrite the file.
+
+## rProject 0.0.142
+
+### Changed
+
+- Type `infra` gets the shared layer only: `.TemplateSkip()` names the
+  folders of the `common` set that a type leaves out, and `infra` leaves
+  out `.setup/latex/` (the preamble and the knitr scripts),
+  `.setup/load/`, and `.setup/r-miscellaneous/` (`texHelper`).
+  [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md)
+  writes 22 files in `home-cluster` where it wrote 68. The folders
+  `detritus/`, `.setup/latex/`, `.setup/latex/clean/`, `.setup/load/`,
+  and `.setup/r-miscellaneous/` are no longer standard for `infra`, and
+  its `make all` is `project`, `pkg`, and `lint` (no `tinytex`, `bib`,
+  or `latex`). The other types are unchanged.
+
+## rProject 0.0.141
+
+### Changed
+
+- `send.sh` stops, before anything else, when the topic’s log still has
+  a placeholder of `make log` (a line that ends with `TODO`): nothing is
+  sent. Until now only `rp wrap` checked this, and a direct `send.sh`
+  could push a commit whose message was the placeholder.
+- `rp wrap` lists, before “ready”, the project’s folders in `<work>/tmp`
+  (those whose `OWNER` file names the project), with their file counts:
+  a folder the handoff names (`tmp/<name>`) is kept, the others are the
+  session’s to remove. Nothing is removed by `rp wrap`.
+
+## rProject 0.0.140
+
+### Added
+
+- `rp data` (in rProject:
+  `bash .verify/.setup/scripts/rp data put|get|status <project>`): a
+  project’s large files as release assets of a private data repository,
+  `jeksterslab-psu/<project>-data` (`.setup/repo/private-data.md`), with
+  a tracked manifest, `.setup/repo/data.tsv` (path, release, asset,
+  bytes, SHA-256, date). `put` uploads the files as one dated release,
+  creates the repository when it is missing, and writes the rows; an
+  unchanged file is not uploaded again. It refuses a file of 2 GB or
+  more, restricted data (`.setup/data-private/`), a file the private
+  repository tracks, and a path outside the project. `get` downloads
+  what is missing and checks each SHA-256; `status` lists the rows and
+  the files over 50 MB that are in no repository. `--dry-run` says what
+  would be done. `make` never uploads or downloads.
+- `make log`, `make fixup`, and `make verify` leave the files of the
+  manifest out: they are not listed, sent, or compared.
+
+## rProject 0.0.139
+
+### Changed
+
+- One `make latex` is enough for a response letter, also after
+  `make clean`. A letter (a document that loads `rproject-revision` with
+  the option `letter`) gets its page numbers while it is knitted, from
+  the manuscript’s last compilation;
+  [`LatexMake()`](https://ijapesigan.github.io/rProject/reference/LatexMake.md)
+  now knits and compiles each letter once more when its pages differ
+  from the new ones. A `\pg` or `\pp` key that still has no page (no
+  `\revlabel` with that name) gives a warning that names it in
+  `make latex`, and stops `make latexclean`.
+- `make latexclean` without `FILE=` also writes the response letters,
+  after the other documents and without a tracked PDF. It names the
+  documents it leaves out (“skipped (no tracked changes)”) and each
+  folder or zip in `.setup/latex/clean/` that the run did not write and
+  that is older than its source (“stale”); nothing is deleted, and the
+  `-incoming` and `-word` folders are not looked at.
+- New lint rule `tex-revision` (a warning): a citation command or a
+  `\footnote` in `\deleted{}` or in the old side of `\replaced{}{}`,
+  with the file and line. When a tracked PDF does not compile,
+  [`LatexClean()`](https://ijapesigan.github.io/rProject/reference/LatexClean.md)
+  adds these lines to its message, since LaTeX’s own error points
+  elsewhere.
+- [`LatexKnit()`](https://ijapesigan.github.io/rProject/reference/LatexKnit.md)
+  and
+  [`LatexCompile()`](https://ijapesigan.github.io/rProject/reference/LatexCompile.md)
+  have the argument `file` (one document).
+
+### Fixed
+
+- [`LatexKnit()`](https://ijapesigan.github.io/rProject/reference/LatexKnit.md)
+  did not replace the copy of a plain `.tex` document in `detritus/tex/`
+  when the source changed.
+
+## rProject 0.0.138
+
+### Changed
+
+- `.sim/make.sh` (the template; a project gets it by replacing its copy)
+  first says in plain words what the job does: a block “This job:” with
+  what is rebuilt (`CLEAN`), whether the saved results and fits are kept
+  or removed (`CLEAN_DATA`), whether the public repository is touched
+  (`PUSH`), and whether rProject is upgraded. `CLEAN=1` is a clean build
+  and keeps the saved results; only `CLEAN=1 CLEAN_DATA=1` fits the
+  models again. The usage lines say the same, and `keywords.md` has the
+  entry “clean build” and “clean results”; on “clean” alone, the agent
+  asks.
+- With `CLEAN_DATA=1`, the job lists the files it removes in `tmp/` next
+  to the project (`<date>-<project>-clean-data-<job>.txt`) and, at its
+  end, names those that no script wrote again.
+- The lines `#SBATCH --mem` and `#SBATCH --time` of `.sim/make.sh` are
+  the project’s own. `make conform` (rule `sim-make`) no longer compares
+  their values, and `release-run.sh` and `pub.sh` pass `--mem` and
+  `--time` only when `MEM` or `TIME` is given, so a project that needs
+  16G keeps it in the keyword builds too.
+- A build no longer changes its tools without a request. A project
+  without a lock used to follow the newest rProject on GitHub at every
+  `make project` (so also in `make all` and `PUSH=0` jobs); it now keeps
+  the rProject in its `.library` and says when a newer one exists. The
+  newest is installed when `.library` has none, with `make upgrade`, or
+  with `LOCK=FALSE`. A publish still upgrades: `.sim/make.sh` without
+  `PUSH=0` runs `make upgrade` before `make release`.
+- `make project` and `make upgrade` print one line,
+  `rProject <old> -> <new> (<commit>)` or
+  `rProject <version> (unchanged)`, and `.sim/make.sh` repeats it at the
+  end of the job.
+
+### Fixed
+
+- `make upgrade` did not last in a project with a lock: the next
+  `make project` (which `make auto` runs) read the old lock and
+  installed the old rProject again, and
+  [`Lock()`](https://ijapesigan.github.io/rProject/reference/Lock.md)
+  recorded it. `make upgrade` now writes the new commit and version to
+  the lock.
+- `rp tmp-clean` stopped with “slurm.sh: No such file or directory”:
+  `rp` runs its scripts from a temporary copy, which lacked `slurm.sh`.
+
+## rProject 0.0.137
+
+### Added
+
+- A folder named `not-run/`, at any depth in `.setup/data-analysis/` or
+  `.setup/data-process/`, is left alone:
+  [`DataAnalysis()`](https://ijapesigan.github.io/rProject/reference/DataAnalysis.md)
+  and
+  [`DataProcess()`](https://ijapesigan.github.io/rProject/reference/DataProcess.md)
+  do not source its scripts and say how many they left out, and
+  `clean = TRUE` and `CLEAN_DATA=1` do not remove its files. Keep there
+  a script that belongs to the project but is not part of the build
+  (until now such scripts had to move to `.setup/notes/`). The folder
+  has no effect on what is public: a script there is public unless the
+  project’s `.gitignore` lists it.
+- `make conform` has the rule `results-folder` (class `decide`): a file
+  of `.setup/data-analysis/` or `.setup/data-process/` that is not a
+  script (`.R`, `.Rmd`, `.md`, `.sh`) and is outside `results/` is a
+  file to move. `not-run/` and a `.gitignore` are not flagged.
+
+### Changed
+
+- `clean = TRUE`
+  ([`DataAnalysis()`](https://ijapesigan.github.io/rProject/reference/DataAnalysis.md),
+  [`DataProcess()`](https://ijapesigan.github.io/rProject/reference/DataProcess.md))
+  and `CLEAN_DATA=1` (`.sim/make.sh`) now remove everything in a
+  `results/` folder of the two stage folders, whatever the extension,
+  and every `*.Rds` outside it as before. A `.gitignore` stays, so an
+  empty `results/` remains in git. A `.sim/make.sh` that exists is the
+  project’s: it gets the new rule when the project takes the template’s
+  version.
+
+## rProject 0.0.136
+
+### Fixed
+
+- `make log` and `make fixup` listed under “Delete” every file that the
+  private repository has and the working copy lacks, and the send then
+  deleted it. After `CLEAN_DATA=1`, results that no script wrote again
+  were deleted from the private repository this way
+  (manEmotionMultipleTimescales, 26 files). The private repository is
+  the reference, and a pushed result saves a long run: results and data
+  that are missing here are now listed under “Missing here (not sent;
+  the private repository keeps them)” and stay. To delete one, move its
+  line under “Delete”; `make log UPDATE=TRUE` keeps it there. This
+  covers `data/`, `.setup/data-raw/`, `.setup/data-private/`,
+  `.setup/data-dependencies/`, `.setup/latex/figures/`, everything in
+  `results/` of `.setup/data-analysis/` and `.setup/data-process/`, and,
+  until a project moves its generated files into `results/`, every file
+  of those two folders that is not a script (`.R`, `.Rmd`, `.md`,
+  `.sh`).
+- The lists no longer name the output of the Slurm jobs (`.sim/*.out`,
+  `.sim/*.err`), which also caused the “Unlisted changes” warning of
+  every verify.
+- In manuscripts and talks, the lists now include
+  `.setup/latex/figures/`: a new or redrawn figure is sent, since
+  Overleaf cannot draw it. A PDF that differs only in its creation date,
+  modification date, or ID is not a change.
+
+### Changed
+
+- Generated files of the analysis and process scripts belong in a
+  `results/` folder of the stage (`.setup/data-analysis/results/`,
+  `.setup/data-process/results/`); everything outside it is a source.
+- `make log` and `make fixup` stop on a listed file over the Overleaf
+  limits (50 MB, or 2 MB for a text file) and name it: shrink it, or
+  keep it out of the project.
+- [`Send()`](https://ijapesigan.github.io/rProject/reference/Send.md)
+  prints the name of every file it deletes.
+- The first `make log` of a manuscript or talk after this release may
+  list figures that changed long ago.
+
+## rProject 0.0.135
+
+### Fixed
+
+- The public CI of a project failed when a public script in
+  `.setup/data-analysis/` or `.setup/data-process/` sourced a script
+  that the project’s `.gitignore` held back
+  ([`DataAnalysis()`](https://ijapesigan.github.io/rProject/reference/DataAnalysis.md)
+  sources every public script).
+  [`Public()`](https://ijapesigan.github.io/rProject/reference/Public.md)
+  now stops the publish and names both files; a name in a comment does
+  not count.
+- A CI install could fail with “Bad GitHub credentials (HTTP 401)” on a
+  public package when the `PAT` secret had expired or was being
+  replaced. The install and build steps of the workflows now use the
+  token GitHub gives each run (`github.token`). `secrets.PAT` stays
+  where CI pushes, since a push with the run’s own token starts no
+  workflow, and for the container registry login.
+- The smoke test that
+  [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md)
+  writes once had a line over 80 characters for a long package name,
+  which fails the public lint. The template now has one argument per
+  line. A smoke test that exists is the project’s and is not rewritten:
+  wrap its line by hand.
+- The public “Lint R Package” run of 0.0.134 failed on a `seq_linter`
+  finding in
+  [`Public()`](https://ijapesigan.github.io/rProject/reference/Public.md).
+
+### Changed
+
+- `make lint` now stops on a line over 80 characters in manuscripts and
+  talks too (types `man` and `talk`), as their public CI does.
+  `LINTR_ERROR_ON_LINT=false` switches it off.
+- A project that installs a private GitHub package in CI would need
+  `secrets.PAT` back in its workflow; none does (21 repositories
+  checked, 2026-12-24).
+
 ## rProject 0.0.134
 
 ### Fixed

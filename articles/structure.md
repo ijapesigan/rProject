@@ -23,8 +23,8 @@ The type is a line in `.setup/scripts/project.R`, for example
 | cv | common, cv | the CV (private: no public repository) |
 | organize | common, organize | projects that organize a category (organize-); the scope adds organize- |
 | grant | common, grant | grant applications (grant---), private; the sponsor adds grant- |
-| infra | common, infra | machines, dotfiles, and tools without an R package (home-\*), private: the shared layer only |
-| docker | docker | container images (docker-\*) |
+| infra | common, infra | machines, dotfiles, and tools without an R package (home-\*), private: the shared layer only (no LaTeX preamble, knitr scripts, load.R, or texHelper) |
+| docker | common, docker | container images (docker-\*): the shared layer (no LaTeX preamble, knitr scripts, load.R, texHelper, or image-lock.sh) and the image’s own Makefile, workflows, and scripts/ |
 | review | review | peer reviews (Review-\*), local only: no repository |
 
 ## Folders
@@ -52,30 +52,30 @@ copy them.
 | `.sim/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | `make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md` | `manCTMed` |
 | `.sif/` | man, talk |  |  | Apptainer images or links to them (local only; never uploaded) |  |
 | `scripts/` | docker |  |  | the image’s install scripts; `scripts/setup.sh` runs them in order |  |
-| `detritus/` | rProject, cran, man, lib, talk, cv, organize, grant, infra |  |  | LaTeX by-products (the `.tex` knitted from `.Rtex`) |  |
-| `.library/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, review |  |  | the project’s R library (local only) |  |
+| `detritus/` | rProject, cran, man, lib, talk, cv, organize, grant |  |  | LaTeX by-products (the `.tex` knitted from `.Rtex`) |  |
+| `.library/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker, review |  |  | the project’s R library (local only) |  |
 | `.verify/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | a clone of the private repository, to check pushes (local only) |  |
 | `quarto/` | rProject, cran, man, lib, talk |  |  | the rendered Quarto site ([`Quarto()`](https://ijapesigan.github.io/rProject/reference/Quarto.md)) |  |
 | `.quarto/` | rProject, cran, man, lib, talk |  |  | Quarto’s cache (local only) |  |
 | `pkgdown/` | rProject, cran, man, talk |  |  | the rendered pkgdown site ([`Site()`](https://ijapesigan.github.io/rProject/reference/Site.md)) |  |
 | `.claude/` | all | yes |  | Claude Code’s project settings |  |
 | `.setup/scripts/` | all |  |  | `project.R` (the project’s settings) and the make scripts |  |
-| `.setup/repo/` | all | yes |  | where the project lives: private and public repository, Overleaf project |  |
+| `.setup/repo/` | all | yes |  | where the project lives: private and public repository, Overleaf project; `local-only.tsv` (what is only on the machine on purpose, and where its real copy is) |  |
 | `.setup/ai/` | all | yes |  | specs, the plan, the handoff, `project.md` |  |
 | `.setup/logs/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker | yes |  | one log per Overleaf push, and `index.md` |  |
 | `.setup/notes/` | all | yes |  | notes and files: `claude.txt` (resume commands); lib-\* keep the reference PDFs here |  |
 | `.setup/todo/` | all | yes |  | `todo.txt`, the user’s to-do list, and its attachments |  |
 | `.setup/readme/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | `README.Rmd`, the source of `README.md` | `.setup/readme/README.Rmd` |
-| `.setup/latex/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, review |  |  | LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated | `.setup/latex/rProject-011-example.Rtex` |
-| `.setup/latex/clean/` | rProject, cran, man, lib, talk, cv, organize, grant, infra | yes |  | clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip |  |
+| `.setup/latex/` | rProject, cran, man, lib, talk, cv, organize, grant, review |  |  | LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated | `.setup/latex/rProject-011-example.Rtex` |
+| `.setup/latex/clean/` | rProject, cran, man, lib, talk, cv, organize, grant | yes |  | clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip |  |
 | `.setup/quarto/` | rProject, cran, man, lib, talk |  |  | Quarto site sources |  |
-| `.setup/load/` | rProject, cran, man, lib, talk, cv, organize, grant, infra |  |  | `load.R`, which loads the project for knitr and Quarto |  |
+| `.setup/load/` | rProject, cran, man, lib, talk, cv, organize, grant |  |  | `load.R`, which loads the project for knitr and Quarto |  |
 | `.setup/pkgdown/` | rProject, cran, man, talk |  |  | `_pkgdown.yml` | `.setup/pkgdown/_pkgdown.yml` |
 | `.setup/vignettes/` | rProject, cran, man, talk |  | yes | vignette sources that are precompiled (`*.Rmd.orig`) | `.setup/vignettes/session.Rmd.orig` |
 | `.setup/build/` | rProject, cran, man |  | yes | the package tarball and the PDF manual ([`Build()`](https://ijapesigan.github.io/rProject/reference/Build.md), [`Manual()`](https://ijapesigan.github.io/rProject/reference/Manual.md)) |  |
 | `.setup/cpp/` | rProject, cran, man |  | yes | C++ sources, copied into `src/` | `devel-linearAlgebra` |
 | `.setup/r-dependencies/` | rProject, cran, man |  | yes | R functions shared with other packages, copied into `R/` | `.setup/r-dependencies/linearAlgebra/linearAlgebra-vech-dot.R` |
-| `.setup/r-miscellaneous/` | rProject, cran, man, lib, talk, cv, organize, grant, infra |  | yes | helpers that are not part of the package (for example `texHelper`) | `.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R` |
+| `.setup/r-miscellaneous/` | rProject, cran, man, lib, talk, cv, organize, grant |  | yes | helpers that are not part of the package (for example `texHelper`) | `.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R` |
 | `.setup/tests-benchmark/` | rProject, cran, man |  | yes | benchmark tests, outside the unit tests (`test-benchmark-<pkg>-<name>.R`) | `.setup/tests-benchmark/test-benchmark-rProject-mle-normal.R` |
 | `.setup/tests-external/` | rProject, cran, man |  | yes | external tests, outside the unit tests (`test-external-<pkg>-<name>.R`) | `.setup/tests-external/test-external-rProject-mle-normal.R` |
 | `.setup/data-raw/` | rProject, cran, man |  | yes | shareable raw data | `.setup/data-raw/normal.csv` |
@@ -127,10 +127,41 @@ Notes:
   files a later script reads, each under 50 MB, compressed); a script
   without one reports it with
   [`message()`](https://rdrr.io/r/base/message.html) and returns, never
-  an error. `.sim/make.sh`: `CLEAN=1` also knits every precompiled
-  vignette again; `CLEAN_DATA=1` removes the scripts’ outputs (`*.Rds`,
-  and `data/*.rda` when a script builds them), so `make all` reruns
-  every analysis. Rules in the R style guide (Data Scripts).
+  an error. `.sim/make.sh`: `CLEAN=1` (a clean build) rebuilds the
+  package, the documents, and the sites, and also knits every
+  precompiled vignette again; it keeps the saved results, so no model is
+  fitted again. `CLEAN_DATA=1` removes the scripts’ outputs (everything
+  in a `results/` folder, every `*.Rds` outside it, and `data/*.rda`
+  when a script builds them), so `make all` reruns every analysis; the
+  job lists the removed files in `tmp/` next to the project and, at its
+  end, names those that no script wrote again. The job’s first lines
+  (“This job:”) say what it rebuilds, what it keeps, and whether it
+  publishes.
+- The lines `#SBATCH --mem` and `#SBATCH --time` of `.sim/make.sh` are
+  the project’s own: `make conform` does not compare their values, and
+  the keyword builds (`release-run.sh`) use them unless `MEM` or `TIME`
+  is given.
+- A build does not change its tools: `make project` installs the
+  rProject of the lock, or keeps the one in `.library` when the project
+  has no lock (it says when a newer one exists). `make upgrade` moves to
+  the newest and writes its commit and version to the lock when there is
+  one. A publish (`.sim/make.sh` without `PUSH=0`) runs `make upgrade`
+  first. Each run prints `rProject <old> -> <new>` or
+  `rProject <version> (unchanged)`, and the job repeats it at its end.
+- Generated files of the data scripts go in `results/` of the stage
+  (`.setup/data-analysis/results/`, `.setup/data-process/results/`);
+  everything outside it is a source. `make conform` names a file outside
+  `results/` that is not a script (rule `results-folder`).
+- A folder named `not-run/`, at any depth in `.setup/data-analysis/` or
+  `.setup/data-process/`, is left alone:
+  [`DataAnalysis()`](https://ijapesigan.github.io/rProject/reference/DataAnalysis.md)
+  and
+  [`DataProcess()`](https://ijapesigan.github.io/rProject/reference/DataProcess.md)
+  do not source its scripts (they report how many), and `clean = TRUE`
+  and `CLEAN_DATA=1` do not remove its files. Keep there a script that
+  belongs to the project but is not part of the build. It is public
+  unless the project’s `.gitignore` lists the folder. Rules in the R
+  style guide (Data Scripts).
 
 ## Template files
 
@@ -315,9 +346,9 @@ R runs only inside an Apptainer image:
 (on Roar, add `-B /scratch/ibp5092`). `make release` runs `make all`,
 the secret scan, and `make auto`, and stops at the first failure. A
 public repository is pushed only by the project’s `.sim/make.sh`, which
-runs `make project` and then `make release`; the scripts that publish
-several projects (`pub.sh`, `build-docs.sh`, `build-rproject.sh`) run it
-for each and have no push of their own.
+runs `make upgrade` (the newest rProject) and then `make release`; the
+scripts that publish several projects (`pub.sh`, `build-docs.sh`,
+`build-rproject.sh`) run it for each and have no push of their own.
 
 ## Reproducible builds
 
@@ -341,8 +372,9 @@ Rules:
   project that needs a newer version of a package the image has adds it
   to the image.
 - `make project` says when a newer rProject exists, or when the running
-  sif is not the image in the lock; `make upgrade` moves forward, and
-  the next `make auto` records the running image.
+  sif is not the image in the lock; `make upgrade` moves forward (it
+  writes the new rProject to the lock), and the next `make auto` records
+  the running image.
 - Before installing an rProject, `make project` checks that the image
   provides its imports; otherwise it stops (“rebuild docs.sif”).
 - Each workflow that uses the image starts with a job, `image`, that
@@ -415,6 +447,9 @@ Short messages from the user to an AI agent:
 | “PUB” | a public repository was pushed (`.sim/make.sh`): check it and its CI |
 | “build docs” | publish the docker images in order and rebuild the `docs` images |
 | “build rProject” | build and publish rProject from a verified private push |
+| “data put …” | upload large files as release assets of the project’s private data repository (`rp data put`; “data get” and “data status” read) |
+| “audit ” | is the private repository enough to continue the project: each file against the pushed state (`rp audit`; `all` for every project; `--write` proposes rows of `.setup/repo/local-only.tsv`) |
+| “clean build” | `CLEAN=1` of `.sim/make.sh`: rebuild the package, documents, and sites; saved results are kept. “clean results”, “refit”, or “from scratch”: `CLEAN=1 CLEAN_DATA=1`, every data script runs again. On “clean” alone, the agent asks which |
 | “on ” | after a keyword that submits Slurm jobs (“build rProject on ”): the Slurm account of that run (`SBATCH_ACCOUNT`); without it, the default in `slurm.sh` |
 | “CI ” | wait for the last push’s runs and read the failed logs |
 | “rollout ” | run a make target across projects, stopping at the first failure |
