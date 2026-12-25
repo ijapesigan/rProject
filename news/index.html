@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.133</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.134</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,20 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.134" id="rproject-00134">rProject 0.0.134<a class="anchor" aria-label="anchor" href="#rproject-00134"></a></h2>
+<div class="section level3">
+<h3 id="fixed-0-0-134">Fixed<a class="anchor" aria-label="anchor" href="#fixed-0-0-134"></a></h3>
+<ul><li>
+<code>make auto</code> kept a file public after the project ignored it: git applies <code>.gitignore</code> to untracked files only, and the publish commits the index of the public clone. <code><a href="../reference/Public.html">Public()</a></code> now takes every tracked file that the project’s own <code>.gitignore</code> files ignore out of that index and names each one (the working file stays; the older public commits still hold it). A global ignore file of the machine does not count. Such files also escaped the private-folder, 50 MB, and token checks, and the file count of the check was lower than the public tree (found in manEmotionMultipleTimescales: three analysis scripts).</li>
+<li>
+<code><a href="../reference/Dependencies.html">Dependencies()</a></code> deleted <code>.setup/r-dependencies/libs.txt</code> in a public copy, which has no <code>&lt;lib&gt;</code> folders, and the house check <code>file-name</code> then failed on the locked copies in <code>R/</code> (processLM’s CI, 2026-12-13). <code>libs.txt</code> now stays while <code>R/</code> holds a copy of a library it names.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-134">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-134"></a></h3>
+<ul><li>The first publish of a project after this release removes what its <code>.gitignore</code> already meant to hold back: the copies in <code>.setup/r-dependencies/&lt;lib&gt;/</code> (ten <code>cran-*</code> packages), <code>.sim/make.sh</code> where it was tracked, a tarball in manMetaVAR.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.133" id="rproject-00133">rProject 0.0.133<a class="anchor" aria-label="anchor" href="#rproject-00133"></a></h2>
 <div class="section level3">

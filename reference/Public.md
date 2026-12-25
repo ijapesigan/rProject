@@ -25,6 +25,15 @@ Public(path)
 
 Returns the files that would be published, invisibly.
 
+## Details
+
+Git applies `.gitignore` to untracked files only, so a file that was
+public once would stay public after the project ignores it. `Public()`
+takes every tracked file that the project's `.gitignore` files ignore
+out of the index of the public clone (the working file stays, and so do
+the older public commits), and names each one; `git add --all` then
+commits the removal.
+
 ## Author
 
 Ivan Jacob Agaloos Pesigan

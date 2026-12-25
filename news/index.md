@@ -1,5 +1,33 @@
 # Changelog
 
+## rProject 0.0.134
+
+### Fixed
+
+- `make auto` kept a file public after the project ignored it: git
+  applies `.gitignore` to untracked files only, and the publish commits
+  the index of the public clone.
+  [`Public()`](https://ijapesigan.github.io/rProject/reference/Public.md)
+  now takes every tracked file that the project’s own `.gitignore` files
+  ignore out of that index and names each one (the working file stays;
+  the older public commits still hold it). A global ignore file of the
+  machine does not count. Such files also escaped the private-folder, 50
+  MB, and token checks, and the file count of the check was lower than
+  the public tree (found in manEmotionMultipleTimescales: three analysis
+  scripts).
+- [`Dependencies()`](https://ijapesigan.github.io/rProject/reference/Dependencies.md)
+  deleted `.setup/r-dependencies/libs.txt` in a public copy, which has
+  no `<lib>` folders, and the house check `file-name` then failed on the
+  locked copies in `R/` (processLM’s CI, 2026-12-13). `libs.txt` now
+  stays while `R/` holds a copy of a library it names.
+
+### Changed
+
+- The first publish of a project after this release removes what its
+  `.gitignore` already meant to hold back: the copies in
+  `.setup/r-dependencies/<lib>/` (ten `cran-*` packages), `.sim/make.sh`
+  where it was tracked, a tarball in manMetaVAR.
+
 ## rProject 0.0.133
 
 ### Fixed
