@@ -23,6 +23,32 @@ lapply(
           object = nrow(x = .ConformSimMake(path = root, template = template)),
           expected = 0L
         )
+        # the project's own memory and time are not a difference
+        own <- sub(
+          pattern = "^#SBATCH --mem=.*$",
+          replacement = "#SBATCH --mem=16G",
+          x = readLines(con = source)
+        )
+        own <- sub(
+          pattern = "^#SBATCH --time=.*$",
+          replacement = "#SBATCH --time=24:00:00",
+          x = own
+        )
+        testthat::expect_true(object = any(own != readLines(con = source)))
+        writeLines(text = own, con = file.path(root, ".sim", "make.sh"))
+        testthat::expect_equal(
+          object = nrow(x = .ConformSimMake(path = root, template = template)),
+          expected = 0L
+        )
+        # one more change is
+        writeLines(
+          text = c(own, "echo more"),
+          con = file.path(root, ".sim", "make.sh")
+        )
+        testthat::expect_equal(
+          object = nrow(x = .ConformSimMake(path = root, template = template)),
+          expected = 1L
+        )
         writeLines(text = "# own", con = file.path(root, ".sim", "make.sh"))
         rows <- .ConformSimMake(path = root, template = template)
         testthat::expect_equal(object = rows$file, expected = ".sim/make.sh")

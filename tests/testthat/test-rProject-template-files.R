@@ -62,24 +62,12 @@ lapply(
         testthat::expect_true(
           object = same(c("package/Makefile", "talk/Makefile"))
         )
-        for (f in c("make-project.R", "make-install.R", "make-packages.R")) {
-          testthat::expect_true(
-            object = same(
-              paste0(c("common", "docker"), "/dot-setup/scripts/", f)
-            )
-          )
-        }
         testthat::expect_true(
           object = same(
             paste0(
               c("common", "review"),
               "/dot-setup/scripts/make-project.R"
             )
-          )
-        )
-        testthat::expect_true(
-          object = same(
-            paste0(c("common", "docker"), "/dot-setup/scripts/send.sh")
           )
         )
         testthat::expect_true(
@@ -110,6 +98,163 @@ lapply(
             )
           )
         }
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "no path is in two sets of one type"),
+      code = {
+        for (type in names(x = .TemplateSets())) {
+          path <- .TemplateFiles(type = type)$path
+          testthat::expect_equal(
+            object = path[duplicated(x = path)],
+            expected = character(length = 0)
+          )
+        }
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "docker has the shared layer, less what it skips"),
+      code = {
+        testthat::expect_equal(
+          object = .TemplateSets()$docker,
+          expected = c("common", "docker")
+        )
+        testthat::expect_equal(
+          object = .TemplateSkip()$docker,
+          expected = c(
+            .TemplateSkip()$infra,
+            ".setup/scripts/image-lock.sh"
+          )
+        )
+        files <- .TemplateFiles(type = "docker")
+        # the shared scripts come from common: docker keeps no copy
+        shared <- file.path(
+          ".setup",
+          "scripts",
+          c(
+            ".gitignore",
+            "agents.sh",
+            "clone.sh",
+            "clone-overleaf.sh",
+            "clone-private.sh",
+            "make-install.R",
+            "make-packages.R",
+            "make-project.R",
+            "send.sh",
+            "share.sh"
+          )
+        )
+        shared <- c(".github/.gitignore", shared)
+        testthat::expect_equal(
+          object = setdiff(x = shared, y = files$path),
+          expected = character(length = 0)
+        )
+        testthat::expect_true(
+          object = all(files$set[files$path %in% shared] == "common")
+        )
+        # the image's own files
+        own <- c(
+          "Makefile",
+          ".gitignore",
+          ".setup/readme/README.Rmd",
+          ".setup/scripts/verify.sh",
+          ".github/workflows/make.yml",
+          "scripts/rproject.sh"
+        )
+        testthat::expect_equal(
+          object = unique(x = files$set[match(x = own, table = files$path)]),
+          expected = "docker"
+        )
+        # no preamble, knitr scripts, load.R, or texHelper, and no
+        # image-lock.sh: an image has no lock (.TemplateSkip())
+        testthat::expect_false(
+          object = any(
+            grepl(
+              pattern = "^\\.setup/(latex|load|r-miscellaneous)/",
+              x = files$path
+            )
+          )
+        )
+        testthat::expect_false(
+          object = ".setup/scripts/image-lock.sh" %in% files$path
+        )
+        testthat::expect_true(
+          object = ".setup/scripts/image-lock.sh" %in%
+            .TemplateFiles(type = "infra")$path
+        )
+        testthat::expect_true(
+          object = all(file.exists(files$source[files$kind == "file"]))
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "the docker Makefile has what an image runs"),
+      code = {
+        lines <- readLines(
+          con = file.path(root, "docker", "Makefile"),
+          warn = FALSE
+        )
+        targets <- unlist(
+          x = strsplit(
+            x = sub(
+              pattern = ":.*$",
+              replacement = "",
+              x = grep(pattern = "^[a-z][a-z ]*:", x = lines, value = TRUE)
+            ),
+            split = " ",
+            fixed = TRUE
+          )
+        )
+        # the Make Project workflow (clean, push), .sim/make.sh (project,
+        # upgrade, all, release), send.sh, share.sh, and make agents
+        testthat::expect_equal(
+          object = setdiff(
+            x = c(
+              "clean", "push", "project", "upgrade", "all", "release",
+              "auto", "clone", "send", "verify", "share", "sharepull",
+              "agents", "conform", "lint", "log", "readme"
+            ),
+            y = targets
+          ),
+          expected = character(length = 0)
+        )
+        testthat::expect_equal(
+          object = intersect(
+            x = c(
+              "pkgdown", "quarto", "latex", "pdf", "latexclean", "coverage",
+              "vignettes", "tikz", "tinytex", "bib"
+            ),
+            y = targets
+          ),
+          expected = character(length = 0)
+        )
+        # every prerequisite is a target of the file
+        needs <- unlist(
+          x = strsplit(
+            x = trimws(
+              x = sub(
+                pattern = "^[^:]*:",
+                replacement = "",
+                x = grep(pattern = "^[a-z][a-z ]*:", x = lines, value = TRUE)
+              )
+            ),
+            split = " +"
+          )
+        )
+        testthat::expect_equal(
+          object = setdiff(x = needs, y = targets),
+          expected = character(length = 0)
+        )
+        # make-project.R is the shared one: docker keeps no copy
+        testthat::expect_false(
+          object = any(
+            grepl(
+              pattern = "template/docker/dot-setup",
+              x = lines,
+              fixed = TRUE
+            )
+          )
+        )
       }
     )
     testthat::test_that(
@@ -411,6 +556,46 @@ lapply(
             )
           )
         }
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "only a step that pushes takes the PAT secret"),
+      code = {
+        workflows <- list.files(
+          path = root,
+          pattern = "\\.yml$",
+          recursive = TRUE,
+          full.names = TRUE
+        )
+        bad <- unlist(
+          x = lapply(
+            X = workflows,
+            FUN = function(file) {
+              lines <- readLines(con = file, warn = FALSE)
+              hits <- grep(
+                pattern = "GITHUB_PAT[:=] *\\$\\{\\{ *secrets\\.",
+                x = lines
+              )
+              pushes <- vapply(
+                X = hits,
+                FUN = function(hit) {
+                  any(
+                    grepl(
+                      pattern = "git push",
+                      x = lines[seq.int(from = max(1L, hit - 4L), to = hit)],
+                      fixed = TRUE
+                    )
+                  )
+                },
+                FUN.VALUE = logical(length = 1L)
+              )
+              paste0(basename(path = file), ":", hits[!pushes])[
+                seq_along(along.with = hits[!pushes])
+              ]
+            }
+          )
+        )
+        testthat::expect_length(object = bad, n = 0L)
       }
     )
   },

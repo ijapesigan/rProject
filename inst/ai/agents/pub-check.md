@@ -18,3 +18,7 @@ Return a table of checks and runs; for each failure, the failing step and 10 log
   polling in the foreground.
 - Evidence, not inference: quote a failure from the log and a deletion from `git diff --name-status`.
 - Report only what the user needs to act on; leave routine log output out. Never restart a stopped run.
+- Scratch files: the public clone (one per check, shallow where the check allows) and every other file you write
+  go to the session's scratchpad, or to the node's local disk in a Slurm job (`${TMPDIR:-/tmp}/$USER-<job>`);
+  never to `<work>/tmp` or `/scratch`, which limits the number of files. Remove them before you return; name a
+  folder you could not remove in one line.

@@ -1,11 +1,13 @@
 .LogSection <- function(path,
                         private,
-                        log) {
+                        log,
+                        confirmed = character(length = 0L)) {
   logs <- c(
     file.path(".setup", "logs", log),
     file.path(".setup", "logs", "index.md")
   )
   delete <- character(length = 0)
+  missing_here <- character(length = 0)
   if (is.null(x = private)) {
     new <- "TODO"
     edited <- "TODO"
@@ -29,6 +31,14 @@
     new <- setdiff(x = new, y = names(x = status)[todo])
     edited <- setdiff(x = edited, y = names(x = status)[todo])
     delete <- setdiff(x = delete, y = names(x = status)[keep])
+    # results and data that are missing here stay in the private
+    # repository, but those the log already confirms under "Delete"
+    missing_here <- setdiff(
+      x = delete[.LogProtected(files = delete)],
+      y = confirmed
+    )
+    delete <- setdiff(x = delete, y = missing_here)
+    .LogSize(path = path, files = c(new, edited))
   }
   bullets <- function(x) {
     ifelse(
@@ -53,6 +63,18 @@
       "AI() writes them at make project; private and local"
     ),
     "",
+    if (length(x = missing_here) > 0L) {
+      c(
+        "### Missing here (not sent; the private repository keeps them)",
+        paste(
+          "Results and data that no script wrote here.",
+          "To delete one from the private repository,",
+          "move its line under \"Delete\"."
+        ),
+        .LogItem(x = missing_here),
+        ""
+      )
+    },
     "### Delete",
     if (length(x = delete) > 0L) {
       paste(

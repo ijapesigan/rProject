@@ -69,6 +69,9 @@ Start a long job detached, write the handoff, and end the session; a new session
 file. `build-docs.sh` and `build-rproject.sh` run from a copy of themselves, so an edit to the file
 cannot reach a running build. The images build as a Slurm job (account `open`, 1 core, 16 GB, 12 h),
 and each project's `.sim/make.sh` runs as a Slurm job too (`release-run.sh`); `BUILD=host` overrides either.
+The three scripts stop before they clone when the scratch folder has fewer than 100,000 files free,
+remove their clones when a run ends well, and name the folder a stopped run keeps
+(`folder kept: <folder>`, with an `OWNER` file).
 
 A public repository is pushed only by the project's `.sim/make.sh` (`make project`, then `make release`),
 and only when the user says so. `pub.sh`, `build-docs.sh`, and `build-rproject.sh` choose and order the

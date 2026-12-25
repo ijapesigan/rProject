@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RPROJECT_SNAPSHOT: ${{ needs.image.outputs.snapshot }}
-      GITHUB_PAT: ${{ secrets.PAT }}
+      GITHUB_PAT: ${{ github.token }}
       GITHUB_ACTIONS: "true"
     strategy:
       fail-fast: false
@@ -143,7 +143,7 @@ jobs:
     if: needs.compiled.outputs.run == 'true'
     runs-on: macos-15
     env:
-      GITHUB_PAT: ${{ secrets.PAT }}
+      GITHUB_PAT: ${{ github.token }}
       GITHUB_ACTIONS: "true"
     steps:
       - name: Checkout src repo

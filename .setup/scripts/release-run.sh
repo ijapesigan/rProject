@@ -15,7 +15,9 @@
 #   CLEAN=1        make.sh's CLEAN (make clean, and the vignettes knitted again)
 #   BUILD=host     run make.sh here, not as a Slurm job
 #   JOB_NAME       the job's name (default: the folder's name)
-#   CPUS, MEM, TIME  the job's --cpus-per-task (1), --mem (4G), --time (06:00:00)
+#   CPUS           the job's --cpus-per-task (1)
+#   MEM, TIME      the job's --mem and --time; not given, the "#SBATCH" lines of
+#                  make.sh hold (the project's own; the template: 4G, 06:00:00)
 #   SBATCH_ARGS    more sbatch options, e.g. "--partition=basic"
 #   SBATCH_ACCOUNT the job's account (slurm.sh has the default)
 #
@@ -34,7 +36,7 @@
 set -Eeuo pipefail
 
 if [[ $# -ne 3 ]]; then
-  sed -n '6,20p' "$0" >&2
+  sed -n '6,22p' "$0" >&2
   exit 2
 fi
 copy="$(readlink -f "$1")"
@@ -42,7 +44,10 @@ image="$2"
 out="$3"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 root="${RELEASE_RUN_ROOT:-${root}}"
-# shellcheck source=.setup/scripts/slurm.sh
+# slurm.sh sets these; named here for a shellcheck that does not follow sources
+slurm_job=""
+slurm_state=""
+# shellcheck source=.setup/scripts/slurm.sh disable=SC1091
 source "${root}/.setup/scripts/slurm.sh"
 
 make_sh="${copy}/.sim/make.sh"
@@ -67,9 +72,12 @@ fi
 code=0
 if [[ "${BUILD:-}" != "host" ]] && command -v sbatch > /dev/null 2>&1; then
   read -r -a sbatch_args <<< "${SBATCH_ARGS:-}"
+  # memory and time are the project's (make.sh), unless given
+  [[ -z "${MEM:-}" ]] || sbatch_args+=("--mem=${MEM}")
+  [[ -z "${TIME:-}" ]] || sbatch_args+=("--time=${TIME}")
   # a job that did not complete (cancelled, no minutes) is a failure
   slurm_wait --export=ALL --job-name="${JOB_NAME:-$(basename "${copy}")}" \
-    --cpus-per-task="${CPUS:-1}" --mem="${MEM:-4G}" --time="${TIME:-06:00:00}" \
+    --cpus-per-task="${CPUS:-1}" \
     --output="${out}" --error="${out}" "${sbatch_args[@]}" "${make_sh}" \
     > /dev/null 2>&1 || code=$?
 else

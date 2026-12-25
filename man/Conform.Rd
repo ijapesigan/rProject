@@ -62,6 +62,9 @@ the file names and one function per file (locked copies from
 \code{lint_error <- FALSE}, the missing \code{rproject.lock},
 the image (rule \code{sif-pin}: a manuscript or a talk pins it by digest in
 \code{.sif/pull.sh}, the other types have no \code{pull.sh}),
+a file of \verb{.setup/data-analysis/} or \verb{.setup/data-process/} that is not
+a script and is outside \verb{results/} (rule \code{results-folder}: generated
+files belong in \verb{results/}; \verb{not-run/} is left alone),
 and \verb{.setup/repo/} (placeholder text, repository name, Overleaf URL).
 A \code{.gitignore} that Overleaf renamed to \code{gitignore} is accepted.
 A finding that the \code{reference} has too is not reported.

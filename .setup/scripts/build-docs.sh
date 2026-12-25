@@ -39,12 +39,20 @@
 # After docker-docs: docs-plus/run-def.sh builds both images on one core into
 # a staging folder in <work>/tmp (temporary build files: the node's local disk
 # in a Slurm job, else <work>/tmp/apptainer; BUILD_BASE overrides); an image replaces the current one only if that one is not
-# in use (this node, or a Slurm job script of the user). Where sbatch exists,
+# in use (open on this node, or a Slurm job of the user whose script uses it:
+# comments do not count, and a project's .sim/make.sh uses the image that its
+# .sif/pull.sh or .sif/build.sh names). Where sbatch exists,
 # the images build as a Slurm job (1 core, 16 GB, 12 h), which
 # this script waits for; BUILD=host builds them here instead.
 #
 # The script runs from a copy of itself in <work>/tmp, so an edit to this file
 # cannot reach a running build (bash reads a running script from disk).
+#
+# The downloads are throwaway: a run that ends well removes them and leaves
+# its logs and status files; a run that stops keeps them, with an OWNER file,
+# and names the folder in its one line and in the status file ("folder kept:
+# <folder>"). It stops before the downloads when the scratch folder has fewer
+# than 100,000 files free (rp-common.sh, free_files_check).
 
 set -Eeuo pipefail
 
@@ -92,8 +100,11 @@ fi
 dry_run="${DRY_RUN:-0}"
 
 root="${BUILD_DOCS_ROOT}"
-# the account of every job (SBATCH_ACCOUNT), and slurm_wait
-# shellcheck source=.setup/scripts/slurm.sh
+# the account of every job (SBATCH_ACCOUNT), and slurm_wait; slurm.sh sets
+# these two, named here for a shellcheck that does not follow sources
+slurm_job=""
+slurm_state=""
+# shellcheck source=.setup/scripts/slurm.sh disable=SC1091
 source "${root}/.setup/scripts/slurm.sh"
 list="${root}/.setup/scripts/build-docs.txt"
 work="$(dirname "${root}")"
@@ -137,7 +148,9 @@ fail() {
   exit 1
 }
 finish() {
-  local code=$?
+  local code=$? kept="" keep_until
+  # not from inside a folder that may go
+  cd "${work}" 2> /dev/null || true
   local ok=0 skipped=0 line
   for line in "${summary[@]:-}"; do
     [[ "${line}" == *"| ok |" ]] && ok=$((ok + 1))
@@ -148,9 +161,18 @@ finish() {
     [[ -n "${BUILD_DOCS_CHILD:-}" ]] ||
       echo "build-docs: done; ${ok} published, ${skipped} skipped;${built:+${built};} log: ${log_file}" >&3
   else
-    echo "STOPPED $(date '+%F %T'): ${reason:-exit ${code}}" > "${status_file}"
+    # a stopped run keeps its downloads and names the folder; an empty folder
+    # goes (the Slurm job of the image step shares the folder: it leaves it)
+    if [[ -z "${BUILD_DOCS_CHILD:-}" && -d "${dir}" ]] &&
+      ! rmdir "${dir}" 2> /dev/null; then
+      keep_until="$(date -d '+7 days' +%F 2> /dev/null || date +%F)"
+      printf 'project: rProject\nwhy: build-docs.sh stopped\nuntil: %s\n' \
+        "${keep_until}" > "${dir}/OWNER" || true
+      kept="; folder kept: ${dir}"
+    fi
+    echo "STOPPED $(date '+%F %T'): ${reason:-exit ${code}}${kept}" > "${status_file}"
     [[ -n "${BUILD_DOCS_CHILD:-}" ]] ||
-      echo "build-docs: STOPPED: ${reason:-exit ${code}}; ${ok} published; log: ${log_file}" >&3
+      echo "build-docs: STOPPED: ${reason:-exit ${code}}${kept}; ${ok} published; log: ${log_file}" >&3
   fi
   if [[ -z "${BUILD_DOCS_CHILD:-}" && -n "${BUILD_DOCS_COPY:-}" ]]; then
     rm -f "${BUILD_DOCS_COPY}"
@@ -164,6 +186,35 @@ echo "running $$ $(hostname) $(date '+%F %T')" > "${status_file}"
 
 [[ -f "${image}" ]] || fail "no image ${image}"
 [[ -x "${gh}" ]] || fail "gh not found"
+# scratch limits the number of files: stop before the downloads and the
+# images when few are free
+# shellcheck source=.setup/scripts/rp-common.sh disable=SC1091
+free="$(source "${root}/.setup/scripts/rp-common.sh" && free_files_check)" ||
+  fail "${free:-free_files_check (rp-common.sh) failed}"
+
+# script_uses <job script> <image file>: does the Slurm job script use the
+# image? A comment does not count: the header of every .sim/make.sh names
+# docs.sif. A project's .sim/make.sh takes docs.sif only when the project has
+# no image of its own: with .sif/pull.sh (a pin) or .sif/build.sh, it uses the
+# file that script names. (2026-12-24: the job of a manuscript, on its pinned
+# image, kept a new docs.sif staged.)
+script_uses() {
+  local script=$1 name=$2 project own
+  local pattern="(^|[^A-Za-z0-9_.-])${name//./[.]}([^A-Za-z0-9_.-]|\$)"
+  [[ -f "${script}" ]] || return 1
+  # counted, not grep -q: with pipefail, an early exit fails the first grep
+  [[ "$(grep -v '^[[:space:]]*#' "${script}" | grep -cE "${pattern}" || true)" -gt 0 ]] ||
+    return 1
+  if [[ "$(basename "${script}")" == make.sh ]]; then
+    project="$(dirname "$(dirname "${script}")")"
+    for own in "${project}/.sif/pull.sh" "${project}/.sif/build.sh"; do
+      [[ -f "${own}" ]] || continue
+      [[ "$(grep -v '^[[:space:]]*#' "${own}" | grep -cE "${pattern}" || true)" -gt 0 ]] ||
+        return 1
+    done
+  fi
+  return 0
+}
 
 # projects to run
 mapfile -t projects < <(grep -v -e '^#' -e '^[[:space:]]*$' "${list}")
@@ -378,7 +429,7 @@ if [[ "${images}" == TRUE && "${dry_run}" != "1" ]] &&
     while read -r job; do
       [[ -z "${job}" ]] && continue
       script="$(scontrol show job "${job}" 2>/dev/null | sed -n 's/^ *Command=//p')"
-      if [[ -f "${script}" ]] && grep -q "${f}" "${script}"; then
+      if script_uses "${script}" "${f}"; then
         why="Slurm job ${job}"
       fi
     done < <(squeue -u "${USER}" -h -o '%i' 2>/dev/null || true)
@@ -392,6 +443,8 @@ if [[ "${images}" == TRUE && "${dry_run}" != "1" ]] &&
     fi
   done
   rmdir "${stage}" 2>/dev/null || true
+  # run-def.sh removes its build files; the folder goes when nothing is left
+  rmdir "${build_base}" 2>/dev/null || true
 fi
 
 if [[ -n "${BUILD_DOCS_CHILD:-}" ]]; then

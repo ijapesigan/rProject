@@ -23,7 +23,7 @@ fi
 # so that this file is closed too; the copy is removed at the end.
 RP_SRC="$(cd "${here}/../.." && pwd)"
 copy="$(mktemp -d)"
-cp "${here}"/rp-*.sh "${here}/spec-status.sh" "${copy}/"
+cp "${here}"/rp-*.sh "${here}/spec-status.sh" "${here}/slurm.sh" "${copy}/"
 export RP_SRC
 # shellcheck disable=SC2016
 exec bash -c 'trap '"'"'rm -rf "${1:?}"'"'"' EXIT; bash "$1/rp-$2.sh" "${@:3}"' \

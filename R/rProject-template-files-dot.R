@@ -10,6 +10,10 @@
     colClasses = "character"
   )
   manifest <- manifest[manifest$set %in% .TemplateSets()[[type]], ]
+  # folders of a shared set that the type leaves out (.TemplateSkip())
+  for (folder in .TemplateSkip()[[type]]) {
+    manifest <- manifest[!startsWith(x = manifest$path, prefix = folder), ]
+  }
   # a path component ".x" is stored as "dot-x"
   # (hidden files in inst/ give an R CMD check note)
   manifest$source <- file.path(

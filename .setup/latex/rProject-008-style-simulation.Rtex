@@ -100,6 +100,20 @@ Export the three variables in the shell script that starts R
 (\texttt{sim.sh}), not in \texttt{sim.R}:
 BLAS may read them when it loads, before the script runs.
 
+\section{Data Scripts}
+
+The scripts in \texttt{.setup/data-process} and \texttt{.setup/data-analysis} (the summaries a manuscript reads) run in \texttt{make all}.
+
+\begin{itemize}
+	\item Generated files go in \texttt{results} of the stage folder;
+	everything outside it is a source.
+	\item A script that is kept but is not part of the build goes in a folder named \texttt{not-run} (at any depth):
+	it is not sourced, and \texttt{CLEAN\_DATA=1} and \texttt{clean = TRUE} do not remove its files.
+	It is public unless the project's \texttt{.gitignore} lists the folder.
+	\item \texttt{CLEAN\_DATA=1 sbatch make.sh} removes everything in \texttt{results} and every \texttt{*.Rds} outside it,
+	then runs every script again.
+\end{itemize}
+
 \section{Seeds}
 
 A cell is one \texttt{taskid} and \texttt{repid}.

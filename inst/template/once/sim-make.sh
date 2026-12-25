@@ -10,7 +10,10 @@
 
 ###############################################################################
 # Written once by rProject::Template() (inst/template/once/sim-make.sh);
-# Conform() flags a copy that differs.
+# Conform() flags a copy that differs. The values of the two lines
+# "#SBATCH --mem" and "#SBATCH --time" above are the project's own: set them
+# to what this project's build needs (Conform() ignores them, and the keyword
+# builds use them unless MEM or TIME is given).
 #
 # Every project type (package, talk, lib, docker) has one.
 #
@@ -19,14 +22,24 @@
 #   SBATCH_ACCOUNT=<account> sbatch make.sh  # under another Slurm account
 #   PUSH=0 sbatch make.sh                  # make all only; nothing is pushed
 #   FRESH=1 sbatch make.sh                 # publish a fresh private clone
-#   CLEAN=1 sbatch make.sh                 # make clean first (a full rebuild)
-#   CLEAN_DATA=1 sbatch make.sh            # rerun every data script (slow)
+#   CLEAN=1 sbatch make.sh                 # a clean build: the package,
+#                                          # documents, and sites from the
+#                                          # start. Saved results and fits
+#                                          # are KEPT: no model is refitted
+#   CLEAN=1 CLEAN_DATA=1 sbatch make.sh    # clean results: also remove the
+#                                          # saved results, so every data
+#                                          # script runs again (slow)
 #   PROJECT=/path/to/clone sbatch make.sh  # build another copy
 #   SBATCH_JOB_NAME=<name> sbatch make.sh  # name the job from the queue on
 #
 # Description:
-#   make project, then make release (make all, the secret scan, make auto),
-#   which stops at the first failure; PUSH=0 runs make all instead. The job
+#   A publish: make upgrade (the newest rProject), then make release (make
+#   all, the secret scan, make auto), which stops at the first failure.
+#   PUSH=0: make project (the rProject of the lock, or the installed one;
+#   nothing is upgraded), then make all. The job first says, in a block
+#   "This job:", what it rebuilds, what it keeps, and whether it publishes;
+#   its last lines repeat the rProject version ("rProject <old> -> <new>",
+#   or "(unchanged)"). The job
 #   waits in the queue as "make" and takes the project folder's name when it
 #   starts (squeue). A name given with SBATCH_JOB_NAME= (read by sbatch, so
 #   it shows in the queue too; it combines with the settings below, as
@@ -65,13 +78,16 @@
 #                - no script: ${SIF_DIR}/docs.sif, with a message.
 #   SIF_DIR      where the image files live (default: ~/work/sif; for a
 #                pinned image, the folder its pull.sh names)
-#   PUSH=0       make all only: no secret scan, no make auto (default: 1)
+#   PUSH=0       make all only: no secret scan, no make auto, and no
+#                upgrade of rProject (default: 1)
 #   FRESH=1      clone the private repository (.setup/repo/private-github.md
 #                of PROJECT) into ${FRESH_DIR}/fresh-<repo>-<job>/ and build
 #                that clone, so make auto publishes the pushed state, not the
 #                working copy (default: 0)
 #   FRESH_DIR    where the fresh clone goes (default: tmp/ next to the
 #                project, as for the other host scripts)
+#   LIST_DIR     where CLEAN_DATA=1 writes its list (default: tmp/ next to
+#                the project)
 #   CLEAN=1      make clean (rProject::Clean(): man/, NAMESPACE, README.md,
 #                detritus/, .setup/latex/pdf/, the sites, ...; sources, data,
 #                and results stay), then remove the generated vignette files
@@ -80,10 +96,16 @@
 #                ${CLEAN_FILES}, before make project
 #   CLEAN_FILES  more files or folders to remove, relative to PROJECT
 #   CLEAN_DATA=1 before make project, remove the outputs of the data scripts:
-#                every *.Rds under .setup/data-process/ and
-#                .setup/data-analysis/, and data/*.rda when
+#                everything in a results/ folder of .setup/data-process/
+#                and .setup/data-analysis/, every *.Rds outside it (a
+#                folder named not-run/ and a .gitignore are left
+#                alone), and data/*.rda when
 #                .setup/data-process/ has an .R script; make all runs the
-#                scripts again (independent of CLEAN; default: 0).
+#                scripts again (independent of CLEAN; default: 0). The
+#                removed files are listed in ${LIST_DIR}/<date>-<project>-
+#                clean-data-<job>.txt; at the end the job names those that
+#                no script wrote again (their results are lost here; the
+#                private repository may still have them).
 #                WARNING: this reruns every analysis, which can take hours
 #                and more than this job's --time, --mem, and CPUs: raise
 #                them first. Private inputs the scripts read must be in the
@@ -199,6 +221,10 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export OPENBLAS_CORETYPE=${OPENBLAS_CORETYPE:-Haswell}
 export MAKEFLAGS=-j1
 
+LIST_DIR=${LIST_DIR:-$(dirname "${PROJECT}")/tmp}
+LIST=$(date +%F)-$(basename "${PROJECT}")-clean-data
+LIST=${LIST_DIR}/${LIST}-${SLURM_JOB_ID:-$$}.txt
+
 if [ "${FRESH:-0}" = "1" ]; then
   REPO_FILE="${PROJECT}/.setup/repo/private-github.md"
   if [ ! -f "${REPO_FILE}" ]; then
@@ -238,6 +264,31 @@ COMMIT=$(git log -1 --format='%h %s' 2>/dev/null || true)
 echo "Processing: ${PROJECT} (${COMMIT})"
 echo "Image: ${SIF}"
 
+# in plain words: what this job rebuilds, what it keeps, what it publishes
+echo "This job:"
+if [ "${CLEAN:-}" = "1" ]; then
+  echo "  package, documents, sites   rebuilt from the start (CLEAN=1)"
+else
+  echo "  package, documents, sites   built over the last build (CLEAN=0)"
+fi
+if [ "${CLEAN_DATA:-0}" = "1" ]; then
+  echo "  saved results and fits      REMOVED: every data script runs" \
+    "again (CLEAN_DATA=1)"
+else
+  echo "  saved results and fits      KEPT: no model is fitted again" \
+    "(CLEAN_DATA=0)"
+fi
+if [ "${PUSH:-1}" = "0" ]; then
+  echo "  public repository           not touched (PUSH=0)"
+  echo "  rProject                    not upgraded (PUSH=0)"
+else
+  echo "  public repository           published: make release (PUSH=1)"
+  echo "  rProject                    moved to the newest first (PUSH=1)"
+fi
+if [ "${CLEAN_DATA:-0}" != "1" ]; then
+  echo "For new results from the data: CLEAN=1 CLEAN_DATA=1"
+fi
+
 if [ "${CLEAN:-}" = "1" ]; then
   echo "Removing generated files..."
   apptainer exec "${BINDS[@]}" "${SIF}" make clean
@@ -255,27 +306,54 @@ fi
 
 if [ "${CLEAN_DATA:-0}" = "1" ]; then
   echo "Removing the outputs of the data scripts..."
-  REMOVED=0
+  mkdir -p "${LIST_DIR}"
+  : > "${LIST}"
   for DIR in .setup/data-process .setup/data-analysis; do
     if [ -d "${DIR}" ]; then
-      COUNT=$(find "${DIR}" -type f -name '*.Rds' -print -delete | wc -l)
-      REMOVED=$((REMOVED + COUNT))
+      find "${DIR}" -type f -not -path '*/not-run/*' \
+        -not -name .gitignore \( -path '*/results/*' -o -name '*.Rds' \) \
+        -print -delete >> "${LIST}"
     fi
   done
   # package data only when a script rebuilds it
   if [ -d .setup/data-process ] && [ -d data ] &&
     [ -n "$(find .setup/data-process -type f -name '*.R' -print -quit)" ]; then
-    COUNT=$(find data -maxdepth 1 -type f -name '*.rda' -print -delete | wc -l)
-    REMOVED=$((REMOVED + COUNT))
+    find data -maxdepth 1 -type f -name '*.rda' -print -delete >> "${LIST}"
   fi
-  echo "CLEAN_DATA=1: removed ${REMOVED} files"
+  REMOVED=$(wc -l < "${LIST}")
+  echo "CLEAN_DATA=1: removed ${REMOVED} files (${LIST})"
 fi
 
-apptainer exec "${BINDS[@]}" "${SIF}" make project
+# the first step's standard output is kept for its "rProject ..." line
+STEP_OUT=$(mktemp)
+trap 'rm -f "${STEP_OUT}"' EXIT
+CODE=0
 if [ "${PUSH:-1}" = "0" ]; then
-  apptainer exec "${BINDS[@]}" "${SIF}" make all
+  apptainer exec "${BINDS[@]}" "${SIF}" make project | tee "${STEP_OUT}"
+  apptainer exec "${BINDS[@]}" "${SIF}" make all || CODE=$?
 else
-  apptainer exec "${BINDS[@]}" "${SIF}" make release
+  # a publish moves the project to the newest rProject first
+  apptainer exec "${BINDS[@]}" "${SIF}" make upgrade | tee "${STEP_OUT}"
+  apptainer exec "${BINDS[@]}" "${SIF}" make release || CODE=$?
+fi
+
+# CLEAN_DATA=1: the removed files that no script wrote again
+if [ "${CLEAN_DATA:-0}" = "1" ] && [ -s "${LIST}" ]; then
+  LOST=()
+  while IFS= read -r FILE; do
+    [ -e "${FILE}" ] || LOST+=("${FILE}")
+  done < "${LIST}"
+  if [ "${#LOST[@]}" -gt 0 ]; then
+    echo "CLEAN_DATA=1: ${#LOST[@]} of ${REMOVED} removed files were not" \
+      "written again:"
+    printf '  %s\n' "${LOST[@]}"
+  else
+    echo "CLEAN_DATA=1: all ${REMOVED} removed files were written again"
+  fi
+fi
+grep -E '^rProject .*(->|\(unchanged\))' "${STEP_OUT}" | tail -n 1 || true
+if [ "${CODE}" != "0" ]; then
+  exit "${CODE}"
 fi
 
 echo "done"

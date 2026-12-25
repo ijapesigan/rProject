@@ -20,3 +20,6 @@ Return its lines: `O2G: <n> commits, <n> files`, the files it did not copy (chan
   polling in the foreground.
 - Evidence, not inference: quote a failure from the log and a deletion from `git diff --name-status`.
 - Report only what the user needs to act on; leave routine log output out. Never restart a stopped run.
+- Scratch files: `.verify` is the project's one clone, and `verify.sh` pulls it; make no other clone. A file you
+  write goes to the session's scratchpad, never to `<work>/tmp` or `/scratch`. Remove it before you return; name a
+  folder you could not remove in one line.

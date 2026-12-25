@@ -43,6 +43,30 @@ lapply(
         testthat::expect_equal(object = readRDS(file = result), expected = 6)
       }
     )
+    testthat::test_that(
+      desc = paste(text, "leaves not-run/ alone"),
+      code = {
+        skipped <- file.path(analysis, "models", "not-run")
+        dir.create(path = skipped, recursive = TRUE)
+        never <- file.path(skipped, "never.Rds")
+        kept <- file.path(skipped, "kept.Rds")
+        writeLines(
+          text = paste0("saveRDS(1, ", deparse(expr = never), ")"),
+          con = file.path(skipped, "data-analysis-002.R")
+        )
+        saveRDS(object = 0, file = kept)
+        stale <- file.path(analysis, "stale.Rds")
+        saveRDS(object = 0, file = stale)
+        testthat::expect_message(
+          object = DataAnalysis(path = root, clean = TRUE),
+          regexp = "data-analysis: 1 script\\(s\\) in not-run/ left out"
+        )
+        testthat::expect_false(object = file.exists(never))
+        testthat::expect_true(object = file.exists(kept))
+        testthat::expect_false(object = file.exists(stale))
+        testthat::expect_equal(object = readRDS(file = result), expected = 6)
+      }
+    )
     unlink(x = dirname(path = root), recursive = TRUE)
   },
   text = "test-rProject-data-analysis"

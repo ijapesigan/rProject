@@ -1,7 +1,7 @@
 #' Clean Copies of the LaTeX Documents (`make latexclean`)
 #'
-#' Writes, for each LaTeX document with tracked changes, a folder that
-#' compiles on its own, for co-authors or a journal:
+#' Writes, for each LaTeX document with tracked changes and each response
+#' letter, a folder that compiles on its own, for co-authors or a journal:
 #' `.setup/latex/clean/<stem>/` holds the `.tex` with the changes accepted
 #' (the text of `\added` and the new text of `\replaced` in blue, as
 #' `\new{...}`) and without comments or `\todo` notes, its figures
@@ -17,8 +17,16 @@
 #' has errors, undefined citations or references, or missing files.
 #'
 #' The documents are those in `.setup/latex/` (`.Rtex` or `.tex`) that load
-#' `changes` or `rproject-revision` (not a response letter, which loads it
-#' with the option `letter`), or the one named by `file`. The markup
+#' `changes` or `rproject-revision`, then the response letters (which load
+#' `rproject-revision` with the option `letter`), or the one named by
+#' `file`. A letter has no tracked changes, so it gets no tracked PDF, and
+#' `LatexClean()` stops when a `\pg` or `\pp` key of a letter has no page
+#' (it would print `??`). The other documents are named in a message
+#' ("skipped (no tracked changes)"), and so is a folder or zip in
+#' `.setup/latex/clean/` that this run did not write and that is older than
+#' its source ("stale"); nothing is deleted. When a tracked PDF does not
+#' compile, the message adds the lines where deleted text holds a citation
+#' or a footnote (the lint rule `tex-revision`), a likely cause. The markup
 #' handled: `\added`, `\deleted`, `\replaced`, `\highlight`, `\comment`,
 #' `\definechangesauthor`, `\listofchanges` (`changes`), `\todo`
 #' (`todonotes`), and the revision anchors `\revlabel`; the block from
@@ -33,7 +41,7 @@
 #' @param path Path to the project root.
 #' @param file Character string or `NULL`.
 #'   One document (`<stem>`, `<stem>.Rtex`, or `<stem>.tex`); `NULL` for
-#'   every document with tracked changes.
+#'   every document with tracked changes and every response letter.
 #' @param zip Logical.
 #'   Also write `.setup/latex/clean/<stem>.zip`.
 #' @param tracked Logical.
@@ -91,7 +99,6 @@ LatexClean <- function(path,
       if (file.exists(i)) {
         lines <- readLines(con = i, warn = FALSE)
       }
-      # a response letter cites the pages and has no tracked changes
       any(
         grepl(
           pattern = paste0(
@@ -99,14 +106,42 @@ LatexClean <- function(path,
             "\\{[^}]*(changes|rproject-revision)[^}]*\\}"
           ),
           x = lines
-        ) &
-          !grepl(pattern = "\\[letter\\]", x = lines)
+        )
       )
     },
     FUN.VALUE = logical(length = 1L)
   )
+  # a response letter cites the pages and has no tracked changes: it comes
+  # after the other documents, without a tracked PDF
+  keys <- lapply(X = knitted, FUN = .LatexLetterKeys)
+  letter <- vapply(
+    X = keys,
+    FUN = function(x) {
+      x$letter
+    },
+    FUN.VALUE = logical(length = 1L)
+  )
+  names(x = letter) <- stems
+  names(x = keys) <- stems
+  skipped <- character(length = 0L)
   if (is.null(x = file)) {
-    stems <- stems[revision]
+    skipped <- stems[!revision & !letter]
+    stems <- c(stems[revision & !letter], stems[letter])
+  }
+  for (stem in stems[letter[stems]]) {
+    if (length(x = keys[[stem]]$absent) > 0) {
+      stop(
+        paste0(
+          "LatexClean: ",
+          stem,
+          ": no page (\"??\") for: ",
+          paste(keys[[stem]]$absent, collapse = ", "),
+          ". Run make latex; a key that stays has no \\revlabel",
+          " in the manuscript."
+        ),
+        call. = FALSE
+      )
+    }
   }
   if (length(x = stems) == 0) {
     message("LatexClean: no document in .setup/latex/ loads changes.")
@@ -134,7 +169,7 @@ LatexClean <- function(path,
           stem = stem,
           files = files,
           zip = zip,
-          tracked = tracked
+          tracked = tracked && !letter[[stem]]
         )
         message(paste0("LatexClean: ", folder))
         folder
@@ -142,6 +177,24 @@ LatexClean <- function(path,
       FUN.VALUE = character(length = 1L),
       USE.NAMES = FALSE
     )
+    if (length(x = skipped) > 0) {
+      message(
+        paste0(
+          "LatexClean: skipped (no tracked changes): ",
+          paste(skipped, collapse = ", ")
+        )
+      )
+    }
+    stale <- .LatexCleanStale(path = path, written = stems)
+    if (length(x = stale) > 0) {
+      message(
+        paste0(
+          "LatexClean: stale (not written by this run, and older than its",
+          " source or without one; nothing is deleted): ",
+          paste(stale, collapse = ", ")
+        )
+      )
+    }
     invisible(x = folders)
   }
 }

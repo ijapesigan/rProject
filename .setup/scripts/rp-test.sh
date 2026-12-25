@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Tests of rp start, rp papers, rp wrap, rp conform-all, rp tmp-clean, rp sif-pin
-# (with the image block of .sim/make.sh), and release-run.sh on throwaway projects with local
+# Tests of rp start, rp papers, rp wrap, rp conform-all, rp tmp-clean, rp data, rp sif-pin, rp audit,
+# free_files_check, the cleanup of build-rproject.sh, the in-use check of build-docs.sh
+# (with the image block, the job block, and CLEAN_DATA=1 of .sim/make.sh), and release-run.sh on throwaway projects with local
 # git remotes: nothing reaches GitHub, and make is replaced by a stand-in.
 # The cases run at the same time, each in its own folder.
 # Usage: bash .setup/scripts/rp test
@@ -241,7 +242,84 @@ test_tmp_clean() {
   [[ -d "${work}/tmp/named" && -d "${work}/tmp/owned" ]] || fail "a kept folder is gone"
   has "$(tar -tzf "${base}/archive"/*-tmp/2025-12-01-old.tar.gz)" "2025-12-01-old/sub/a.txt"
 }
-# rp start warns above 70% of the file limit
+# .sim/make.sh: the block "This job:", CLEAN_DATA=1 (results/ and *.Rds go; not-run/ and a
+# .gitignore stay; the removed files that are not written again are named), a publish upgrades
+test_make_job() {
+  local out stage make list
+  make="${foo}/.sim/make.sh"
+  stage="${foo}/.setup/data-analysis"
+  unset SLURM_JOB_ID SLURM_JOB_NAME SIF SIF_DIR
+  # make all writes one of the results again; the first step prints the version
+  cat > "${base}/bin/apptainer" <<'STUB'
+#!/usr/bin/env bash
+echo "ran: ${*: -2}"
+case "${*: -1}" in
+  all) [[ ! -d .setup/data-analysis/results ]] || touch .setup/data-analysis/results/table.txt ;;
+  project) echo "rProject 0.0.1 (unchanged)" ;;
+  upgrade) echo "rProject 0.0.1 -> 0.0.2 (abcdef1)" ;;
+  release) [[ -z "${FAIL_RELEASE:-}" ]] || exit 3 ;;
+esac
+STUB
+  mkdir -p "${foo}/.sim" "${stage}/results/sub" "${stage}/not-run/results" \
+    "${stage}/models/not-run"
+  cp "${work}/rProject/inst/template/once/sim-make.sh" "${make}"
+  : > "${foo}/Makefile"
+  touch "${stage}/a.R" "${stage}/old.Rds" "${stage}/input.csv" \
+    "${stage}/results/.gitignore" "${stage}/results/table.txt" \
+    "${stage}/results/sub/fit.Rds" "${stage}/not-run/b.R" \
+    "${stage}/not-run/fit.Rds" "${stage}/not-run/results/table.txt" \
+    "${stage}/models/not-run/fit.Rds"
+  export PROJECT="${foo}"
+  # a plain PUSH=0 build: everything is kept, nothing is upgraded
+  out="$(PUSH=0 bash "${make}")"
+  has "${out}" "built over the last build (CLEAN=0)"
+  has "${out}" "KEPT: no model is fitted again (CLEAN_DATA=0)"
+  has "${out}" "not touched (PUSH=0)"
+  has "${out}" "For new results from the data: CLEAN=1 CLEAN_DATA=1"
+  has "${out}" "ran: make project"
+  hasnt "${out}" "ran: make upgrade"
+  [[ "$(tail -n 2 <<< "${out}")" == $'rProject 0.0.1 (unchanged)\ndone' ]] ||
+    fail "the last lines are not the version and done: ${out}"
+  [[ -e "${stage}/old.Rds" ]] || fail "a result is gone without CLEAN_DATA=1"
+  # CLEAN=1: the results stay, and the block says so
+  out="$(PUSH=0 CLEAN=1 bash "${make}")"
+  has "${out}" "rebuilt from the start (CLEAN=1)"
+  has "${out}" "KEPT: no model is fitted again (CLEAN_DATA=0)"
+  [[ -e "${stage}/old.Rds" ]] || fail "CLEAN=1 removed a result"
+  # CLEAN_DATA=1
+  out="$(PUSH=0 CLEAN_DATA=1 bash "${make}")"
+  has "${out}" "REMOVED: every data script runs again (CLEAN_DATA=1)"
+  hasnt "${out}" "For new results from the data"
+  has "${out}" "CLEAN_DATA=1: removed 3 files"
+  has "${out}" "ran: make all"
+  [[ ! -e "${stage}/old.Rds" && ! -e "${stage}/results/sub/fit.Rds" ]] ||
+    fail "a generated file is still there"
+  [[ -e "${stage}/a.R" && -e "${stage}/input.csv" &&
+    -e "${stage}/results/.gitignore" ]] || fail "a source or a .gitignore is gone"
+  [[ -e "${stage}/not-run/b.R" && -e "${stage}/not-run/fit.Rds" &&
+    -e "${stage}/not-run/results/table.txt" &&
+    -e "${stage}/models/not-run/fit.Rds" ]] || fail "a file in not-run/ is gone"
+  # the list, and the two files that no script wrote again
+  list="$(ls "${work}/tmp/"*-manFoo-clean-data-*.txt)"
+  [[ "$(wc -l < "${list}")" == "3" ]] || fail "the list: $(cat "${list}")"
+  has "${out}" "CLEAN_DATA=1: 2 of 3 removed files were not written again:"
+  has "${out}" "  .setup/data-analysis/old.Rds"
+  has "${out}" "  .setup/data-analysis/results/sub/fit.Rds"
+  hasnt "${out}" "  .setup/data-analysis/results/table.txt"
+  # a publish: the newest rProject first, then make release; a failure keeps its code
+  out="$(bash "${make}")"
+  has "${out}" "published: make release (PUSH=1)"
+  has "${out}" "moved to the newest first (PUSH=1)"
+  has "${out}" "ran: make upgrade"
+  has "${out}" "ran: make release"
+  hasnt "${out}" "ran: make project"
+  [[ "$(tail -n 2 <<< "${out}")" == $'rProject 0.0.1 -> 0.0.2 (abcdef1)\ndone' ]] ||
+    fail "the last lines of a publish: ${out}"
+  out="$(FAIL_RELEASE=1 bash "${make}")" && fail "a failed release passed"
+  has "${out}" "rProject 0.0.1 -> 0.0.2 (abcdef1)"
+  hasnt "${out}" "done"
+}
+# the image block of .sim/make.sh and rp sif-pin
 test_sif_pin() {
   local out a b sif make
   a="sha256:$(printf 'a%.0s' {1..64})"
@@ -361,6 +439,7 @@ STUB
   has "${out}" "Image: building"
   grep -q "two" "${work}/sif/manfoo-plus.sif" || fail "not rebuilt"
 }
+# rp start warns above 70% of the file limit
 test_start_quota() {
   local out
   mkdir -p "${base}/scratch"
@@ -442,6 +521,9 @@ test_wrap_clone() {
   bash .setup/scripts/verify.sh > /dev/null
   # a second name of the file: a rewritten file is a new one, under any inode
   ln .verify/R/a.R "${base}/a.R"
+  # ln changes the file's ctime, and git compares it in whole seconds: without
+  # this, a second that passes between the clone and ln makes the pull rewrite it
+  git -C .verify update-index -q --refresh
   change
   echo "x <- 1" > R/a.R
   out="$(rp wrap topic 2>&1)"
@@ -471,6 +553,12 @@ test_wrap_todo() {
   change
   echo "- TODO" >> .setup/logs/2026-01-02-topic.md
   refuses "has a TODO" topic
+  # send.sh itself refuses too, whoever calls it
+  local out
+  out="$(bash .setup/scripts/send.sh "${work}/sif/docs.sif" topic 2>&1)" &&
+    fail "send.sh sent a log with a TODO"
+  has "${out}" "has a TODO: fill it in; nothing was sent"
+  [[ "$(commits)" == "1" ]] || fail "send.sh pushed"
 }
 test_wrap_handoff() {
   change
@@ -491,6 +579,20 @@ test_wrap_no_topic() {
   change
   out="$(rp wrap)"
   has "${out}" "no topic: nothing was sent"
+  hasnt "${out}" "tmp:"
+  # the project's folders in tmp: one the handoff names, one it does not
+  mkdir -p "${work}/tmp/2026-01-02-kept" "${work}/tmp/2026-01-02-loose" \
+    "${work}/tmp/2026-01-02-other" "${work}/tmp/2026-01-02-unowned"
+  printf 'project: manFoo\nwhy: a test\n' > "${work}/tmp/2026-01-02-kept/OWNER"
+  printf 'project: manFoo\nwhy: a test\n' > "${work}/tmp/2026-01-02-loose/OWNER"
+  printf 'project: manBar\n' > "${work}/tmp/2026-01-02-other/OWNER"
+  touch "${work}/tmp/2026-01-02-loose/a.txt"
+  echo "- scratch: tmp/2026-01-02-kept" >> .setup/ai/handoff.md
+  out="$(rp wrap)"
+  has "${out}" "tmp: 2026-01-02-loose (2 files) is not in the handoff"
+  has "${out}" "tmp: 1 folders kept by the handoff, 1 to remove; 3 files"
+  hasnt "${out}" "2026-01-02-other"
+  [[ -d "${work}/tmp/2026-01-02-loose" ]] || fail "wrap removed a folder"
   has "$(cat .setup/notes/claude.txt)" "claude --resume new"
   [[ "$(commits)" == "1" ]] || fail "wrap without a topic pushed"
 }
@@ -502,6 +604,215 @@ test_wrap_review() {
   has "${out}" "local only"
   has "$(cat .setup/notes/claude.txt)" "claude --resume new"
   [[ "$(commits)" == "1" ]] || fail "a review was pushed"
+}
+
+# rp data with a stand-in for gh (a repository is a folder, a release a folder in it):
+# nothing reaches GitHub
+test_data() {
+  local out results=".setup/data-analysis/results" store="${base}/gh"
+  local held="${base}/gh/jeksterslab-psu/manFoo-data"
+  mkdir -p "${store}" "${results}" .setup/data-private
+  cat > "${base}/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+store="${GH_STORE:?}"
+arg() {
+  local want="$1"
+  shift
+  while [[ $# -gt 1 ]]; do
+    if [[ "$1" == "${want}" ]]; then
+      echo "$2"
+      return
+    fi
+    shift
+  done
+}
+repo="$(arg --repo "$@")"
+case "$1 $2" in
+  "repo view") [[ -d "${store}/$3" ]] ;;
+  "repo create") mkdir -p "${store}/$3" ;;
+  "release view")
+    [[ -d "${store}/${repo}/$3" ]] || exit 1
+    if [[ "$*" == *"--json assets"* ]]; then
+      for f in "${store}/${repo}/$3"/*; do
+        [[ -f "${f}" ]] || continue
+        if [[ "$*" == *".size"* ]]; then
+          printf '%s\t%s\n' "${f##*/}" "$(stat -c %s "${f}")"
+        else
+          echo "${f##*/}"
+        fi
+      done
+    fi
+    ;;
+  "release create")
+    [[ -z "${GH_FAIL:-}" ]] || exit 1
+    tag="$3"
+    mkdir -p "${store}/${repo}/${tag}"
+    shift 3
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --repo | --title | --notes) shift 2 ;;
+        *)
+          cp -L "$1" "${store}/${repo}/${tag}/"
+          echo "${1##*/}" >> "${store}/uploads"
+          shift
+          ;;
+      esac
+    done
+    ;;
+  "release download")
+    f="${store}/${repo}/$3/$(arg --pattern "$@")"
+    [[ -f "${f}" ]] || exit 1
+    cp "${f}" "$(arg --dir "$@")/"
+    ;;
+  *) exit 1 ;;
+esac
+STUB
+  chmod +x "${base}/bin/gh"
+  export GH_STORE="${store}" RP_TODAY=2026-01-02
+  echo "jeksterslab-psu/manFoo" > .setup/repo/private-github.md
+  echo one > "${results}/fit.Rds"
+  echo two > "${results}/a b.txt"
+  echo secret > .setup/data-private/x.csv
+  # no data repository yet: nothing to do; a dry run creates nothing
+  has "$(rp data status manFoo)" "has no data repository"
+  out="$(rp data put manFoo --dry-run "${results}/fit.Rds")"
+  has "${out}" "data put (dry run): 1 files, 4 bytes, to jeksterslab-psu/manFoo-data"
+  [[ ! -e "${held}" && ! -e .setup/repo/data.tsv ]] || fail "a dry run wrote"
+  # put: the repository, one release, the rows
+  out="$(rp data put manFoo "${results}/fit.Rds" "${results}/a b.txt")"
+  has "${out}" "creating the private repository jeksterslab-psu/manFoo-data"
+  has "${out}" "data put: 2 files, 8 bytes; release 2026-01-02-1"
+  [[ -f "${held}/2026-01-02-1/dot-setup__data-analysis__results__fit.Rds" &&
+    -f "${held}/2026-01-02-1/dot-setup__data-analysis__results__a_b.txt" ]] ||
+    fail "the assets: $(ls "${held}/2026-01-02-1")"
+  [[ "$(cat .setup/repo/private-data.md)" == "jeksterslab-psu/manFoo-data" ]] ||
+    fail "private-data.md"
+  [[ "$(head -n 1 .setup/repo/data.tsv)" == $'path\trelease\tasset\tbytes\tsha256\tdate' ]] ||
+    fail "the header"
+  has "$(cat .setup/repo/data.tsv)" \
+    "${results}/fit.Rds"$'\t'"2026-01-02-1"$'\t'"dot-setup__data-analysis__results__fit.Rds"$'\t'"4"
+  # an unchanged file is not uploaded again; a changed one gets a new release and row
+  has "$(rp data put manFoo "${results}/fit.Rds")" "0 files (1 unchanged"
+  echo three > "${results}/fit.Rds"
+  has "$(rp data put manFoo "./${results}/fit.Rds")" "release 2026-01-02-2"
+  [[ "$(grep -c fit.Rds .setup/repo/data.tsv)" == "1" &&
+    "$(wc -l < "${store}/uploads")" == "3" ]] || fail "the row was not replaced"
+  # refused: restricted data, a path outside the project, a missing file, a tracked file
+  out="$(rp data put manFoo .setup/data-private/x.csv 2>&1)" && fail "restricted data passed"
+  has "${out}" "restricted data"
+  out="$(rp data put manFoo ../rProject/.setup/scripts/rp 2>&1)" && fail "outside passed"
+  has "${out}" "outside the project"
+  out="$(rp data put manFoo none.Rds 2>&1)" && fail "a missing file passed"
+  git clone -q "${remote}/manFoo.git" .verify
+  out="$(rp data put manFoo R/a.R 2>&1)" && fail "a tracked file passed"
+  has "${out}" "is in the private repository"
+  # a failed upload records nothing
+  echo four > "${results}/new.Rds"
+  out="$(GH_FAIL=1 rp data put manFoo "${results}/new.Rds" 2>&1)" && fail "a failed upload passed"
+  has "${out}" "nothing was recorded"
+  hasnt "$(cat .setup/repo/data.tsv)" "new.Rds"
+  # status and get: a missing file is fetched and checked; a file that differs stays
+  rm "${results}/fit.Rds"
+  echo changed > "${results}/a b.txt"
+  out="$(rp data status manFoo)"
+  has "${out}" "missing here: ${results}/fit.Rds"
+  has "${out}" "0 present, 1 missing, 1 differ"
+  has "$(rp data get manFoo --dry-run)" "(dry run): ${results}/fit.Rds from 2026-01-02-2"
+  [[ ! -e "${results}/fit.Rds" ]] || fail "a dry run fetched"
+  out="$(rp data get manFoo)"
+  has "${out}" "a b.txt differs from its row (kept as it is)"
+  has "${out}" "data get: 1 fetched, 0 present, 1 differ, 0 failed"
+  [[ "$(cat "${results}/fit.Rds")" == "three" && "$(cat "${results}/a b.txt")" == "changed" ]] ||
+    fail "get: the files"
+  # a download with another checksum is not kept
+  rm "${results}/fit.Rds"
+  echo bad > "${held}/2026-01-02-2/dot-setup__data-analysis__results__fit.Rds"
+  out="$(rp data get manFoo "${results}/fit.Rds")" && fail "a wrong checksum passed"
+  has "${out}" "does not match its SHA-256 (not kept)"
+  [[ ! -e "${results}/fit.Rds" ]] || fail "a wrong download was kept"
+  has "$(REMOTE=1 rp data status manFoo)" "0 without an asset"
+}
+
+# rp audit: the classes of a project's files, the list, and the table of all
+test_audit() {
+  local out list=".setup/repo/local-only.tsv"
+  local detail="${work}/tmp/2026-01-02-audit.manFoo.detail.tsv"
+  export RP_TODAY=2026-01-02
+  # no clone: nothing to compare with
+  has "$(rp audit)" "audit: manFoo: check; .verify no .verify"
+  git clone -q "${remote}/manFoo.git" .verify
+  has "$(rp audit)" "audit: manFoo: pass; .verify as pulled"
+  has "$(REMOTE=1 rp audit manFoo)" "audit: manFoo: pass; .verify current"
+  # a changed file, files that make rebuilds, a secret by its name, and
+  # files that are only here
+  echo "x <- 2" > R/a.R
+  mkdir -p .sim/output .library/pkg detritus man .sif
+  echo one > .sim/output/a.Rds
+  echo two > .sim/output/b.Rds
+  echo lib > .library/pkg/DESCRIPTION
+  echo tex > detritus/a.tex
+  echo rd > man/a.Rd
+  echo image > .sif/docs.sif
+  echo token > .Renviron
+  echo note > loose.txt
+  out="$(rp audit manFoo)"
+  has "${out}" "audit: manFoo: check; .verify as pulled"
+  has "${out}" "1 differ, "
+  has "${out}" "0 listed, 3 only here"
+  has "${out}" "1 secret names; details: ${detail}"
+  [[ "$(wc -l <<< "${out}")" == "1" ]] || fail "more than one line: ${out}"
+  has "$(cat "${detail}")" "manFoo"$'\t'"differs"$'\t'"R/a.R"
+  has "$(cat "${detail}")" "only here"$'\t'".sim/output"$'\t'"2 files"
+  has "$(cat "${detail}")" "only here"$'\t'"loose.txt"
+  has "$(cat "${detail}")" "secret name"$'\t'".Renviron"$'\t'"not opened"
+  hasnt "$(cat "${detail}")" ".library"
+  hasnt "$(cat "${detail}")" "docs.sif"
+  [[ ! -e "${list}" ]] || fail "the audit wrote the list without --write"
+  # --write: a row each, with TODO; such a row does not count, and is not
+  # added twice
+  has "$(rp audit --write)" "2 rows added to .setup/repo/local-only.tsv"
+  [[ "$(head -n 1 "${list}")" == $'path\tkind\twhere' ]] || fail "the header"
+  has "$(cat "${list}")" ".sim/output"$'\t'"simulation output"$'\t'"TODO"
+  has "$(cat "${list}")" "loose.txt"$'\t'"unknown"$'\t'"TODO"
+  out="$(rp audit --write)"
+  has "${out}" "0 listed, 4 only here"
+  has "${out}" "0 rows added"
+  # the place is filled in, the rest is sent or deleted: the project passes
+  printf 'path\tkind\twhere\n.sim/output\tsimulation output\t/storage/x\n' \
+    > "${list}"
+  rm loose.txt
+  echo "x <- 1" > R/a.R
+  has "$(rp audit)" "2 listed, 1 only here"
+  cp "${list}" .verify/.setup/repo/
+  git -C .verify add --all
+  git -C .verify commit -q -m "the list"
+  has "$(rp audit)" "audit: manFoo: check; .verify not as pulled"
+  git -C .verify push -q origin HEAD:main
+  out="$(rp audit)"
+  has "${out}" "audit: manFoo: pass; .verify as pulled"
+  has "${out}" " 0 differ, "
+  has "${out}" "2 listed, 0 only here"
+  # a row of the data manifest counts as listed
+  mkdir -p .setup/data-analysis
+  echo big > .setup/data-analysis/fit.Rds
+  has "$(rp audit)" "1 only here"
+  printf 'path\trelease\tasset\tbytes\tsha256\tdate\n%s\tr\ta\t4\ts\td\n' \
+    ".setup/data-analysis/fit.Rds" > .verify/.setup/repo/data.tsv
+  cp .verify/.setup/repo/data.tsv .setup/repo/data.tsv
+  git -C .verify add --all
+  git -C .verify commit -q -m "the manifest"
+  git -C .verify push -q origin HEAD:main
+  has "$(rp audit)" "audit: manFoo: pass"
+  # all: one row per folder, not tmp; --write takes one project
+  out="$(rp audit all)"
+  has "${out}" "audit: 3 folders: 1 pass, 2 to check"
+  has "${out}" "table: ${work}/tmp/2026-01-02-audit.tsv"
+  has "$(cat "${work}/tmp/2026-01-02-audit.tsv")" "manFoo"$'\t'"pass"
+  out="$(rp audit all --write 2>&1)" && fail "all --write passed"
+  has "${out}" "--write takes one project"
+  out="$(rp audit none 2>&1)" && fail "a missing folder passed"
+  has "${out}" "no folder"
 }
 
 # release-run.sh with a stand-in make.sh: the four results, no Slurm
@@ -542,6 +853,20 @@ esac
 EOF
   git -C "${copy}" add --all
   git -C "${copy}" "${id[@]}" commit -q -m "first"
+  # a Slurm job: the memory and time of make.sh hold, unless MEM or TIME is given
+  printf '#!/usr/bin/env bash\necho "$*" > "%s/sbatch.args"\necho 1\n' "${base}" \
+    > "${base}/bin/sbatch"
+  printf '#!/usr/bin/env bash\n' > "${base}/bin/squeue"
+  printf '#!/usr/bin/env bash\necho COMPLETED\n' > "${base}/bin/sacct"
+  chmod +x "${base}/bin/"*
+  res="$(PUSH=0 SLURM_POLL=0 bash "${run}" "${copy}" "${work}/sif/docs.sif" "${out}")"
+  [[ "${res}" == "built" ]] || fail "a Slurm job: ${res}"
+  hasnt "$(cat "${base}/sbatch.args")" "--mem"
+  hasnt "$(cat "${base}/sbatch.args")" "--time"
+  PUSH=0 SLURM_POLL=0 MEM=16G TIME=01:00:00 \
+    bash "${run}" "${copy}" "${work}/sif/docs.sif" "${out}" > /dev/null
+  has "$(cat "${base}/sbatch.args")" "--mem=16G --time=01:00:00"
+  rm "${base}/bin/sbatch"
   export BUILD=host
   res="$(PUSH=0 MODE=release bash "${run}" "${copy}" "${work}/sif/docs.sif" "${out}")"
   [[ "${res}" == "built" ]] || fail "PUSH=0: ${res}"
@@ -562,6 +887,128 @@ EOF
   rm -r "${copy}/.sif"
   res="$(bash "${run}" "${copy}" "${base}/none.sif" "${out}")" && fail "no image passed"
   [[ "${res}" == "failed -" ]] || fail "no image: ${res}"
+}
+
+# free_files_check (rp-common.sh): silent without a quota line, one line and a
+# stop under 100,000 free files
+test_free_files() {
+  local out
+  local check=(bash -c 'source "$1" && free_files_check' _
+    "${work}/rProject/.setup/scripts/rp-common.sh")
+  quota() {
+    printf '#!/usr/bin/env bash\necho "%s   315.9 ( 1%%)   %s"\n' \
+      "${base}/scratch" "$1" > "${base}/bin/check_storage_quotas"
+    chmod +x "${base}/bin/check_storage_quotas"
+  }
+  mkdir -p "${base}/scratch"
+  export RP_SCRATCH="${base}/scratch"
+  out="$("${check[@]}")" || fail "stopped with no quota line: ${out}"
+  [[ -z "${out}" ]] || fail "not silent with no quota line: ${out}"
+  quota "784254 (78%)"
+  out="$("${check[@]}")" || fail "stopped at 78%: ${out}"
+  [[ -z "${out}" ]] || fail "not silent at 78%: ${out}"
+  quota "905000 (91%)"
+  out="$("${check[@]}")" && fail "did not stop at 91%"
+  has "${out}" "${base}/scratch has 95000 files free of 1000000 (fewer than 100000)"
+  [[ "$(wc -l <<< "${out}")" == "1" ]] || fail "more than one line: ${out}"
+  out="$(RP_FREE_FILES=90000 "${check[@]}")" || fail "RP_FREE_FILES is not read: ${out}"
+  out="$(RP_FILE_LIMIT=2000000 "${check[@]}")" || fail "RP_FILE_LIMIT is not read: ${out}"
+}
+# build-rproject.sh and pub.sh stop before they download when few files are
+# free, in one line, and leave no folder and no copy of the script
+test_free_files_stop() {
+  local out
+  mkdir -p "${base}/scratch" "${work}/rProject/.setup/repo"
+  echo "ijapesigan/rProject" > "${work}/rProject/.setup/repo/public-github.md"
+  printf '#!/usr/bin/env bash\necho "%s   315.9 ( 1%%)   950000 (95%%)"\n' \
+    "${base}/scratch" > "${base}/bin/check_storage_quotas"
+  chmod +x "${base}/bin/check_storage_quotas"
+  export RP_SCRATCH="${base}/scratch"
+  unset SLURM_JOB_ID
+  out="$(bash "${work}/rProject/.setup/scripts/build-rproject.sh" "${work}/sif/docs.sif")" &&
+    fail "build-rproject.sh did not stop"
+  has "${out}" "build-rproject: STOPPED: ${base}/scratch has 50000 files free"
+  hasnt "${out}" "folder kept"
+  out="$(bash "${work}/rProject/.setup/scripts/pub.sh" cran)" && fail "pub.sh did not stop"
+  has "${out}" "pub cran: STOPPED: ${base}/scratch has 50000 files free"
+  hasnt "${out}" "folder kept"
+  [[ -z "$(find "${work}/tmp" -mindepth 1 -maxdepth 1 -type d)" ]] ||
+    fail "a stopped run left a folder: $(ls "${work}/tmp")"
+  ! compgen -G "${work}/tmp/build-rproject-copy-*" > /dev/null ||
+    fail "the copy of build-rproject.sh is still there"
+}
+# build-rproject.sh: a run that stops names the folder it keeps (with an OWNER
+# file); a run that ends well (DRY_RUN=1, make.sh here) leaves its log, its
+# status, and make.sh's output, and no folder
+test_build_cleanup() {
+  local out sha kept left mark=$'\xe2\x9c\x93'
+  local run="${work}/rProject/.setup/scripts/build-rproject.sh"
+  local private="${base}/private"
+  unset SLURM_JOB_ID
+  export BUILD=host DRY_RUN=1
+  mkdir -p "${work}/rProject/.setup/repo" "${private}/.setup/logs" "${private}/.sim"
+  echo "ijapesigan/rProject" > "${work}/rProject/.setup/repo/public-github.md"
+  # GitHub answers both owners; the public version is 0.0.1
+  printf '#!/usr/bin/env bash\necho "Hi jeksterslab-psu! Hi ijapesigan!"\n' > "${base}/bin/ssh"
+  printf '#!/usr/bin/env bash\necho "Version: 0.0.1" | base64\n' > "${base}/bin/gh"
+  chmod +x "${base}/bin/"*
+  # the private rProject: version 0.0.2, a stand-in make.sh, no push in the index
+  git init -q --bare "${remote}/rProject.git"
+  git --git-dir="${remote}/rProject.git" symbolic-ref HEAD refs/heads/main
+  git -C "${private}" init -q
+  echo "Version: 0.0.2" > "${private}/DESCRIPTION"
+  printf '#!/usr/bin/env bash\nexit 0\n' > "${private}/.sim/make.sh"
+  printf '| Date | Commit | Log | Summary | Verified |\n|---|---|---|---|---|\n' \
+    > "${private}/.setup/logs/index.md"
+  git -C "${private}" add --all
+  git -C "${private}" commit -q -m "first"
+  git -C "${private}" push -q "${remote}/rProject.git" HEAD:refs/heads/main
+  out="$(bash "${run}" "${work}/sif/docs.sif")" && fail "an unverified push passed"
+  kept="$(compgen -G "${work}/tmp/*-build-rproject")" || fail "no folder: ${out}"
+  has "${out}" "build-rproject: STOPPED: no private push"
+  has "${out}" "folder kept: ${kept}; log: "
+  [[ "$(wc -l <<< "${out}")" == "1" ]] || fail "more than one line: ${out}"
+  [[ -d "${kept}/rProject/.git" ]] || fail "the download of a stopped run is gone"
+  has "$(cat "${kept}/OWNER")" "project: rProject"
+  has "$(cat "${kept}.status")" "folder kept: ${kept}"
+  # the push is verified: the run ends well, and the folder goes
+  sha="$(git -C "${private}" rev-parse --short=7 HEAD)"
+  echo "| 2026-01-02 | ${sha} | 2026-01-02-topic.md | a change | ${mark} |" \
+    >> "${private}/.setup/logs/index.md"
+  git -C "${private}" commit -q -a -m "record"
+  git -C "${private}" push -q "${remote}/rProject.git" HEAD:refs/heads/main
+  out="$(bash "${run}" "${work}/sif/docs.sif")" ||
+    fail "a good run stopped: ${out} $(tail -n 5 "${kept}.log")"
+  has "${out}" "build-rproject: done; dry run, nothing pushed"
+  [[ ! -e "${kept}" ]] || fail "a good run left its folder"
+  left="$(cd "${work}/tmp" && printf '%s\n' * | sed 's/^[0-9-]*-build-rproject//' | tr '\n' ' ')"
+  [[ "${left}" == ".log .make.out .status " ]] || fail "a good run left: ${left}"
+}
+# build-docs.sh, "in use": a job script uses an image only outside its comments,
+# and a project's .sim/make.sh uses the image of its .sif/pull.sh or build.sh
+test_docs_in_use() {
+  local jobs="${base}/jobs" p
+  # shellcheck disable=SC1090
+  source <(sed -n '/^script_uses() {$/,/^}$/p' "${work}/rProject/.setup/scripts/build-docs.sh")
+  declare -F script_uses > /dev/null || fail "no script_uses in build-docs.sh"
+  mkdir -p "${jobs}/pinned/.sif" "${jobs}/built/.sif"
+  for p in pinned built plain; do
+    mkdir -p "${jobs}/${p}/.sim"
+    cp "${work}/rProject/inst/template/once/sim-make.sh" "${jobs}/${p}/.sim/make.sh"
+  done
+  printf '# not docs.sif\nSIF_NAME=manfoo.sif\n' > "${jobs}/pinned/.sif/pull.sh"
+  printf 'SIF_NAME=docs.sif\n' > "${jobs}/built/.sif/build.sh"
+  printf '# uses ~/work/sif/docs.sif\necho hi\n' > "${jobs}/comment.sh"
+  printf 'apptainer exec ~/work/sif/docs.sif make\n' > "${jobs}/uses.sh"
+  printf 'apptainer exec ~/work/sif/mydocs.sif make\n' > "${jobs}/near.sh"
+  ! script_uses "${jobs}/pinned/.sim/make.sh" docs.sif || fail "a pinned project counts"
+  script_uses "${jobs}/plain/.sim/make.sh" docs.sif || fail "a project with no image does not count"
+  script_uses "${jobs}/built/.sim/make.sh" docs.sif || fail "build.sh naming docs.sif does not count"
+  ! script_uses "${jobs}/plain/.sim/make.sh" docs-plus.sif || fail "docs-plus.sif counts"
+  ! script_uses "${jobs}/comment.sh" docs.sif || fail "a comment counts"
+  script_uses "${jobs}/uses.sh" docs.sif || fail "a script that uses the image does not count"
+  ! script_uses "${jobs}/near.sh" docs.sif || fail "mydocs.sif counts as docs.sif"
+  ! script_uses "(null)" docs.sif || fail "a job with no script counts"
 }
 
 tests=()

@@ -17,7 +17,13 @@ Clean \code{latexmk} output except \verb{*.pdf}}
 Called for its side effects; the value is not meaningful.
 }
 \description{
-Compile Output of \code{LatexKnit}
+Knits and compiles every document. A response letter (a document that
+loads \code{rproject-revision} with the option \code{letter}) takes its page
+numbers from the manuscript's last compilation, so each letter whose
+pages differ from the new ones is then knitted and compiled once more:
+one \verb{make latex} is enough, also after \verb{make clean}. A \verb{\\pg} or \verb{\\pp}
+key that still has no page (no \verb{\\revlabel} with that name) gives a
+warning that names it; \code{\link[=LatexClean]{LatexClean()}} stops on it.
 }
 \examples{
 \dontrun{

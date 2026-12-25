@@ -28,6 +28,38 @@ lapply(
         testthat::expect_true(object = file.exists(out))
       }
     )
+    testthat::test_that(
+      desc = paste(text, "leaves not-run/ alone"),
+      code = {
+        skipped <- file.path(dir, "not-run")
+        results <- file.path(dir, "results")
+        dir.create(path = skipped)
+        dir.create(path = results)
+        never <- file.path(skipped, "never.Rds")
+        kept <- file.path(skipped, "kept.Rds")
+        writeLines(
+          text = paste0("saveRDS(1, ", deparse(expr = never), ")"),
+          con = file.path(skipped, "data-process-002.R")
+        )
+        saveRDS(object = 0, file = kept)
+        generated <- file.path(results, "table.txt")
+        ignore <- file.path(results, ".gitignore")
+        writeLines(text = "old", con = generated)
+        writeLines(text = "*", con = ignore)
+        testthat::expect_message(
+          object = DataProcess(path = root, clean = TRUE),
+          regexp = "data-process: 1 script\\(s\\) in not-run/ left out"
+        )
+        testthat::expect_false(object = file.exists(never))
+        testthat::expect_true(object = file.exists(kept))
+        testthat::expect_true(object = file.exists(out))
+        testthat::expect_false(object = file.exists(generated))
+        testthat::expect_true(object = file.exists(ignore))
+        writeLines(text = "old", con = generated)
+        suppressMessages(expr = DataProcess(path = root))
+        testthat::expect_true(object = file.exists(generated))
+      }
+    )
     unlink(x = dirname(path = root), recursive = TRUE)
   },
   text = "test-rProject-data-process"

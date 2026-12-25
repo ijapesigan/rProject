@@ -1,13 +1,14 @@
-.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup send share sharepull sizecheck public ai manifest install latex latexclean lint local localforce pdf pkg pkgdown project push quarto style tinytex tikz tinytexforce vignettes template tree conform upgrade
+.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush clone readme docs dotfiles aiglobal agents secretscan verify status spec log fixup send share sharepull sizecheck public ai lint local localforce pkg project push style template tree conform upgrade auto
 
-push: build docs latex coverage cleanpush
+# the Make Project workflow runs make clean, then make push
+push: build docs cleanpush
 
 project:
 	@echo "\n\nBuilding project...\n\n"
 	@# a project without make-project.R gets the current one from rProject on
 	@# GitHub (it installs the newest rProject first), so an older rProject in
 	@# the image cannot stop the build; Template() of the image only offline
-	@test -f .setup/scripts/make-project.R || Rscript -e "download.file(\"https://raw.githubusercontent.com/ijapesigan/rProject/main/inst/template/docker/dot-setup/scripts/make-project.R\", \".setup/scripts/make-project.R\", quiet = TRUE)" || Rscript -e "rProject::Template(\"${PWD}\")"
+	@test -f .setup/scripts/make-project.R || Rscript -e "download.file(\"https://raw.githubusercontent.com/ijapesigan/rProject/main/inst/template/common/dot-setup/scripts/make-project.R\", \".setup/scripts/make-project.R\", quiet = TRUE)" || Rscript -e "rProject::Template(\"${PWD}\")"
 	@Rscript .setup/scripts/make-project.R ${PWD} ${LOCK}
 
 upgrade:
@@ -15,7 +16,7 @@ upgrade:
 	@# a project without make-project.R gets the current one from rProject on
 	@# GitHub (it installs the newest rProject first), so an older rProject in
 	@# the image cannot stop the build; Template() of the image only offline
-	@test -f .setup/scripts/make-project.R || Rscript -e "download.file(\"https://raw.githubusercontent.com/ijapesigan/rProject/main/inst/template/docker/dot-setup/scripts/make-project.R\", \".setup/scripts/make-project.R\", quiet = TRUE)" || Rscript -e "rProject::Template(\"${PWD}\")"
+	@test -f .setup/scripts/make-project.R || Rscript -e "download.file(\"https://raw.githubusercontent.com/ijapesigan/rProject/main/inst/template/common/dot-setup/scripts/make-project.R\", \".setup/scripts/make-project.R\", quiet = TRUE)" || Rscript -e "rProject::Template(\"${PWD}\")"
 	@Rscript .setup/scripts/make-project.R ${PWD} UPGRADE
 
 template:
@@ -62,29 +63,9 @@ cleanpkg:
 	@echo "\n\nCleaning packages...\n\n"
 	@Rscript -e "rProject::CleanPkg(\"${PWD}\")"
 
-cleantinytex:
-	@echo "\n\nCleaning TinyTex...\n\n"
-	@Rscript -e "rProject::CleanTinyTex(\"${PWD}\")"
-
 cleanproj:
 	@echo "\n\nCleaning project...\n\n"
 	@Rscript -e "rProject::CleanProj(\"${PWD}\")"
-
-bib:
-	@echo "\n\nCleaning project...\n\n"
-	@Rscript -e "rProject::Bib(\"${PWD}\", bib_lib = FALSE)"
-
-bibrproject:
-	@echo "\n\nCleaning project...\n\n"
-	@Rscript -e "rProject::Bib(\"${PWD}\", bib_lib = TRUE)"
-
-tinytex: 
-	@echo "\n\nTinyTex...\n\n"
-	@Rscript -e "rProject::TinyTex(\"${PWD}\", force = FALSE)"
-
-tinytexforce: 
-	@echo "\n\nTinyTex...\n\n"
-	@Rscript -e "rProject::TinyTex(\"${PWD}\", force = TRUE)"
 
 style:
 	@echo "\n\nStyling...\n\n"
@@ -167,78 +148,20 @@ ai:
 	@echo "\n\nWriting the project's AI instructions...\n\n"
 	@Rscript -e "rProject::AI(\"${PWD}\")"
 
-# data manifest: .setup/ai/data.md (private)
-manifest:
-	@echo "\n\nWriting the data manifest...\n\n"
-	@Rscript -e "rProject::DataManifest(\"${PWD}\")"
-
-data:
-	@echo "\n\nBuilding data...\n\n"
-	@Rscript -e "rProject::DataProcess(\"${PWD}\")"
-
-dependencies:
-	@echo "\n\nBuilding dependencies...\n\n"
-	@Rscript -e "rProject::Dependencies(\"${PWD}\")"
-
-tikz:
-	@echo "\n\nCompiling TikZ figures...\n\n"
-	@Rscript -e "rProject::LatexTikzCompile(\"${PWD}\")"
-
-vignettes: tikz
-	@echo "\n\nInitial build...\n\n"
-	@Rscript -e "rProject::Build(\"${PWD}\")"
-	@Rscript -e "rProject::DataAnalysis(\"${PWD}\")"
-	@echo "\n\nPrecompiling vignettes...\n\n"
-	@Rscript -e "rProject::VignettesPrecompile(\"${PWD}\")"
-
-build: project pkg tinytex lint data dependencies bib vignettes
-	@echo "\n\nBuilding package...\n\n"
-	@Rscript -e "rProject::Build(\"${PWD}\")"
-
-coverage:
-	@echo "\n\nCode coverage...\n\n"
-	@Rscript -e "rProject::Coverage(\"${PWD}\")"
-
-latex:
-	@echo "\n\nCompiling latex...\n\n"
-	@Rscript -e "rProject::LatexMake(\"${PWD}\")"
-
-pdf:
-	@echo "\n\nCompiling latex...\n\n"
-	@Rscript -e "rProject::LatexMake(\"${PWD}\", clean = TRUE)"
-
-# make latexclean FILE=<stem>: a folder per document with tracked changes, in
-# .setup/latex/clean/ (private): the .tex with the changes accepted, its
-# figures and styles, the cited references, the PDF, and the tracked PDF
-latexclean:
-	@echo "\n\nWriting the clean LaTeX copies...\n\n"
-	@Rscript -e "rProject::LatexClean(\"${PWD}\", file = if (nzchar(\"$(FILE)\")) \"$(FILE)\")"
-
-pkgdown:
-	@echo "\n\nBuilding pkgdown website...\n\n"
-	@Rscript -e "rProject::Site(\"${PWD}\")"
-
-quarto:
-	@echo "\n\nRendering quarto...\n\n"
-	@Rscript -e "rProject::Quarto(\"${PWD}\")"
+# an image is not an R package: no vignettes, data, or tarball to build
+build: project pkg lint
 
 readme:
 	@echo "\n\nBuilding README.md...\n\n"
 	@Rscript -e "rProject::ReadMe(\"${PWD}\")"
 
+# README.md only: an image has no manual and no CITATION.cff
 docs: readme
-	@echo "\n\nBuilding manual...\n\n"
-	@Rscript -e "rProject::Manual(\"${PWD}\", project = Sys.getenv(\"PROJECT\"))"
-	@echo "\n\nBuilding CITATION.cff...\n\n"
-	@Rscript -e "rProject::CFF(\"${PWD}\")"
 
-all: project lint build docs latex pkgdown quarto coverage
+# an image has no LaTeX, pkgdown, quarto, or coverage
+all: project lint build docs
 
-cleanall: clean cleanpush cleanpkg cleantinytex
-
-install: project pkg data clean
-	@echo "\n\nInstalling...\n\n"
-	@Rscript .setup/scripts/make-install.R ${PWD}
+cleanall: clean cleanpush cleanpkg
 
 local: project dotfiles
 	@echo "\n\nInstalling local applications...\n\n"

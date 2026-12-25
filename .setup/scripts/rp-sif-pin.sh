@@ -6,7 +6,7 @@
 # (inst/template/once/sif-pull.sh) with the digest it is given: never a tag,
 # and no registry is asked. It is the only step that moves a pin, and it
 # does not pull: .sim/make.sh (or "bash .sif/pull.sh") makes the image file,
-# ~/work/sif/<name>-<the first 12 characters of the digest>.sif.
+# <folder>/<name>-<the first 12 characters of the digest>.sif.
 # Usage: bash .verify/.setup/scripts/rp sif-pin <project> [<image>] [<folder>]
 #        bash .verify/.setup/scripts/rp sif-pin         the image files that
 #          no project's pull.sh names (candidates to delete; read-only)

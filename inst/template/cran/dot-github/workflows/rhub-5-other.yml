@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RPROJECT_SNAPSHOT: ${{ needs.image.outputs.snapshot }}
-      GITHUB_PAT: ${{ secrets.PAT }}
+      GITHUB_PAT: ${{ github.token }}
       GITHUB_ACTIONS: "true"
     strategy:
       fail-fast: false
@@ -124,7 +124,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RPROJECT_SNAPSHOT: ${{ needs.image.outputs.snapshot }}
-      GITHUB_PAT: ${{ secrets.PAT }}
+      GITHUB_PAT: ${{ github.token }}
       GITHUB_ACTIONS: "true"
       PKG_SYSREQS: "false"
     strategy:
@@ -196,7 +196,7 @@ jobs:
     continue-on-error: true
     runs-on: ubuntu-latest
     env:
-      GITHUB_PAT: ${{ secrets.PAT }}
+      GITHUB_PAT: ${{ github.token }}
     steps:
       - name: Checkout src repo
         uses: actions/checkout@v7

@@ -192,7 +192,9 @@ localforce: project dotfiles
 	@Rscript -e "rProject::InstallLocal(all = TRUE, force = TRUE)"
 	@Rscript .setup/scripts/make-config.R ${PWD}
 
-all: project pkg tinytex lint bib latex
+# an infra project has no LaTeX of rProject's kind (doc/ is plain .tex,
+# built with latexmk): all does not run tinytex, bib, or latex
+all: project pkg lint
 
 cleanall: clean cleanpush cleanpkg cleantinytex
 

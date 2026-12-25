@@ -1,5 +1,13 @@
 #' Compile Output of `LatexKnit`
 #'
+#' Knits and compiles every document. A response letter (a document that
+#' loads `rproject-revision` with the option `letter`) takes its page
+#' numbers from the manuscript's last compilation, so each letter whose
+#' pages differ from the new ones is then knitted and compiled once more:
+#' one `make latex` is enough, also after `make clean`. A `\pg` or `\pp`
+#' key that still has no page (no `\revlabel` with that name) gives a
+#' warning that names it; [LatexClean()] stops on it.
+#'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
 #' @inheritParams LatexCompile
@@ -45,6 +53,10 @@ LatexMake <- function(path,
     )
     # not in try(): a failed PDF must stop make latex in CI
     LatexCompile(
+      path = path,
+      clean = clean
+    )
+    .LatexMakeLetters(
       path = path,
       clean = clean
     )

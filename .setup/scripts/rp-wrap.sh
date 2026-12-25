@@ -5,7 +5,10 @@
 # the change set (send.sh pushes to the private repository), and report. The
 # agent writes the handoff and the commit message before it, and runs it once
 # the change set's checks pass. In a review, or without a topic: claude.txt
-# only.
+# only. Before "ready" it lists the project's folders in <work>/tmp (those
+# whose OWNER file names the project), with their file counts: one the handoff
+# names (tmp/<name>) is kept, the others are the session's to remove. Nothing
+# is removed here.
 # Usage, in the project: bash ../rProject/.verify/.setup/scripts/rp wrap <topic> [--fixup]
 #   (in rProject: bash .verify/.setup/scripts/rp wrap <topic>; a review, or
 #   a session with nothing to send: rp wrap)
@@ -51,6 +54,29 @@ write_sessions() {
   echo "claude.txt: $(wc -l <<< "${ids}") sessions"
 }
 
+# the project's folders in <work>/tmp: kept (the handoff names it) or to remove
+tmp_folders() {
+  local d name count kept=0 loose=0 files=0
+  for d in "${work}"/tmp/*/; do
+    [[ -f "${d}OWNER" ]] || continue
+    grep -qxE "project:[[:space:]]*$(basename "${project}")[[:space:]]*" \
+      "${d}OWNER" || continue
+    name="$(basename "${d}")"
+    count="$(find "${d}" -type f | wc -l)"
+    files=$((files + count))
+    if grep -qF "tmp/${name}" "${handoff}"; then
+      kept=$((kept + 1))
+    else
+      loose=$((loose + 1))
+      [[ ${loose} -gt 8 ]] ||
+        echo "tmp: ${name} (${count} files) is not in the handoff: remove it, or name it"
+    fi
+  done
+  if [[ $((kept + loose)) -gt 0 ]]; then
+    echo "tmp: ${kept} folders kept by the handoff, ${loose} to remove; ${files} files"
+  fi
+}
+
 [[ -f "${handoff}" ]] || stop "no ${handoff}"
 size="$(wc -c < "${handoff}")"
 [[ ${size} -le 3072 ]] || stop "the handoff has ${size} bytes; the limit is 3072"
@@ -58,6 +84,7 @@ size="$(wc -c < "${handoff}")"
 if [[ "$(project_type)" == "review" ]]; then
   write_sessions
   echo "a review is local only: nothing was sent"
+  tmp_folders
   echo "ready: /clear, then start"
   exit 0
 fi
@@ -66,6 +93,7 @@ fi
 if [[ $# -eq 0 ]]; then
   write_sessions
   echo "no topic: nothing was sent"
+  tmp_folders
   echo "ready: /clear, then start"
   exit 0
 fi
@@ -119,6 +147,7 @@ if ! bash .setup/scripts/send.sh "${image}" "${topic}" ${option:+"${option}"} \
 fi
 if [[ "$(git -C .verify rev-parse HEAD)" == "${before}" ]]; then
   echo "nothing to push; log: ${out}"
+  tmp_folders
   echo "ready: /clear, then start"
   exit 0
 fi
@@ -137,4 +166,5 @@ mirror="$(tr -d '[:space:]' 2> /dev/null < .setup/repo/private-overleaf.md || tr
 if [[ -n "${mirror}" && "${mirror}" != "none" ]]; then
   echo "Overleaf: click \"Pull GitHub changes into Overleaf\""
 fi
+tmp_folders
 echo "ready: /clear, then start"

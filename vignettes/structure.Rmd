@@ -58,9 +58,14 @@ use <- c(
   ),
   infra = paste(
     "machines, dotfiles, and tools without an R package (home-*), private:",
-    "the shared layer only"
+    "the shared layer only (no LaTeX preamble, knitr scripts, load.R,",
+    "or texHelper)"
   ),
-  docker = "container images (docker-*)",
+  docker = paste(
+    "container images (docker-*): the shared layer (no LaTeX preamble,",
+    "knitr scripts, load.R, texHelper, or image-lock.sh) and the image's",
+    "own Makefile, workflows, and scripts/"
+  ),
   review = "peer reviews (Review-*), local only: no repository"
 )
 use <- use[names(x = sets)]
@@ -147,9 +152,36 @@ Notes:
   private input they read (`.setup/data-private/` and the intermediate
   files a later script reads, each under 50 MB, compressed); a script
   without one reports it with `message()` and returns, never an error.
-  `.sim/make.sh`: `CLEAN=1` also knits every precompiled vignette again;
-  `CLEAN_DATA=1` removes the scripts' outputs (`*.Rds`, and `data/*.rda`
-  when a script builds them), so `make all` reruns every analysis.
+  `.sim/make.sh`: `CLEAN=1` (a clean build) rebuilds the package, the
+  documents, and the sites, and also knits every precompiled vignette
+  again; it keeps the saved results, so no model is fitted again.
+  `CLEAN_DATA=1` removes the scripts' outputs (everything in a `results/`
+  folder, every `*.Rds` outside it, and `data/*.rda` when a script builds
+  them), so `make all` reruns every analysis; the job lists the removed
+  files in `tmp/` next to the project and, at its end, names those that
+  no script wrote again. The job's first lines ("This job:") say what it
+  rebuilds, what it keeps, and whether it publishes.
+- The lines `#SBATCH --mem` and `#SBATCH --time` of `.sim/make.sh` are
+  the project's own: `make conform` does not compare their values, and the
+  keyword builds (`release-run.sh`) use them unless `MEM` or `TIME` is
+  given.
+- A build does not change its tools: `make project` installs the rProject
+  of the lock, or keeps the one in `.library` when the project has no lock
+  (it says when a newer one exists). `make upgrade` moves to the newest
+  and writes its commit and version to the lock when there is one. A
+  publish (`.sim/make.sh` without `PUSH=0`) runs `make upgrade` first.
+  Each run prints `rProject <old> -> <new>` or
+  `rProject <version> (unchanged)`, and the job repeats it at its end.
+- Generated files of the data scripts go in `results/` of the stage
+  (`.setup/data-analysis/results/`, `.setup/data-process/results/`);
+  everything outside it is a source. `make conform` names a file outside
+  `results/` that is not a script (rule `results-folder`).
+- A folder named `not-run/`, at any depth in `.setup/data-analysis/` or
+  `.setup/data-process/`, is left alone: `DataAnalysis()` and
+  `DataProcess()` do not source its scripts (they report how many), and
+  `clean = TRUE` and `CLEAN_DATA=1` do not remove its files. Keep there a
+  script that belongs to the project but is not part of the build. It is
+  public unless the project's `.gitignore` lists the folder.
   Rules in the R style guide (Data Scripts).
 
 ## Template files
@@ -300,7 +332,7 @@ comments in the file that comes back, to be ported into the source.
 R runs only inside an Apptainer image:
 `apptainer exec -B ~/work:$(readlink -f ~/work) <image> make <target>` (on Roar, add `-B /scratch/ibp5092`).
 `make release` runs `make all`, the secret scan, and `make auto`, and stops at the first failure.
-A public repository is pushed only by the project's `.sim/make.sh`, which runs `make project` and then
+A public repository is pushed only by the project's `.sim/make.sh`, which runs `make upgrade` (the newest rProject) and then
 `make release`; the scripts that publish several projects (`pub.sh`, `build-docs.sh`,
 `build-rproject.sh`) run it for each and have no push of their own.
 
@@ -326,8 +358,9 @@ Rules:
   A project that needs a newer version of a package the image has
   adds it to the image.
 - `make project` says when a newer rProject exists, or when the running
-  sif is not the image in the lock; `make upgrade` moves forward, and the
-  next `make auto` records the running image.
+  sif is not the image in the lock; `make upgrade` moves forward (it
+  writes the new rProject to the lock), and the next `make auto` records
+  the running image.
 - Before installing an rProject, `make project` checks that the image
   provides its imports; otherwise it stops ("rebuild docs.sif").
 - Each workflow that uses the image starts with a job, `image`, that reads
@@ -400,6 +433,9 @@ Short messages from the user to an AI agent:
 | "PUB" | a public repository was pushed (`.sim/make.sh`): check it and its CI |
 | "build docs" | publish the docker images in order and rebuild the `docs` images |
 | "build rProject" | build and publish rProject from a verified private push |
+| "data put <project> <path> ..." | upload large files as release assets of the project's private data repository (`rp data put`; "data get" and "data status" read) |
+| "audit <project>" | is the private repository enough to continue the project: each file against the pushed state (`rp audit`; `all` for every project; `--write` proposes rows of `.setup/repo/local-only.tsv`) |
+| "clean build" | `CLEAN=1` of `.sim/make.sh`: rebuild the package, documents, and sites; saved results are kept. "clean results", "refit", or "from scratch": `CLEAN=1 CLEAN_DATA=1`, every data script runs again. On "clean" alone, the agent asks which |
 | "on <account>" | after a keyword that submits Slurm jobs ("build rProject on <account>"): the Slurm account of that run (`SBATCH_ACCOUNT`); without it, the default in `slurm.sh` |
 | "CI <project>" | wait for the last push's runs and read the failed logs |
 | "rollout <set> <target>" | run a make target across projects, stopping at the first failure |

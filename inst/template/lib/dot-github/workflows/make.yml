@@ -44,7 +44,7 @@ jobs:
     env:
       NOT_CRAN: "true"
       RPROJECT_SNAPSHOT: ${{ needs.image.outputs.snapshot }}
-      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_PAT: ${{ github.token }}
     permissions:
       contents: write
       packages: read

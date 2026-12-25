@@ -23,6 +23,10 @@ The R and C++ checks are warnings until a project sets
 \code{lint_error <- TRUE} in \code{.setup/scripts/project.R}: then they stop
 \verb{make lint}. The LaTeX and Markdown checks are always warnings. Talks
 (project type \code{talk}) run the rules kept in talks only.
+Where the public CI lints (project types \code{cran}, \code{rProject}, \code{man}, and
+\code{talk}), any \code{lintr} finding stops \verb{make lint}, as it fails the CI job;
+findings in locked copies of another library are only counted.
+\code{LINTR_ERROR_ON_LINT=false} switches this off.
 }
 \examples{
 \dontrun{

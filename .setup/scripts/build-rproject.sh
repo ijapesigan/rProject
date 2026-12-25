@@ -20,6 +20,13 @@
 # explicit request to push. The PUB checks and the record follow, as for "PUB".
 # Output is quiet: the details go to the log (and make.sh to its own output);
 # the script prints one line at the end ("done" or "STOPPED" and the log path).
+# The download (a clone of the private repository) is throwaway: it is in
+# <work>/tmp/YYYY-MM-DD-build-rproject/, where the Slurm job of make.sh finds
+# it (in a Slurm job with BUILD=host: on the node's local disk), and a run that
+# ends well removes it, leaving the log, the status file, and make.sh's output.
+# A run that stops keeps it, with an OWNER file, and names it in its one line
+# ("folder kept: <folder>"). It stops before the download when the scratch
+# folder has fewer than 100,000 files free (rp-common.sh, free_files_check).
 #
 # It stops, before anything is built, when the newest private push is not
 # verified or the version is not above the public one. Then the copy's
@@ -58,12 +65,18 @@ if [[ -d /scratch/ibp5092 ]]; then
 fi
 
 root="${BUILD_RPROJECT_ROOT}"
-# shellcheck source=.setup/scripts/slurm.sh
+# shellcheck source=.setup/scripts/slurm.sh disable=SC1091
 source "${root}/.setup/scripts/slurm.sh"
 work="$(dirname "${root}")"
 dir="${work}/tmp/$(date +%Y-%m-%d)-build-rproject"
 log_file="${dir}.log"
 status_file="${dir}.status"
+# the download: where the Slurm job of make.sh finds it; on the node's local
+# disk when this is a Slurm job that runs make.sh itself
+folder="${dir}"
+if [[ -n "${SLURM_JOB_ID:-}" && "${BUILD:-}" == "host" ]]; then
+  folder="${TMPDIR:-/tmp}/${USER}-${SLURM_JOB_ID}/build-rproject"
+fi
 gh="$(command -v gh || echo "${HOME}/.local/bin/gh")"
 public_repo="$(tr -d '[:space:]' < "${root}/.setup/repo/public-github.md")"
 
@@ -77,7 +90,7 @@ for f in "${work}"/tmp/*-build-rproject.status; do
   fi
 done
 
-mkdir -p "${dir}"
+mkdir -p "${folder}"
 # quiet: everything goes to the log; the caller sees one summary line (fd 3)
 exec 3>&1
 exec >> "${log_file}" 2>&1
@@ -88,17 +101,41 @@ final=""
 fail() {
   reason="$*"
   log "STOPPED: $*"
-  log "download kept in ${dir}"
   exit 1
 }
+# remove the download: only the folder that this run made (its name is
+# checked, and a link is left alone)
+remove_folder() {
+  case "${folder}" in
+    "${work}/tmp/"*-build-rproject) ;;
+    "${TMPDIR:-/tmp}/${USER}-"*/build-rproject) ;;
+    *) return 0 ;;
+  esac
+  [[ -d "${folder}" && ! -L "${folder}" ]] || return 0
+  cd "${work}" || return 0
+  rm -rf "${folder:?}"
+}
 finish() {
-  local code=$?
+  local code=$? kept="" keep_until
+  # not from inside a folder that may go
+  cd "${work}" 2> /dev/null || true
   if [[ ${code} -eq 0 ]]; then
+    # a good run leaves its log, its status, and the output of make.sh
+    remove_folder || true
+    [[ -s "${dir}.check.txt" ]] || rm -f "${dir}.check.txt"
     echo "done $(date '+%F %T')" > "${status_file}"
     echo "build-rproject: done; ${final:-finished}; log: ${log_file}" >&3
   else
-    echo "STOPPED $(date '+%F %T'): ${reason:-exit ${code}}" > "${status_file}"
-    echo "build-rproject: STOPPED: ${reason:-exit ${code}}; log: ${log_file}" >&3
+    # a stopped run keeps its download and names it; an empty folder goes
+    if [[ -d "${folder}" ]] && ! rmdir "${folder}" 2> /dev/null; then
+      keep_until="$(date -d '+7 days' +%F 2> /dev/null || date +%F)"
+      printf 'project: rProject\nwhy: build-rproject.sh stopped\nuntil: %s\n' \
+        "${keep_until}" > "${folder}/OWNER" || true
+      kept="; folder kept: ${folder}"
+      log "folder kept: ${folder}"
+    fi
+    echo "STOPPED $(date '+%F %T'): ${reason:-exit ${code}}${kept}" > "${status_file}"
+    echo "build-rproject: STOPPED: ${reason:-exit ${code}}${kept}; log: ${log_file}" >&3
   fi
   rm -f "${BUILD_RPROJECT_COPY:-}"
 }
@@ -110,6 +147,10 @@ echo "running $$ $(hostname) $(date '+%F %T')" > "${status_file}"
 
 [[ -f "${image}" ]] || fail "no image ${image}"
 [[ -x "${gh}" ]] || fail "gh not found"
+# scratch limits the number of files: stop before the download when few are free
+# shellcheck source=.setup/scripts/rp-common.sh disable=SC1091
+free="$(source "${root}/.setup/scripts/rp-common.sh" && free_files_check)" ||
+  fail "${free:-free_files_check (rp-common.sh) failed}"
 
 ssh_host() {
   local owner=$1
@@ -128,8 +169,8 @@ if [[ "${public_host}" != "github.com" ]]; then
 fi
 
 # the private repository, into a copy
-copy="${dir}/rProject"
-rm -rf "${copy}"
+copy="${folder}/rProject"
+rm -rf "${copy:?}"
 git clone -q "git@${private_host}:jeksterslab-psu/rProject.git" "${copy}" ||
   fail "cannot download jeksterslab-psu/rProject"
 cd "${copy}"
@@ -215,6 +256,5 @@ case "${result}" in
     ;;
 esac
 [[ -z "${notes}" ]] || fail "${final}"
-cd "${work}"
-rm -rf "${dir:?}"
-log "done; the PUB checks and the record follow. Log: ${log_file}"
+remove_folder
+log "done; download removed; the PUB checks and the record follow. Log: ${log_file}"

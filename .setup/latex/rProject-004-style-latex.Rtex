@@ -160,8 +160,18 @@ with the types \texttt{eq}, \texttt{fig}, \texttt{tab}, \texttt{sec}, and \textt
 	\texttt{.RevisionPagesTex()}, with the output of \texttt{.RevisionPages()}.
 	\item \texttt{\textbackslash revpagenote} prints a note
 	when the pages are missing or stale, or when a cited key has no page.
-	\item The letter reads the previous build of the manuscript:
-	run \texttt{make latex} twice after a change in the manuscript.
+	\item \texttt{make latex} knits and compiles the letter once more
+	when the pages of the manuscript changed, so one run is enough.
+	A key without a \texttt{\textbackslash revlabel} gives a warning there
+	and stops \texttt{make latexclean}.
+	\item \texttt{make latexclean} also writes the letters,
+	after the other documents and without a tracked PDF.
+	It names the documents it skips,
+	and a copy in \texttt{.setup/latex/clean} that is older than its source.
+	\item Do not put a citation or a \texttt{\textbackslash footnote}
+	in \texttt{\textbackslash deleted\{\}}
+	or in the old side of \texttt{\textbackslash replaced\{\}\{\}}:
+	the tracked PDF may stop on it (\texttt{.LintTexRevision}).
 \end{itemize}
 
 \section{Floats}

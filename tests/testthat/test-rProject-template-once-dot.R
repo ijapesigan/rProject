@@ -26,6 +26,22 @@ lapply(
         unlink(x = dirname(path = root), recursive = TRUE)
       }
     )
+    testthat::test_that(
+      desc = paste(text, "the smoke test of a long name has no long line"),
+      code = {
+        template <- system.file("template", package = "rProject")
+        lines <- gsub(
+          pattern = "{{pkg}}",
+          replacement = strrep(x = "a", times = 50L),
+          x = readLines(
+            con = file.path(template, "once", "test-pkg-smoke.R"),
+            warn = FALSE
+          ),
+          fixed = TRUE
+        )
+        testthat::expect_true(object = all(nchar(x = lines) <= 80L))
+      }
+    )
   },
   text = "test-rProject-template-once-dot"
 )

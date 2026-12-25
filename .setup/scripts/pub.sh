@@ -19,7 +19,8 @@
 #               CLEAN=1)
 #   MAX=<n>     at most n jobs at once (Slurm singleton slots); default: all
 #               jobs queued at once, and Slurm schedules them
-#   MEM         memory per job (default 4G); TIME (default 06:00:00)
+#   MEM, TIME   memory and time per job (default: the "#SBATCH" lines of each
+#               project's .sim/make.sh; the template has 4G and 06:00:00)
 #   SBATCH_ARGS more sbatch options, e.g. "-p debug"
 #   SBATCH_ACCOUNT the jobs' account (slurm.sh has the default; the keyword
 #               takes "on <account>")
@@ -35,6 +36,14 @@
 # "STOPPED <time>: <reason>". One run per set at a time. The script prints
 # one line at the end; read the log with grep or tail. Each job's output is
 # <work>/tmp/YYYY-MM-DD-pub-<set>/<project>.out (make.sh's).
+# That folder (the clones and the jobs' outputs) is throwaway: it is in
+# <work>/tmp, where the Slurm jobs of make.sh find it (in a Slurm job that runs
+# make.sh itself, BUILD=host or no sbatch: on the node's local disk), and a run
+# that ends well removes it, leaving the log and the status file. A run that
+# stops keeps it, with an OWNER file, and names it in its one line and in the
+# status file ("folder kept: <folder>"). A run that builds stops before its
+# clones when the scratch folder has fewer than 100,000 files free
+# (rp-common.sh, free_files_check).
 #
 # The projects of a set come from .setup/ai/repos.md (make status): the
 # folder prefix (lib-, cran-, devel-, docker-), with a public repository
@@ -96,13 +105,19 @@ if [[ ${bib_only} -eq 1 && "${set_name}" != lib ]]; then
 fi
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# shellcheck source=.setup/scripts/slurm.sh
+# shellcheck source=.setup/scripts/slurm.sh disable=SC1091
 source "${root}/.setup/scripts/slurm.sh"
 work="$(dirname "${root}")"
 image="${IMAGE:-${HOME}/work/sif/docs.sif}"
 gh="$(command -v gh || echo "${HOME}/.local/bin/gh")"
 base="${work}/tmp/$(date +%Y-%m-%d)-pub-${set_name}"
+# the clones and the jobs' outputs: where the Slurm jobs of make.sh find them;
+# on the node's local disk when this is a Slurm job that runs make.sh itself
 dir="${base}"
+if [[ -n "${SLURM_JOB_ID:-}" ]] &&
+  { [[ "${BUILD:-}" == "host" ]] || ! command -v sbatch > /dev/null 2>&1; }; then
+  dir="${TMPDIR:-/tmp}/${USER}-${SLURM_JOB_ID}/pub-${set_name}"
+fi
 log_file="${base}.log"
 status_file="${base}.status"
 mkdir -p "${work}/tmp"
@@ -132,8 +147,19 @@ fail() {
   log "STOPPED: $*"
   exit 1
 }
+# remove the clones and the outputs: only the folder that this run made (its
+# name is checked, and a link is left alone)
+remove_dir() {
+  case "${dir}" in
+    "${work}/tmp/"*"-pub-${set_name}") ;;
+    "${TMPDIR:-/tmp}/${USER}-"*"/pub-${set_name}") ;;
+    *) return 0 ;;
+  esac
+  [[ -d "${dir}" && ! -L "${dir}" ]] || return 0
+  rm -rf "${dir:?}"
+}
 finish() {
-  local code=$?
+  local code=$? kept="" keep_until
   local pushed=0 skipped=0 line
   for line in "${summary[@]:-}"; do
     [[ "${line}" == *"| pushed"* ]] && pushed=$((pushed + 1))
@@ -146,11 +172,22 @@ finish() {
     printf '%s\n' "${summary[@]}"
   fi
   if [[ ${code} -eq 0 ]]; then
+    # a good run leaves its log and its status
+    remove_dir || true
     echo "done $(date '+%F %T')" > "${status_file}"
     echo "pub ${set_name}: done; ${pushed} pushed, ${skipped} skipped; log: ${log_file}" >&3
   else
-    echo "STOPPED $(date '+%F %T'): ${reason:-exit ${code}}" > "${status_file}"
-    echo "pub ${set_name}: STOPPED: ${reason:-exit ${code}}; ${pushed} pushed; log: ${log_file}" >&3
+    # a stopped run keeps its clones and outputs and names the folder; an
+    # empty folder goes
+    if [[ -d "${dir}" ]] && ! rmdir "${dir}" 2> /dev/null; then
+      keep_until="$(date -d '+7 days' +%F 2> /dev/null || date +%F)"
+      printf 'project: rProject\nwhy: pub.sh %s stopped\nuntil: %s\n' \
+        "${set_name}" "${keep_until}" > "${dir}/OWNER" || true
+      kept="; folder kept: ${dir}"
+      log "folder kept: ${dir}"
+    fi
+    echo "STOPPED $(date '+%F %T'): ${reason:-exit ${code}}${kept}" > "${status_file}"
+    echo "pub ${set_name}: STOPPED: ${reason:-exit ${code}}${kept}; ${pushed} pushed; log: ${log_file}" >&3
   fi
 }
 trap finish EXIT
@@ -187,6 +224,13 @@ if [[ "${set_name}" == rproject ]]; then
   log "${out}"
   summary+=("| rProject | ${out} | | |")
   exit 0
+fi
+
+# scratch limits the number of files: stop before the clones when few are free
+if [[ ${dry_run} -eq 0 ]]; then
+  # shellcheck source=.setup/scripts/rp-common.sh disable=SC1091
+  free="$(source "${root}/.setup/scripts/rp-common.sh" && free_files_check)" ||
+    fail "${free:-free_files_check (rp-common.sh) failed}"
 fi
 
 # GitHub over SSH: github.com, else the <owner> alias in ~/.ssh/config.
@@ -270,14 +314,20 @@ if [[ "${set_name}" == sif ]]; then
     log "dry run: would build docs.sif and docs-plus.sif"
     exit 0
   fi
-  rm -rf "${dir:?}"
+  remove_dir
   mkdir -p "${dir}"
   git_clone "git@${private_host}:jeksterslab-psu/docker-docs.git" "${dir}/docker-docs" ||
     fail "cannot clone jeksterslab-psu/docker-docs"
   started=${SECONDS}
+  # the temporary build files (an unpacked image: several hundred thousand
+  # files) go to the node's local disk in a Slurm job; BUILD_BASE overrides
+  if [[ -z "${BUILD_BASE:-}" && -n "${SLURM_JOB_ID:-}" ]]; then
+    export BUILD_BASE="${TMPDIR:-/tmp}/apptainer-${USER}-${SLURM_JOB_ID}"
+    log "sif: temporary build files in ${BUILD_BASE}"
+  fi
   bash "${dir}/docker-docs/.setup/notes/run-def.sh" || fail "run-def.sh"
   summary+=("| docs.sif | built | $(((SECONDS - started) / 60))min | |")
-  rm -rf "${dir:?}"
+  remove_dir
   exit 0
 fi
 
@@ -319,7 +369,7 @@ fi
 # clone each candidate without its blobs, and select it when a file that
 # the public export keeps (not ignored by the project's .gitignore files)
 # changed since the public repository's newest commit
-rm -rf "${dir:?}"
+remove_dir
 mkdir -p "${dir}"
 selected=()
 for p in "${projects[@]}"; do
@@ -376,13 +426,13 @@ done
 log "selected (${#selected[@]}): ${selected[*]:-none}"
 
 if [[ ${dry_run} -eq 1 ]]; then
-  rm -rf "${dir:?}"
+  remove_dir
   echo "dry run: ${#selected[@]} to build: ${selected[*]:-none}" >&3
   exit 0
 fi
 if [[ ${#selected[@]} -eq 0 && ${bib_only} -eq 0 ]]; then
   log "nothing to build"
-  rm -rf "${dir:?}"
+  remove_dir
   exit 0
 fi
 [[ -f "${image}" ]] || fail "no image ${image}"
@@ -426,7 +476,7 @@ for p in "${selected[@]}"; do
   (
     started=${SECONDS}
     res="$(CLEAN=${job_clean} JOB_NAME="${name}" SBATCH_ARGS="${args}" \
-      MEM="${MEM:-4G}" TIME="${TIME:-06:00:00}" RELEASE_RUN_ROOT="${root}" \
+      MEM="${MEM:-}" TIME="${TIME:-}" RELEASE_RUN_ROOT="${root}" \
       bash "${root}/.setup/scripts/release-run.sh" "${d}" "${image}" "${dir}/${p}.out" || true)"
     echo "${res:-failed -} $(((SECONDS - started) / 60))min" > "${dir}/${p}.result"
   ) &
@@ -480,7 +530,7 @@ case "${set_name}" in
     fi
     if [[ ${#pushed[@]} -eq 0 && ${bib_only} -eq 0 ]]; then
       log "no lib pushed; bibliographies not rebuilt"
-      rm -rf "${dir:?}"
+      remove_dir
       exit 0
     fi
     # the entries in the public lib-* now: one per .setup/latex/bib/lib-*.bib entry
@@ -526,7 +576,7 @@ case "${set_name}" in
 esac
 
 if [[ ${failed} -gt 0 ]]; then
-  fail "${failed} failures; clones kept in ${dir}"
+  fail "${failed} failures"
 fi
-rm -rf "${dir:?}"
+remove_dir
 log "done; clones removed"

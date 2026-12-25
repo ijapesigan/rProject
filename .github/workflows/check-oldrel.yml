@@ -54,7 +54,7 @@ jobs:
     env:
       NOT_CRAN: "true"
       RPROJECT_SNAPSHOT: ${{ needs.image.outputs.snapshot }}
-      GITHUB_PAT: ${{ secrets.PAT }}
+      GITHUB_PAT: ${{ github.token }}
       GITHUB_ACTIONS: "true"
       R_KEEP_PKG_SOURCE: yes
 
