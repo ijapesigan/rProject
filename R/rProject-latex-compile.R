@@ -11,6 +11,8 @@
 #' @inheritParams LibPaths
 #' @param clean Logical.
 #'   Clean `latexmk` output except `*.pdf`
+#' @param file Character string or `NULL`.
+#'   One document (its name without the extension); `NULL` for all.
 #' @return Called for its side effects; the value is not meaningful.
 #' @examples
 #' \dontrun{
@@ -18,7 +20,8 @@
 #' }
 #' @export
 LatexCompile <- function(path,
-                         clean = FALSE) {
+                         clean = FALSE,
+                         file = NULL) {
   if (!tinytex::check_installed(pkgs = "latexmk")) {
     tinytex::tlmgr_install(pkgs = "latexmk")
   }
@@ -72,6 +75,11 @@ LatexCompile <- function(path,
     pattern = "\\.tex$",
     full.names = TRUE
   )
+  if (!is.null(x = file)) {
+    tex_files <- tex_files[
+      tools::file_path_sans_ext(x = basename(path = tex_files)) == file
+    ]
+  }
   if (length(x = tex_files) > 0) {
     try(
       expr = system2(

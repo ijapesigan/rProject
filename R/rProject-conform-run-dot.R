@@ -27,6 +27,7 @@
       .ConformLintError(path = path),
       .ConformLock(path = path),
       .ConformSimMake(path = path, template = template),
+      .ConformResults(path = path),
       .ConformSifPin(path = path, type = template$type),
       .ConformRepo(path = path, remote = remote)
     )

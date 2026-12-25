@@ -37,6 +37,26 @@ lapply(
             ) %in% files
           )
         )
+        # the shared layer only: no preamble, knitr scripts, load.R, or
+        # texHelper of the common set (.TemplateSkip())
+        testthat::expect_false(
+          object = any(
+            grepl(
+              pattern = "^\\.setup/(latex|load|r-miscellaneous)/",
+              x = files
+            )
+          )
+        )
+        testthat::expect_false(
+          object = any(
+            c(".setup/latex/", ".setup/load/", "detritus/") %in%
+              folders$folder
+          )
+        )
+        testthat::expect_true(
+          object = ".setup/latex/preamble/preamble.tex" %in%
+            .TemplateFiles(type = "organize")$path
+        )
         # doc/ holds the design document: only its build files are ignored
         ignore <- readLines(con = file.path(root, "infra", "dot-gitignore"))
         testthat::expect_false(object = "/doc/" %in% ignore)

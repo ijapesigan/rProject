@@ -101,6 +101,112 @@ lapply(
         unlink(x = dirname(path = root), recursive = TRUE)
       }
     )
+    testthat::test_that(
+      desc = paste(text, "gives a letter its pages in one build (slow)"),
+      code = {
+        .SkipSlow()
+        testthat::skip_if(condition = Sys.which(names = "latexmk") == "")
+        sty <- system.file(
+          "template",
+          "man",
+          "dot-setup",
+          "latex",
+          "sty",
+          "rproject-revision.sty",
+          package = "rProject"
+        )
+        helper <- system.file(
+          "template",
+          "common",
+          "dot-setup",
+          "r-miscellaneous",
+          "texHelper",
+          package = "rProject"
+        )
+        testthat::skip_if_not(condition = file.exists(sty))
+        root <- .TestProject()
+        latex <- file.path(root, ".setup", "latex")
+        dir.create(path = file.path(latex, "bib"), recursive = TRUE)
+        dir.create(path = file.path(latex, "sty"))
+        file.create(file.path(latex, "bib", "bib.bib"))
+        file.copy(from = sty, to = file.path(latex, "sty"))
+        load <- "{.setup/latex/sty/rproject-revision}"
+        writeLines(
+          text = c(
+            "\\documentclass{article}",
+            paste0("\\usepackage[clean]", load),
+            "\\begin{document}",
+            "The first page.\\newpage",
+            "The second page.\\revlabel{intro}",
+            "\\end{document}"
+          ),
+          con = file.path(latex, "testProject-manuscript.Rtex")
+        )
+        # the letter is knitted before the manuscript (alphabetical order)
+        writeLines(
+          text = c(
+            "\\documentclass{article}",
+            paste0("\\usepackage[letter]", load),
+            "%% begin.rcode",
+            "% #| label = \"pages\",",
+            "% #| echo = FALSE,",
+            "% #| results = \"asis\"",
+            paste0(
+              "% for (f in list.files(path = ",
+              deparse(expr = helper),
+              ", pattern = \"revision-pages\", full.names = TRUE)) {"
+            ),
+            "%   source(file = f)",
+            "% }",
+            "% cat(",
+            "%   .RevisionPagesTex(",
+            "%     pages = .RevisionPages(",
+            "%       manuscript = \"testProject-manuscript\",",
+            paste0("%       path = ", deparse(expr = latex)),
+            "%     ),",
+            "%     letter = knitr::current_input(dir = TRUE)",
+            "%   ),",
+            "%   sep = \"\\n\"",
+            "% )",
+            "%% end.rcode",
+            "\\begin{document}",
+            "See \\pp{intro} and \\pp{none}.",
+            "\\revpagenote",
+            "\\end{document}"
+          ),
+          con = file.path(latex, "testProject-letter.Rtex")
+        )
+        # the documents name the style file from the project root
+        owd <- setwd(dir = root)
+        said <- tryCatch(
+          expr = testthat::capture_warnings(
+            code = suppressMessages(expr = LatexMake(path = root))
+          ),
+          finally = setwd(dir = owd)
+        )
+        # the key without a \revlabel is named
+        testthat::expect_true(
+          object = any(
+            grepl(
+              pattern = "testProject-letter: no page .* for: none",
+              x = said
+            )
+          )
+        )
+        knitted <- readLines(
+          con = file.path(root, "detritus", "tex", "testProject-letter.tex")
+        )
+        testthat::expect_true(
+          object = "\\@namedef{revpage@intro}{2}" %in% knitted
+        )
+        testthat::expect_true(
+          object = file.exists(
+            file.path(latex, "pdf", "testProject-letter.pdf")
+          )
+        )
+        unlink(x = dirname(path = root), recursive = TRUE)
+      }
+    )
   },
   text = "test-rProject-latex-make"
 )

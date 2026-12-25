@@ -18,3 +18,7 @@ Return a table per project; at a stop, the project, the error, and how to resume
   polling in the foreground.
 - Evidence, not inference: quote a failure from the log and a deletion from `git diff --name-status`.
 - Report only what the user needs to act on; leave routine log output out. Never restart a stopped run.
+- Scratch files: `make` runs in the projects themselves, so make no clone or trial copy of one. A file you do
+  write goes to the session's scratchpad, or to the node's local disk in a Slurm job (`${TMPDIR:-/tmp}/$USER-<job>`);
+  `<work>/tmp` gets one log and one status file per rollout, no folder. Remove your scratch files before you
+  return; name a folder you could not remove in one line.

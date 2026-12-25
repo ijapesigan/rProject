@@ -54,12 +54,40 @@ lapply(
           text = c(
             "\\documentclass{article}",
             "\\usepackage[letter]{.setup/latex/sty/rproject-revision}",
-            "\\begin{document}", "\\pp{key}", "\\end{document}"
+            "\\makeatletter",
+            "\\@namedef{revpage@key}{3}",
+            "\\makeatother",
+            "\\begin{document}", "See \\pp{key}.", "\\end{document}"
           ),
-          con = file.path(latex, "testProject-other.tex")
+          con = file.path(latex, "testProject-letter.tex")
+        )
+        writeLines(
+          text = c(
+            "\\documentclass{article}",
+            "\\begin{document}", "Plain.", "\\end{document}"
+          ),
+          con = file.path(latex, "testProject-plain.tex")
         )
         dir.create(path = file.path(root, "detritus", "tex"), recursive = TRUE)
-        suppressMessages(expr = LatexClean(path = root))
+        # a copy of an earlier run, older than its source
+        stale <- file.path(latex, "clean", "testProject-plain")
+        dir.create(path = stale, recursive = TRUE)
+        Sys.setFileTime(path = stale, time = Sys.time() - 3600)
+        said <- testthat::capture_messages(code = LatexClean(path = root))
+        testthat::expect_true(
+          object = any(
+            grepl(
+              pattern = "skipped \\(no tracked changes\\): testProject-plain",
+              x = said
+            )
+          )
+        )
+        testthat::expect_true(
+          object = any(
+            grepl(pattern = "stale .*: testProject-plain", x = said)
+          )
+        )
+        testthat::expect_true(object = dir.exists(paths = stale))
         folder <- file.path(latex, "clean", "testProject-paper")
         testthat::expect_true(
           object = all(
@@ -79,8 +107,24 @@ lapply(
         testthat::expect_true(
           object = file.exists(file.path(clean, "testProject-paper.zip"))
         )
+        # the letter: after the paper, with its page, without a tracked PDF
+        letter <- file.path(clean, "testProject-letter")
+        testthat::expect_true(
+          object = file.exists(file.path(letter, "testProject-letter.pdf"))
+        )
         testthat::expect_false(
-          object = dir.exists(paths = file.path(clean, "testProject-other"))
+          object = file.exists(
+            file.path(letter, "testProject-letter-tracked.pdf")
+          )
+        )
+        testthat::expect_true(
+          object = any(
+            grepl(
+              pattern = "See p.~3.",
+              x = readLines(con = file.path(letter, "testProject-letter.tex")),
+              fixed = TRUE
+            )
+          )
         )
         tex <- readLines(con = file.path(folder, "testProject-paper.tex"))
         # the notes and the deletion are gone; changes and todonotes are
@@ -122,6 +166,19 @@ lapply(
         testthat::expect_error(
           object = LatexClean(path = root, file = "absent"),
           regexp = "no absent"
+        )
+        # a key without a page ("??") stops
+        writeLines(
+          text = c(
+            "\\documentclass{article}",
+            "\\usepackage[letter]{.setup/latex/sty/rproject-revision}",
+            "\\begin{document}", "See \\pp{none}.", "\\end{document}"
+          ),
+          con = file.path(latex, "testProject-letter.tex")
+        )
+        testthat::expect_error(
+          object = suppressMessages(expr = LatexClean(path = root)),
+          regexp = "testProject-letter: no page .* for: none"
         )
         unlink(x = dirname(path = root), recursive = TRUE)
       }

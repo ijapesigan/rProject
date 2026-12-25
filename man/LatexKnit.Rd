@@ -4,11 +4,14 @@
 \alias{LatexKnit}
 \title{Knit \verb{.setup/latex/*.Rtex}}
 \usage{
-LatexKnit(path)
+LatexKnit(path, file = NULL)
 }
 \arguments{
 \item{path}{Character string.
 Project path.}
+
+\item{file}{Character string or \code{NULL}.
+One document (its name without the extension); \code{NULL} for all.}
 }
 \value{
 Called for its side effects; the value is not meaningful.
@@ -19,6 +22,7 @@ Knit \verb{.setup/latex/*.Rtex}
 \examples{
 \dontrun{
 LatexKnit(path = getwd())
+LatexKnit(path = getwd(), file = "paper-cover-letter")
 }
 }
 \author{

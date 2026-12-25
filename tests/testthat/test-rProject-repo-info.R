@@ -18,6 +18,7 @@ lapply(
         info <- .RepoInfo(path = root)
         testthat::expect_true(object = is.na(x = info$private_github))
         testthat::expect_true(object = is.na(x = info$public_github))
+        testthat::expect_true(object = is.na(x = info$private_data))
         testthat::expect_false(object = attr(x = info, which = "public_none"))
       }
     )

@@ -11,7 +11,7 @@ LatexClean(path, file = NULL, zip = TRUE, tracked = TRUE)
 
 \item{file}{Character string or \code{NULL}.
 One document (\verb{<stem>}, \verb{<stem>.Rtex}, or \verb{<stem>.tex}); \code{NULL} for
-every document with tracked changes.}
+every document with tracked changes and every response letter.}
 
 \item{zip}{Logical.
 Also write \verb{.setup/latex/clean/<stem>.zip}.}
@@ -23,8 +23,8 @@ Also compile the tracked-changes view (\verb{<stem>-tracked.pdf}).}
 Returns the paths of the folders (invisibly).
 }
 \description{
-Writes, for each LaTeX document with tracked changes, a folder that
-compiles on its own, for co-authors or a journal:
+Writes, for each LaTeX document with tracked changes and each response
+letter, a folder that compiles on its own, for co-authors or a journal:
 \verb{.setup/latex/clean/<stem>/} holds the \code{.tex} with the changes accepted
 (the text of \verb{\\added} and the new text of \verb{\\replaced} in blue, as
 \verb{\\new\{...\}}) and without comments or \verb{\\todo} notes, its figures
@@ -41,8 +41,16 @@ the project's \code{latexmkrc}, and \code{LatexClean()} stops if a compilation
 has errors, undefined citations or references, or missing files.
 
 The documents are those in \verb{.setup/latex/} (\code{.Rtex} or \code{.tex}) that load
-\code{changes} or \code{rproject-revision} (not a response letter, which loads it
-with the option \code{letter}), or the one named by \code{file}. The markup
+\code{changes} or \code{rproject-revision}, then the response letters (which load
+\code{rproject-revision} with the option \code{letter}), or the one named by
+\code{file}. A letter has no tracked changes, so it gets no tracked PDF, and
+\code{LatexClean()} stops when a \verb{\\pg} or \verb{\\pp} key of a letter has no page
+(it would print \verb{??}). The other documents are named in a message
+("skipped (no tracked changes)"), and so is a folder or zip in
+\verb{.setup/latex/clean/} that this run did not write and that is older than
+its source ("stale"); nothing is deleted. When a tracked PDF does not
+compile, the message adds the lines where deleted text holds a citation
+or a footnote (the lint rule \code{tex-revision}), a likely cause. The markup
 handled: \verb{\\added}, \verb{\\deleted}, \verb{\\replaced}, \verb{\\highlight}, \verb{\\comment},
 \verb{\\definechangesauthor}, \verb{\\listofchanges} (\code{changes}), \verb{\\todo}
 (\code{todonotes}), and the revision anchors \verb{\\revlabel}; the block from

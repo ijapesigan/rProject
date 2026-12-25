@@ -27,6 +27,13 @@ lapply(
     write(root = path, file = ".setup/todo/local.txt", text = "the user's")
     # gone.R was deleted locally
     write(root = private, file = "R/gone.R", text = "Gone <- function() 1")
+    # a script that is gone is a deletion; results and data are not
+    stage <- ".setup/data-analysis"
+    fit <- file.path(stage, "results", "a", "fit.Rds")
+    write(root = private, file = file.path(stage, "gone.R"), text = "x <- 1")
+    write(root = private, file = fit, text = "fit")
+    write(root = private, file = file.path(stage, "old.csv"), text = "1")
+    write(root = private, file = ".setup/data-raw/raw.csv", text = "1")
     system2(
       command = "git",
       args = c("-C", shQuote(string = private), "init", "-q"),
@@ -108,9 +115,9 @@ lapply(
         "lists files deleted locally under Delete"
       ),
       code = {
-        testthat::expect_equal(
+        testthat::expect_setequal(
           object = section$file[section$action == "delete"],
-          expected = "R/gone.R"
+          expected = c("R/gone.R", file.path(stage, "gone.R"))
         )
       }
     )
@@ -147,6 +154,61 @@ lapply(
           object = sum(lines == "## Files in this change set"),
           expected = 1L
         )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "lists missing results and data apart"),
+      code = {
+        heading <- grep(pattern = "^### Missing here \\(not sent", x = lines)
+        testthat::expect_length(object = heading, n = 1L)
+        testthat::expect_true(
+          object = all(
+            paste(
+              "-",
+              c(fit, file.path(stage, "old.csv"), ".setup/data-raw/raw.csv")
+            ) %in% lines
+          )
+        )
+        testthat::expect_false(object = fit %in% section$file)
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "an update keeps a confirmed deletion"),
+      code = {
+        now <- readLines(con = log_file)
+        now <- c(now[now != paste("-", fit)], paste("-", fit))
+        last <- max(which(x = now == "### Delete"))
+        now <- append(
+          x = now[-length(x = now)],
+          values = paste("-", fit),
+          after = last
+        )
+        writeLines(text = now, con = log_file)
+        suppressMessages(
+          expr = Log(path = path, topic = "topic", update = TRUE)
+        )
+        listed <- .VerifyLogFiles(log_file = log_file, project = "proj")
+        testthat::expect_true(
+          object = fit %in% listed$file[listed$action == "delete"]
+        )
+        testthat::expect_false(
+          object = file.path(stage, "old.csv") %in% listed$file
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "stops on a file over the Overleaf limits"),
+      code = {
+        big <- file.path(path, "R", "big.R")
+        writeLines(
+          text = rep(x = strrep(x = "a", times = 70L), times = 31000L),
+          con = big
+        )
+        testthat::expect_error(
+          object = Log(path = path, topic = "topic", update = TRUE),
+          regexp = "Over the Overleaf limits.*R/big.R"
+        )
+        unlink(x = big)
       }
     )
     testthat::test_that(

@@ -4,7 +4,7 @@
 \alias{LatexCompile}
 \title{Compile Output of \code{LatexKnit}}
 \usage{
-LatexCompile(path, clean = FALSE)
+LatexCompile(path, clean = FALSE, file = NULL)
 }
 \arguments{
 \item{path}{Character string.
@@ -12,6 +12,9 @@ Project path.}
 
 \item{clean}{Logical.
 Clean \code{latexmk} output except \verb{*.pdf}}
+
+\item{file}{Character string or \code{NULL}.
+One document (its name without the extension); \code{NULL} for all.}
 }
 \value{
 Called for its side effects; the value is not meaningful.

@@ -49,6 +49,34 @@ lapply(
       }
     )
     unlink(x = dirname(path = root), recursive = TRUE)
+    image <- .TestProject()
+    cat(
+      "type <- \"docker\"\n",
+      file = file.path(image, ".setup", "scripts", "project.R"),
+      append = TRUE
+    )
+    dir.create(path = file.path(image, ".library"))
+    dir.create(path = file.path(image, ".setup", "latex"))
+    testthat::test_that(
+      desc = paste(text, ".library/ is standard for a docker project"),
+      code = {
+        out <- suppressMessages(expr = Tree(path = image))
+        status <- stats::setNames(object = out$status, nm = out$folder)
+        testthat::expect_equal(
+          object = status[[".library/"]],
+          expected = "present"
+        )
+        # an image has no LaTeX of rProject's kind
+        testthat::expect_equal(
+          object = status[[".setup/latex/"]],
+          expected = "not standard"
+        )
+        testthat::expect_true(
+          object = ".library/" %in% .TemplateFolders(type = "docker")$folder
+        )
+      }
+    )
+    unlink(x = dirname(path = image), recursive = TRUE)
   },
   text = "test-rProject-tree"
 )

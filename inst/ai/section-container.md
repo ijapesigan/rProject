@@ -3,6 +3,14 @@
 
 - This project builds a Docker image. `Dockerfile` and `scripts/` are specific
   to this image; `scripts/setup.sh` runs the other scripts in order.
+- The shared layer (`.setup/scripts/`: `send.sh`, `verify.sh`, `share.sh`,
+  `agents.sh`, the make scripts) is the `common` set's, as in every project,
+  without the LaTeX, knitr, and `texHelper` files; the `Makefile` has no
+  LaTeX, site, or coverage targets.
+- An image has no lock and no `.sif/pull.sh`: no `rproject.lock` and no
+  `image-lock.sh`; its builds take the newest base.
+- `scripts/` is the image's own. The scripts that images share live in
+  docker-r2u and are linked from there: change them there, not here.
 - The workflows in `.github/workflows/` are written by `make`
   (`rProject::Template()`) from rProject's `inst/template/`: `make`,
   `shellcheck`, and `non-ascii-check` for every image, plus the ones named

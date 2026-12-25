@@ -6,6 +6,10 @@
 #' `lint_error <- TRUE` in `.setup/scripts/project.R`: then they stop
 #' `make lint`. The LaTeX and Markdown checks are always warnings. Talks
 #' (project type `talk`) run the rules kept in talks only.
+#' Where the public CI lints (project types `cran`, `rProject`, `man`, and
+#' `talk`), any `lintr` finding stops `make lint`, as it fails the CI job;
+#' findings in locked copies of another library are only counted.
+#' `LINTR_ERROR_ON_LINT=false` switches this off.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
@@ -132,7 +136,12 @@ Lint <- function(path) {
     print(x = lints)
     stop(errors, " house checks failed (see the table above).", call. = FALSE)
   }
-  # the public CI fails on a line over 80 characters: so does make lint
-  .LintGate(lints = lints, type = .TemplateTypeGuess(path = path))
+  # the public CI fails on any lintr finding: so does make lint
+  # (locked copies of another library are counted, not stopped on)
+  .LintGate(
+    lints = lints,
+    type = .TemplateTypeGuess(path = path),
+    path = path
+  )
   lints
 }

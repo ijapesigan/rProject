@@ -38,6 +38,7 @@ lapply(
       stderr = FALSE
     )
     writeLines(text = "old", con = file.path(private, "gone.R"))
+    writeLines(text = "fit", con = file.path(private, "keep.Rds"))
     writeLines(text = ".setup/logs/", con = file.path(private, ".gitignore"))
     git(private, "add", "--all")
     git(private, "commit", "-q", "-m", "first")
@@ -49,6 +50,8 @@ lapply(
         "Log: .setup/logs/2026-01-01-topic.md", "```",
         "", "## Files to update in Overleaf", "", "### New", "- R/a.R",
         "- .setup/logs/2026-01-01-topic.md", "",
+        "### Missing here (not sent; the private repository keeps them)",
+        "- keep.Rds", "",
         "### Delete in Overleaf", "- gone.R"
       ),
       con = file.path(logs, "2026-01-01-topic.md")
@@ -72,7 +75,11 @@ lapply(
     )
     untouched <- !file.exists(file.path(private, "R", "a.R"))
     writeLines(text = "a", con = file.path(path, "R", "a.R"))
-    sha <- suppressMessages(expr = Send(path = path, topic = "topic"))
+    said <- testthat::capture_messages(
+      code = {
+        sha <- Send(path = path, topic = "topic")
+      }
+    )
     body <- system2(
       command = "git",
       args = c("-C", shQuote(string = private), "log", "-1", "--format=%B"),
@@ -103,6 +110,13 @@ lapply(
         testthat::expect_true(object = file.exists(file.path(private, "R/a.R")))
         testthat::expect_false(
           object = file.exists(file.path(private, "gone.R"))
+        )
+        # a file listed as missing here stays; a deletion is named
+        testthat::expect_true(
+          object = file.exists(file.path(private, "keep.Rds"))
+        )
+        testthat::expect_true(
+          object = any(grepl(pattern = "deletes: gone.R", x = said))
         )
         testthat::expect_equal(object = body[1], expected = "Change set")
         # the log is sent although the .gitignore lists its folder

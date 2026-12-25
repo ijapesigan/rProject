@@ -96,6 +96,21 @@
     for (i in tex) {
       problems <- .LatexCleanCompile(tex = i)
       if (length(x = problems) > 0) {
+        # the tracked view strikes deleted text out: a citation or a
+        # footnote there is a likely cause, and LaTeX points elsewhere
+        hint <- character(length = 0L)
+        if (endsWith(x = i, suffix = "-tracked.tex")) {
+          rows <- .LintTexRevision(path = path)
+          if (nrow(x = rows) > 0) {
+            hint <- c(
+              paste(
+                "A citation or \\footnote in \\deleted or in the old side",
+                "of \\replaced can cause this (take it out of that text):"
+              ),
+              paste0("  ", rows$file, ":", rows$line)
+            )
+          }
+        }
         stop(
           paste0(
             "LatexClean: ",
@@ -104,7 +119,7 @@
             " (see its log in ",
             folder,
             "):\n",
-            paste(problems, collapse = "\n")
+            paste(c(problems, hint), collapse = "\n")
           ),
           call. = FALSE
         )

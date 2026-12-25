@@ -9,7 +9,7 @@
     organize = c("common", "organize"),
     grant = c("common", "grant"),
     infra = c("common", "infra"),
-    docker = "docker",
+    docker = c("common", "docker"),
     review = "review"
   )
 }

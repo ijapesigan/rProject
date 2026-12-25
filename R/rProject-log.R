@@ -74,6 +74,21 @@ Log <- function(path,
   if (!dir.exists(paths = file.path(private, ".git"))) {
     private <- NULL
   }
+  # an update keeps the deletions that the log already confirms
+  confirmed <- character(length = 0L)
+  if (update && file.exists(log_file)) {
+    listed <- .VerifyLogFiles(
+      log_file = log_file,
+      project = basename(path = path)
+    )
+    confirmed <- listed$file[listed$action == "delete"]
+  }
+  section <- .LogSection(
+    path = path,
+    private = private,
+    log = log,
+    confirmed = confirmed
+  )
   if (!update) {
     .LogIndex(
       path = path,
@@ -81,11 +96,6 @@ Log <- function(path,
       summary = summary
     )
   }
-  section <- .LogSection(
-    path = path,
-    private = private,
-    log = log
-  )
   if (update) {
     lines <- readLines(
       con = log_file,

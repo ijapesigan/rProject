@@ -6,13 +6,15 @@
 # in the project, where SSH keys work:
 #   bash .setup/scripts/send.sh <image> <topic> [--fixup]
 # <image>: the .sif to run make in (for example ~/work/sif/docs.sif).
+# It stops, before anything else, when the topic's log still has a line that
+# ends with TODO (a placeholder of make log).
 # A project with an Overleaf mirror: then click "Pull GitHub changes into
 # Overleaf" in its Overleaf project.
 
 set -Eeuo pipefail
 
 if [[ $# -lt 2 ]]; then
-  sed -n '3,10p' "$0" >&2
+  sed -n '3,12p' "$0" >&2
   exit 2
 fi
 image="$1"
@@ -24,6 +26,16 @@ fi
 if [[ ! -f "${image}" ]]; then
   echo "send.sh: no image ${image}" >&2
   exit 2
+fi
+# a log that still has a placeholder of make log (a line that ends with
+# TODO) is not finished: nothing is sent
+log=""
+for f in .setup/logs/????-??-??-"${topic}".md; do
+  [[ ! -f "${f}" ]] || log="${f}"
+done
+if [[ -n "${log}" ]] && grep -nE '(^|[ :-])TODO$' "${log}" >&2; then
+  echo "send.sh: ${log} has a TODO: fill it in; nothing was sent" >&2
+  exit 1
 fi
 binds=(-B "${HOME}/work:$(readlink -f "${HOME}/work")")
 if [[ -d /scratch/ibp5092 ]]; then

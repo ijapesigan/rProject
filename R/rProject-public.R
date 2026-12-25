@@ -6,7 +6,10 @@
 #' no private files (e.g., `.setup/ai/`, `.setup/logs/`, `AGENTS.md`),
 #' no file larger than 50 MB,
 #' no tokens ([SecretScan()]) in the files that would be published,
-#' and no workflow of the public repository that the push would delete.
+#' no workflow of the public repository that the push would delete,
+#' and no public script in `.setup/data-analysis/` or
+#' `.setup/data-process/` that names a script the `.gitignore` holds back
+#' (the public CI sources every public script).
 #' `make auto` calls `Public()` before `git add`,
 #' so a failed check stops the push.
 #'
@@ -35,9 +38,10 @@ Public <- function(path) {
     paste(
       untracked$left,
       "(ignored, but still tracked)"
-    )[seq_len(length.out = length(x = untracked$left))],
+    )[seq_along(along.with = untracked$left)],
     .VerifyPublic(private = path),
-    .PublicWorkflows(path = path)
+    .PublicWorkflows(path = path),
+    .PublicScripts(path = path, exported = exported)
   )
   # tokens in files that stay private (e.g., gitignored) are not published
   secrets <- suppressMessages(

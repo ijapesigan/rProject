@@ -20,7 +20,10 @@ Checks the working tree that \verb{make auto} is about to publish
 no private files (e.g., \verb{.setup/ai/}, \verb{.setup/logs/}, \code{AGENTS.md}),
 no file larger than 50 MB,
 no tokens (\code{\link[=SecretScan]{SecretScan()}}) in the files that would be published,
-and no workflow of the public repository that the push would delete.
+no workflow of the public repository that the push would delete,
+and no public script in \verb{.setup/data-analysis/} or
+\verb{.setup/data-process/} that names a script the \code{.gitignore} holds back
+(the public CI sources every public script).
 \verb{make auto} calls \code{Public()} before \verb{git add},
 so a failed check stops the push.
 }

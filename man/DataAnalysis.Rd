@@ -11,14 +11,26 @@ DataAnalysis(path, clean = FALSE)
 Project path.}
 
 \item{clean}{Logical.
-Remove all \code{.Rds} files in \code{data-process}
-and \code{data-analysis} before running.}
+Before running, remove the generated files in \code{data-process}
+and \code{data-analysis}:
+everything in a \verb{results/} folder, and every \code{.Rds} file outside it.
+Files below \verb{not-run/}, and a \code{.gitignore}, stay.}
 }
 \value{
 Called for its side effects; the value is not meaningful.
 }
 \description{
 Execute R scripts in \code{data-analysis}.
+}
+\details{
+\code{\link[=DataProcess]{DataProcess()}} runs first.
+Then every \code{.R} file below \verb{.setup/data-analysis/} is sourced, in
+alphabetical order of its path.
+A folder named \verb{not-run/}, at any depth, is left alone:
+its scripts are not sourced, and \code{clean = TRUE} does not remove its
+files. The number of scripts left out is reported.
+Keep there a script that belongs to the project but is not part of
+the build. It is public unless the project's \code{.gitignore} lists it.
 }
 \examples{
 \dontrun{

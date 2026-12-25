@@ -337,6 +337,73 @@ lapply(
         unlink(x = plain, recursive = TRUE)
       }
     )
+    testthat::test_that(
+      desc = paste(text, "stops when a public script names a held-back one"),
+      code = {
+        testthat::skip_on_os(os = "windows")
+        scripts <- tempfile(pattern = "public-scripts")
+        dir.create(path = scripts)
+        system2(
+          command = "git",
+          args = c("-C", shQuote(string = scripts), "init", "-q"),
+          stdout = FALSE,
+          stderr = FALSE
+        )
+        folder <- ".setup/data-analysis"
+        main <- file.path(folder, "data-analysis-000.R")
+        helper <- file.path(folder, "data-analysis-io.R")
+        write(
+          root = scripts,
+          file = main,
+          text = "source(file = file.path(\"x\", \"data-analysis-io.R\"))"
+        )
+        write(root = scripts, file = helper, text = "Io <- function() 1")
+        # both public
+        write(root = scripts, file = ".gitignore", text = "*secrets*")
+        testthat::expect_true(
+          object = helper %in% suppressMessages(
+            expr = Public(path = scripts)
+          )
+        )
+        # the helper held back
+        write(
+          root = scripts,
+          file = ".gitignore",
+          text = c("*secrets*", "data-analysis-io.R")
+        )
+        testthat::expect_error(
+          object = suppressMessages(expr = Public(path = scripts)),
+          regexp = paste(main, "names", helper),
+          fixed = TRUE
+        )
+        # a name in a comment does not count
+        write(
+          root = scripts,
+          file = main,
+          text = c(
+            "# see data-analysis-io.R",
+            "x <- \"my-data-analysis-io.R\""
+          )
+        )
+        testthat::expect_false(
+          object = helper %in% suppressMessages(
+            expr = Public(path = scripts)
+          )
+        )
+        # both held back
+        write(
+          root = scripts,
+          file = ".gitignore",
+          text = c("*secrets*", ".setup/data-analysis/")
+        )
+        testthat::expect_false(
+          object = main %in% suppressMessages(
+            expr = Public(path = scripts)
+          )
+        )
+        unlink(x = scripts, recursive = TRUE)
+      }
+    )
   },
   text = "test-rProject-public"
 )

@@ -16,7 +16,7 @@
   )
   layout <- c(
     ".LintTexLabels", ".LintTexTilde", ".LintTexNumbers", ".LintTexIndent",
-    ".LintTexGraphics", ".LintTexFloats", ".LintGif"
+    ".LintTexGraphics", ".LintTexFloats", ".LintTexRevision", ".LintGif"
   )
   markdown <- c(
     ".LintMdBullets", ".LintMdHeadings", ".LintMdFences", ".LintMdLinks"

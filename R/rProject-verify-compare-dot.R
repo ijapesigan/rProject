@@ -17,6 +17,8 @@
     ) == unname(obj = tools::md5sum(files = private_file))
   ) {
     "match"
+  } else if (.VerifyPdfSame(local = local_file, private = private_file)) {
+    "match"
   } else {
     local_text <- .VerifyText(file = local_file)
     private_text <- .VerifyText(file = private_file)

@@ -11,6 +11,8 @@ lapply(
     testthat::test_that(
       desc = paste(text, "reports lints with the house rules"),
       code = {
+        # the gate (its own test) would stop on the finding
+        withr::local_envvar(.new = c(LINTR_ERROR_ON_LINT = "false"))
         writeLines(
           text = "bad_Name = function( x ) x",
           con = file.path(root, "R", "a.R")

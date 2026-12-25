@@ -121,6 +121,9 @@ Send <- function(path,
   }
   delete <- listed$delete[file.exists(file.path(private, listed$delete))]
   unlink(x = file.path(private, delete))
+  if (length(x = delete) > 0L) {
+    message(paste0("\n", paste0("deletes: ", delete, collapse = "\n"), "\n"))
+  }
   # by name and forced: the .gitignore (which shapes the public export) lists
   # the private folders, so a plain add skips a new log or spec
   .VerifyGit(private = private, args = c("add", "--update"))

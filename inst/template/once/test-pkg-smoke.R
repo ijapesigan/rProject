@@ -9,7 +9,10 @@ lapply(
       desc = paste(text, "the package loads"),
       code = {
         testthat::expect_true(
-          object = requireNamespace(package = "{{pkg}}", quietly = TRUE)
+          object = requireNamespace(
+            package = "{{pkg}}",
+            quietly = TRUE
+          )
         )
       }
     )
