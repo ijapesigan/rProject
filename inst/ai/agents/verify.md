@@ -9,7 +9,9 @@ Run in the project, on the host: `bash .setup/scripts/verify.sh`. It pulls `.ver
 project where the project did not change them, and records the user's commits in `.setup/logs/index.md`.
 
 Return its lines: `O2G: <n> commits, <n> files`, the files it did not copy (changed on both sides), and the commit
-`.verify` is at. No `O2G:` line means nothing new was pushed.
+`.verify` is at. A file whose copy in the project is an earlier version of the pushed one is behind, not changed
+here: it is copied too, and the line ends `(<n> behind an earlier push)`. No `O2G:` line means nothing new was pushed
+and no file was behind.
 
 ## Rules
 

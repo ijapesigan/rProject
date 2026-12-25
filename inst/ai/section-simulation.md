@@ -10,6 +10,14 @@
   submit node, inside the image, and `sbatch --test-only` on the job script
   (it checks the script and submits nothing). A job script names no account:
   `sbatch` reads `SBATCH_ACCOUNT`.
+- Output: cells are written to the fast tier (`SIM_OUTPUT`), never to the project. With `SIM_ARCHIVE` set, a finished
+  block (the file `DONE`) is packed by `.sim/sim-move.sh` into one `.tar.gz` and a checksum list in the archive, by one
+  Slurm job after the array (`sbatch --dependency=afterany:<array job> sim-move-job.sh`); resume reads the lists. The
+  archive is a staging place: `.sim/sim-split.sh` cuts a `.tar.gz` over 2 GB into parts before an upload. A study that
+  is not for a paper keeps its summaries only, and its README says so.
+- You never delete a block, a cell, or an archived file, never run the mover on real output, and never edit
+  `sim-move.sh`, `sim-move-job.sh`, or `sim-split.sh` (the template's, written once
+  into `.sim/` since the project has `.sim/README.md`; `Conform()` flags a copy that differs).
 - Summaries must be compressed and under 50 MB, and must not repeat raw output.
   Run `make sizecheck` before uploading.
 - When a run fails, read the SLURM output and the error files, and list the

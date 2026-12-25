@@ -60,7 +60,9 @@
     "- NAMESPACE, man/, and other files that make regenerates",
     paste(
       "- AGENTS.md, CLAUDE.md, .github/copilot-instructions.md:",
-      "AI() writes them at make project; private and local"
+      "AI() writes them at make project; private and local",
+      "(one that the private repository has is under \"Edited\"",
+      "when it differs)"
     ),
     "",
     if (length(x = missing_here) > 0L) {

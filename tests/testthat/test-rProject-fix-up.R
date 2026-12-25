@@ -45,6 +45,20 @@ lapply(
         testthat::expect_true(
           object = grepl(pattern = "\\(pending\\) .*topic.md", x = index[5])
         )
+        # the block names its language (md-fence), and Send() reads it
+        block <- which(x = lines == "## Fix-up: Fix-up: x") + 2L
+        testthat::expect_equal(object = lines[block], expected = "```text")
+        testthat::expect_equal(
+          object = .SendSubject(lines = lines, fixup = TRUE),
+          expected = "Fix-up: x"
+        )
+        testthat::expect_equal(
+          object = .SendMessage(lines = lines, fixup = TRUE),
+          expected = c(
+            "Fix-up: x", "", "- TODO", "",
+            "Log: .setup/logs/2026-01-01-topic.md"
+          )
+        )
         testthat::expect_error(
           object = FixUp(path = path, topic = "none", summary = "x")
         )

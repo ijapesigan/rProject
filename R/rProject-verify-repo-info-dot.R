@@ -30,7 +30,7 @@
   overleaf <- info$private_overleaf
   if (
     !is.na(x = overleaf) &&
-      !identical(x = overleaf, y = "none") &&
+      !.RepoOverleafNone(info = info) &&
       !grepl(
         pattern = "^https://www\\.overleaf\\.com/project/[0-9a-f]+/?$",
         x = overleaf

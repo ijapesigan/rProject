@@ -167,7 +167,7 @@
     )
   } else {
     once <- c(
-      .TemplateOnce(path = path, root = root, check = check),
+      .TemplateOnce(path = path, root = root, check = check, type = type),
       .OrganizeOnce(
         path = path,
         type = type,

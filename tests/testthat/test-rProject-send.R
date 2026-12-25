@@ -147,6 +147,60 @@ lapply(
         )
       }
     )
+    testthat::test_that(
+      desc = paste(text, "a bare fence and a named one read the same"),
+      code = {
+        bare <- c(
+          "# t", "", "## Commit message", "", "```", "A", "", "- a",
+          "", "Log: .setup/logs/l.md", "```", "",
+          "## Files in this change set", "", "### New", "- R/a.R", "",
+          "## Fix-up: b", "", "```", "B", "", "x", "```", "",
+          "### Files in this change set", "", "#### Edited", "- R/b.R"
+        )
+        named <- bare
+        named[c(5L, 20L)] <- "```text"
+        for (fixup in c(FALSE, TRUE)) {
+          testthat::expect_equal(
+            object = .SendMessage(lines = named, fixup = fixup),
+            expected = .SendMessage(lines = bare, fixup = fixup)
+          )
+          testthat::expect_equal(
+            object = .SendSubject(lines = named, fixup = fixup),
+            expected = .SendSubject(lines = bare, fixup = fixup)
+          )
+        }
+        testthat::expect_equal(
+          object = .SendMessage(lines = named, fixup = FALSE),
+          expected = c("A", "", "- a", "", "Log: .setup/logs/l.md")
+        )
+        testthat::expect_equal(
+          object = .SendSubject(lines = named, fixup = TRUE),
+          expected = "B"
+        )
+        # the file list of each push, found by its subject
+        files <- function(lines, subject) {
+          log_file <- tempfile(fileext = ".md")
+          writeLines(text = lines, con = log_file)
+          out <- .VerifyLogFiles(
+            log_file = log_file,
+            project = "p",
+            subject = subject
+          )$file
+          unlink(x = log_file)
+          out
+        }
+        for (lines in list(bare, named)) {
+          testthat::expect_equal(
+            object = files(lines = lines, subject = "A"),
+            expected = "R/a.R"
+          )
+          testthat::expect_equal(
+            object = files(lines = lines, subject = "B"),
+            expected = "R/b.R"
+          )
+        }
+      }
+    )
     unlink(x = root, recursive = TRUE)
   },
   text = "test-rProject-send"

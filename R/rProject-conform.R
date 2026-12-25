@@ -18,6 +18,9 @@
 #' `lint_error <- FALSE`, the missing `rproject.lock`,
 #' the image (rule `sif-pin`: a manuscript or a talk pins it by digest in
 #' `.sif/pull.sh`, the other types have no `pull.sh`),
+#' the mover of a simulation, its Slurm job, and the split (rule
+#' `sim-move`: `.sim/sim-move.sh`, `sim-move-job.sh`, and `sim-split.sh`
+#' are the template's, written once in a `man` project),
 #' a file of `.setup/data-analysis/` or `.setup/data-process/` that is not
 #' a script and is outside `results/` (rule `results-folder`: generated
 #' files belong in `results/`; `not-run/` is left alone),

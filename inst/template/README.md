@@ -23,6 +23,10 @@
   `test-<pkg>-smoke.R`), written once when missing (`.TemplateOnce()`); `{{pkg}}`
   is the package name. Also `.sim/make.sh`, `.sim/.gitignore`, and the root
   `.gitignore` of `man` and `talk` (the text of `cran/dot-gitignore`).
+  In a simulation (a `man` project with `.sim/README.md`) also the mover and
+  its companions, `.sim/sim-move.sh`, `.sim/sim-move-job.sh`, and
+  `.sim/sim-split.sh` (`Conform()` flags a copy that differs: rule `sim-move`);
+  a `man` project that is not a simulation gets none of the three.
 - `removed.tsv`: files that left the template (`path`, `since`; a path
   may be a glob, a folder ends in `/`). `Template()` deletes them.
 - Sources. Tier 2: these files (edit them here). Tier 1 that rProject
