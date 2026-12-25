@@ -24,6 +24,14 @@ and no workflow of the public repository that the push would delete.
 \verb{make auto} calls \code{Public()} before \verb{git add},
 so a failed check stops the push.
 }
+\details{
+Git applies \code{.gitignore} to untracked files only, so a file that was
+public once would stay public after the project ignores it.
+\code{Public()} takes every tracked file that the project's \code{.gitignore}
+files ignore out of the index of the public clone (the working file
+stays, and so do the older public commits), and names each one;
+\verb{git add --all} then commits the removal.
+}
 \examples{
 \dontrun{
 Public(path = getwd())

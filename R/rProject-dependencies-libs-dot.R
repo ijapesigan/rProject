@@ -15,7 +15,26 @@
     )
   )
   if (length(x = libs) == 0) {
-    unlink(x = libs_file)
+    # a public copy has no <lib> folders, only libs.txt: keep it while R/
+    # holds a locked copy of a library it names (the house checks read it)
+    named <- character(length = 0L)
+    if (file.exists(libs_file)) {
+      named <- trimws(x = readLines(con = libs_file, warn = FALSE))
+      named <- named[nzchar(x = named)]
+    }
+    copies <- list.files(path = file.path(path, "R"))
+    keep <- any(
+      vapply(
+        X = named,
+        FUN = function(lib) {
+          any(startsWith(x = copies, prefix = paste0(lib, "-")))
+        },
+        FUN.VALUE = logical(length = 1L)
+      )
+    )
+    if (!keep) {
+      unlink(x = libs_file)
+    }
   } else {
     if (
       !file.exists(libs_file) ||
