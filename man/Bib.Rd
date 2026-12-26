@@ -24,6 +24,9 @@ Joins the \code{.bib} files in \code{.setup/latex/bib} into \code{bib.bib},
 verbatim and in file-name order,
 and copies it to \code{.setup/quarto/bib/quarto.bib}
 and \code{vignettes/vignettes.bib} when those folders exist.
+It also copies the APA citation style that rProject ships
+(\code{inst/csl/apa.csl}) beside them, as \code{.setup/quarto/bib/apa.csl} and
+\code{vignettes/apa.csl}, so that \code{csl: apa.csl} renders without the network.
 Without sources (a clone of the repository, which has only \code{bib.bib}),
 the existing \code{bib.bib} is copied.
 The source files are never rewritten:

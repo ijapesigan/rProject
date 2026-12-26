@@ -1,3 +1,66 @@
+# rProject 0.0.153
+
+The PDFs of a shared document are in `<stem>/pdf/` (spec `2026-12-26-submitted-archive`, part A; the user: "Put the pdf in pdf folder not in word.").
+
+## Changed
+
+- `Share()` always writes `<stem>/pdf/` in the share repository: the clean PDF (`<stem>.pdf`), the reference copy of the document for every co-author, and the tracked PDF (`<stem>-tracked.pdf`) when the document has tracked changes. They come from the clean copy (`.setup/latex/clean/<stem>/`), so `Share()` now runs `LatexClean()` with the tracked view (one more compilation for such a document) and stops when the clean copy has no PDF. `<stem>/word/` keeps only the `.docx`, and `share.sh <image> <stem> noword` still shares the PDFs (it shared none before).
+- `pdf/` is not an edit to port: the "unported edits" check of `Share()` and the log, the diff, and `new/` of `SharePull()` leave it out, as they leave `word/` out (`.ShareExclude()`).
+- The first share of a document with this layout removes `<stem>/word/<stem>.pdf` from the share repository, in the same commit. A project needs `make upgrade` and one share per document; nothing in the project's own folders moves.
+
+## Not built
+
+- Part B of the spec (`make submitted ROUND=<name>`, the archive of a journal round in `.setup/submitted/`) is approved and waits for the user's word.
+
+# rProject 0.0.152
+
+The citation style is a local file (spec `2026-12-26-csl-local`). The "Source Code" run of 0.0.151 failed on an HTTP 503 while pandoc fetched `apa.csl` from GitHub, so the `src` branch stayed at 0.0.149 and the r-hub runs did not test `Config/rProject/rhub-ignore`.
+
+## Added
+
+- `inst/csl/apa.csl`: the APA 7 style of the Citation Style Language project (CC BY-SA 3.0; the source commit and the one change, two characters written as XML entities so the file is ASCII, are in `inst/csl/README.md`).
+- `Bib()` copies it beside each bibliography, as `vignettes/apa.csl` and `.setup/quarto/bib/apa.csl` (`.BibCsl()`); `Readme()`, `Site()`, and `Quarto()` put it where they render. A vignette, the README, and the Quarto site now say `csl: apa.csl` (`csl: .setup/quarto/bib/apa.csl` in `_quarto.yml`) and render without the network. Both copies are generated files: `Verify()` and `Conform()` skip them.
+- `Conform()`: the rule `csl-remote`. A `csl:` line that is a URL is a `fix` row where it is the APA style in a vignette, its `.Rmd.orig` source, `.setup/readme/README.Rmd`, or `.setup/quarto/_quarto.yml`, and a `decide` row anywhere else. `ConformFix()` (`make conform FIX=TRUE`) rewrites the line, lists the file as edited, and puts it in the log; it is the one fix that edits a file. A precompiled vignette and its source are both rewritten, so nothing has to be rebuilt for the line.
+- `make lint`: the house check `csl-remote` (`.LintRmdCsl()`, a warning): a `csl:` or `bibliography:` that is a URL in an `.Rmd`, `.Rmd.orig`, `.qmd`, or `_quarto.yml` file.
+
+## Changed
+
+- `.LatexWordCsl()` (the Word copy of a manuscript) uses the shipped style first and the one of TeX Live second, so the citations are APA on a machine whose TeX has no `apa.csl`.
+- `vignette("ci")`: a remote file read at build time is not a transient failure to rerun forever; the style is the example.
+
+# rProject 0.0.151
+
+Lessons of a fresh build of manEmotionMultipleTimescales (spec `2026-12-26-emo-lessons`).
+
+## Added
+
+- `make lint`: the house check `md-equation` (`.LintMdEquation()`, a warning). A bare `\begin{equation}`, `align`, `gather`, or `multline` in an `.Rmd`, `.Rmd.orig`, `.qmd`, or `.md` file, outside `$$ ... $$` and outside a code block, breaks KaTeX on the pkgdown site: the first equation is blank and the inline math after it stays raw. The math guide and the Markdown guide say so: in R Markdown and Markdown a display equation is `$$ ... $$`; `equation` is for `.Rtex` and `.tex`.
+- `.sim/make.sh`: `CLEAN_DATA_FILES`, the project's own line (like `--mem` and `--time`; `Conform()` ignores its value): more outputs of the data scripts that `CLEAN_DATA=1` removes and lists, for what a script writes outside `results/`. Nothing outside the project is removed. The header says where the rProject of a build comes from (the lock, not the image) and what to do while another job pulls the image of a new pin.
+- `verify.sh`: the pushed `.setup/todo/todo.txt` replaces the placeholder of `AI()` (the one line `TODO`) here ("1 to-do list").
+
+## Changed
+
+- `.setup/scripts/rproject.lock` is compared, listed by `Log()`, and sent like `project.R`, so the private repository has the lock of the last publication and `FRESH=1` builds from it. `verify.sh` copies a lock that is behind an earlier push.
+- `rp audit`: the files that are only here are grouped by the highest folder that holds no file of the repository, then the deepest folder they share; in a folder that holds files of the repository each file is its own row (no more row `.setup/latex` for files in `.setup/latex/clean/`). A PDF that differs gets the note "PDF: compare with Verify()", and the line counts such files: a rebuilt PDF differs in its dates only.
+- `.LintMdStrip()` blanks the lines of a `$$ ... $$` block, so an equation line that starts with `+` or `*` is no bullet (`md-bullet`); the math rules still read the block.
+
+## Fixed
+
+- `Log()` took the spec of another topic whose name ends alike (`audit-fixes` took `2026-11-30-revision-audit-fixes.md`): the spec is `YYYY-MM-DD-<topic>.md`, as the log is.
+- `SizeCheck()` counted the output of the Slurm jobs (`.sim/*.out`, `.sim/*.err`), which is never sent.
+
+# rProject 0.0.150
+
+## Added
+
+- `Config/rProject/rhub-ignore` in `DESCRIPTION`: pak references (`pkg=?ignore`) for suggested packages that an r-hub container cannot install or load. Only the five r-hub workflow templates read it, so the `R CMD check` workflows and the coverage keep the package (`Config/rProject/ci-ignore` stays theirs). rProject sets it for `pdftools`, which builds but does not load in the `rchk` and `debian-clang` containers.
+- Vignettes: `changeset` (a change set, from the spec to the send), `repositories` (the private repository, the mirror, Overleaf, the share repository, the public one), `releases` (`.sim/make.sh`, "build rProject", "build docs", "pub <set>", the PUB check), `ci` (the workflows, their settings, reading a failure), and `rollout` (a new rProject in every project).
+
+## Changed
+
+- `vignette("structure")`, `vignette("agents")`, and `vignette("rProject")`: which types keep an Overleaf mirror, the r-hub setting, `gh` and `glab` on a machine, and links to the new vignettes.
+- The global instructions: a restyle by `make lint` is always sent; which types keep an Overleaf mirror; the mirrors live in one group; a pull request on a public repository is ported, never merged.
+
 # rProject 0.0.149
 
 ## Fixed

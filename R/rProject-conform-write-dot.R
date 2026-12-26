@@ -3,12 +3,13 @@
                           reference,
                           template,
                           remove = FALSE) {
-  # applies the `fix` rows; never overwrites a file; removes a stray only
-  # with `remove = TRUE`, and never a locked copy; returns the new files,
-  # the files to delete in Overleaf, the local-only removals, and the
-  # strays that were kept
+  # applies the `fix` rows; never overwrites a file (a `csl` row rewrites
+  # one line); removes a stray only with `remove = TRUE`, and never a locked
+  # copy; returns the new files, the edited files, the files to delete in
+  # Overleaf, the local-only removals, and the strays that were kept
   fix <- rows[rows$class == "fix", ]
   new <- character(length = 0)
+  edited <- character(length = 0)
   overleaf <- character(length = 0)
   local <- character(length = 0)
   kept <- character(length = 0)
@@ -46,6 +47,10 @@
           new <- c(new, file)
         }
       }
+    } else if (identical(x = how, y = "csl")) {
+      if (.ConformCslWrite(path = path, file = file)) {
+        edited <- c(edited, file)
+      }
     } else if (how %in% c("remove-overleaf", "remove-local") && (
       !remove || sub(pattern = "/$", replacement = "", x = file) %in% locked
     )) {
@@ -62,5 +67,11 @@
       }
     }
   }
-  list(new = new, overleaf = overleaf, local = local, kept = kept)
+  list(
+    new = new,
+    edited = edited,
+    overleaf = overleaf,
+    local = local,
+    kept = kept
+  )
 }

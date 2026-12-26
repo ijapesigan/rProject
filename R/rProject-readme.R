@@ -49,6 +49,11 @@ ReadMe <- function(path) {
         )
       )
     )
+    # the citation style beside vignettes.bib (csl: apa.csl)
+    file.copy(
+      from = system.file("csl", "apa.csl", package = "rProject"),
+      to = path
+    )
     file.copy(
       from = readme,
       to = path
@@ -75,6 +80,10 @@ ReadMe <- function(path) {
           file.path(
             path,
             "vignettes.bib"
+          ),
+          file.path(
+            path,
+            "apa.csl"
           ),
           file.path(
             path,

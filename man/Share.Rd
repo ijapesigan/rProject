@@ -22,11 +22,11 @@ One document (\verb{<stem>}, \verb{<stem>.Rtex}, or \verb{<stem>.tex}).}
 Path to the clone of the share repository.}
 
 \item{latexclean}{Logical.
-If \code{TRUE}, run \code{\link[=LatexClean]{LatexClean()}} first.
+If \code{TRUE}, run \code{\link[=LatexClean]{LatexClean()}} first, with the tracked view.
 If \code{FALSE}, share the existing clean copy.}
 
 \item{word}{Logical.
-If \code{TRUE}, share the Word copy and its PDF in \verb{<stem>/word/}.
+If \code{TRUE}, share the Word copy (the \code{.docx}) in \verb{<stem>/word/}.
 If \code{NULL} (the default), \code{TRUE} unless the environment variable
 \code{RPROJECT_SHARE_WORD} is \code{FALSE} (\verb{share.sh <image> <stem> noword}).}
 }
@@ -40,16 +40,23 @@ in the clone of the share repository, in the folder \verb{<stem>/}, for the
 Overleaf project that the co-authors edit. The share repository is named
 in \code{.setup/repo/share-github.md}; its clone is \verb{<work>/share/<project>/},
 outside the project. The clean \code{.tex}, its figures and styles, and
-\code{bib.bib} are shared; the PDFs, the \code{.bbl}, and the tracked view are not
+\code{bib.bib} are shared for editing; the \code{.bbl} and the zip are not
 (Overleaf compiles the copy).
 }
 \details{
+The PDFs are shared for reading, in \verb{<stem>/pdf/}, at every share and
+with or without the Word copy: the clean PDF (\verb{<stem>.pdf}), the
+reference copy of the document for every co-author, and the tracked PDF
+(\verb{<stem>-tracked.pdf}) when the document has tracked changes (a response
+letter has none).
+
 With \code{word = TRUE} (the default), \code{Share()} also writes the Word copy
-(\code{\link[=LatexWord]{LatexWord()}}) and puts it with its PDF in \verb{<stem>/word/}, for
-co-authors who edit in Word; both are made at every share, from the same
+(\code{\link[=LatexWord]{LatexWord()}}) and puts the \code{.docx} in \verb{<stem>/word/}, for
+co-authors who edit in Word; it is made at every share, from the same
 clean copy. It stops before it commits when the Word copy is not
-complete. The folder \verb{word/} is not an edit to port: \code{\link[=SharePull]{SharePull()}} and the
-check below ignore it.
+complete. The folders \verb{pdf/} and \verb{word/} are not edits to port:
+\code{\link[=SharePull]{SharePull()}} and the check below ignore them. The first share with this
+layout removes the \verb{word/<stem>.pdf} of rProject 0.0.152 and older.
 
 \code{Share()} refuses when the share repository changed \verb{<stem>/} after the
 last share or port (\code{.setup/repo/share-state.tsv}): run \code{\link[=SharePull]{SharePull()}}

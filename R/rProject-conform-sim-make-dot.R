@@ -2,13 +2,14 @@
                             template) {
   # .sim/make.sh against the template's copy (written once, then the
   # project's): a copy that differs is the author's to decide; a missing one
-  # is written by make project. The values of "#SBATCH --mem" and
-  # "#SBATCH --time" are the project's own and are not compared
+  # is written by make project. The values of "#SBATCH --mem",
+  # "#SBATCH --time", and "CLEAN_DATA_FILES=" are the project's own and are
+  # not compared
   own <- file.path(path, ".sim", "make.sh")
   source <- file.path(template$root, "once", "sim-make.sh")
   lines <- function(file) {
     sub(
-      pattern = "^(#SBATCH --(mem|time)=).*$",
+      pattern = "^(#SBATCH --(mem|time)=|CLEAN_DATA_FILES=).*$",
       replacement = "\\1",
       x = readLines(con = file, warn = FALSE)
     )

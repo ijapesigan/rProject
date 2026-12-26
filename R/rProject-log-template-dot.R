@@ -6,7 +6,7 @@
   date <- substr(x = log, start = 1, stop = 10)
   specs <- list.files(
     path = file.path(path, ".setup", "ai", "specs"),
-    pattern = paste0("-", topic, "\\.md$")
+    pattern = paste0("^[0-9]{4}-[0-9]{2}-[0-9]{2}-", topic, "\\.md$")
   )
   spec <- ifelse(
     test = length(x = specs) > 0L,

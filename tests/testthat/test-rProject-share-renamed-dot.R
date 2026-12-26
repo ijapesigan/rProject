@@ -25,6 +25,7 @@ lapply(
       clean <- file.path(latex, "clean", stem)
       dir.create(path = clean, recursive = TRUE)
       writeLines(text = stem, con = file.path(clean, paste0(stem, ".tex")))
+      writeLines(text = "pdf", con = file.path(clean, paste0(stem, ".pdf")))
       writeLines(text = stem, con = file.path(latex, paste0(stem, ".Rtex")))
     }
     share <- function(stem) {

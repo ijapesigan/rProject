@@ -7,8 +7,9 @@
 #' `commits.txt` (who changed what, and when), `incoming.diff` (the changes
 #' to `<stem>/`), `new/` (the co-authors' version), and
 #' `new/<stem>-latexdiff.tex` with its PDF when it compiles (the changes
-#' marked by latexdiff). The Word copy in `<stem>/word/` ([Share()]) is left
-#' out: a returned Word copy goes through [WordPull()].
+#' marked by latexdiff). The PDFs in `<stem>/pdf/` and the Word copy in
+#' `<stem>/word/` ([Share()]) are left out: they are for reading, and a
+#' returned Word copy goes through [WordPull()].
 #'
 #' The edits are then ported into the source (`.Rtex`) by hand, as tracked
 #' changes (`\added`, `\deleted`, `\replaced`) and comments (`\comment`).
@@ -69,8 +70,8 @@ SharePull <- function(path,
     )
     unlink(x = incoming, recursive = TRUE)
     dir.create(path = incoming, showWarnings = FALSE, recursive = TRUE)
-    # the Word copy (Share()) is not an edit to port
-    exclude <- .ShellQuote(x = paste0(":(exclude)", stem, "/word"))
+    # the PDFs and the Word copy (Share()) are not edits to port
+    exclude <- .ShareExclude(stem = stem)
     commits <- .VerifyGit(
       private = clone,
       args = c(
@@ -91,7 +92,7 @@ SharePull <- function(path,
     dir.create(path = new, showWarnings = FALSE)
     from <- file.path(clone, stem)
     files <- list.files(path = from, recursive = TRUE, all.files = TRUE)
-    files <- files[!startsWith(x = files, prefix = "word/")]
+    files <- files[!grepl(pattern = "^(pdf|word)/", x = files)]
     for (i in files) {
       dir.create(
         path = dirname(path = file.path(new, i)),

@@ -86,7 +86,17 @@ lapply(
       code = {
         testthat::expect_equal(
           object = shared,
-          expected = c("ms/bib.bib", "ms/figures/f.pdf", "ms/ms.tex")
+          expected = c(
+            "ms/bib.bib", "ms/figures/f.pdf", "ms/ms.tex", "ms/pdf/ms.pdf"
+          )
+        )
+        # without the Word copy (noword), the PDF is still shared; it is
+        # not an edit to port
+        testthat::expect_false(
+          object = dir.exists(paths = file.path(incoming, "new", "pdf"))
+        )
+        testthat::expect_false(
+          object = any(grepl(pattern = "ms/pdf/", x = diff, fixed = TRUE))
         )
         testthat::expect_equal(
           object = .ShareState(path = path, stem = "ms"),
@@ -140,6 +150,11 @@ lapply(
     clean <- file.path(path, ".setup", "latex", "clean")
     dir.create(path = file.path(clean, "ms"), recursive = TRUE)
     writeLines(text = "one", con = file.path(clean, "ms", "ms.tex"))
+    writeLines(text = "pdf", con = file.path(clean, "ms", "ms.pdf"))
+    writeLines(
+      text = "tracked",
+      con = file.path(clean, "ms", "ms-tracked.pdf")
+    )
     # LatexWord() needs pandoc and LaTeX: its output, as it writes it
     testthat::local_mocked_bindings(
       LatexWord = function(path,
@@ -208,7 +223,10 @@ lapply(
       code = {
         testthat::expect_equal(
           object = shared,
-          expected = c("ms/ms.tex", "ms/word/ms.docx", "ms/word/ms.pdf")
+          expected = c(
+            "ms/ms.tex", "ms/pdf/ms-tracked.pdf", "ms/pdf/ms.pdf",
+            "ms/word/ms.docx"
+          )
         )
         testthat::expect_length(
           object = readLines(con = file.path(incoming, "commits.txt")),
@@ -220,9 +238,13 @@ lapply(
         testthat::expect_equal(object = nchar(x = again), expected = 40L)
         # made fresh at the share, over the co-author's file
         testthat::expect_equal(object = docx, expected = "docx")
+        # noword: no word/, and the PDFs stay
         testthat::expect_equal(
           object = files(dir = clone),
-          expected = "ms/ms.tex"
+          expected = c("ms/ms.tex", "ms/pdf/ms-tracked.pdf", "ms/pdf/ms.pdf")
+        )
+        testthat::expect_false(
+          object = dir.exists(paths = file.path(incoming, "new", "pdf"))
         )
       }
     )

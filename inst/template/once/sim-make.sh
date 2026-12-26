@@ -7,13 +7,16 @@
 #SBATCH --time=06:00:00
 #SBATCH --output=make.out
 #SBATCH --error=make.err
+CLEAN_DATA_FILES=${CLEAN_DATA_FILES:-""}
 
 ###############################################################################
 # Written once by rProject::Template() (inst/template/once/sim-make.sh);
 # Conform() flags a copy that differs. The values of the two lines
 # "#SBATCH --mem" and "#SBATCH --time" above are the project's own: set them
 # to what this project's build needs (Conform() ignores them, and the keyword
-# builds use them unless MEM or TIME is given).
+# builds use them unless MEM or TIME is given). The line "CLEAN_DATA_FILES="
+# is the project's own too: between its quotes, the outputs of the data
+# scripts that are outside the folders CLEAN_DATA=1 knows (see below).
 #
 # Every project type (package, talk, lib, docker) has one.
 #
@@ -39,7 +42,9 @@
 #   nothing is upgraded), then make all. The job first says, in a block
 #   "This job:", what it rebuilds, what it keeps, and whether it publishes;
 #   its last lines repeat the rProject version ("rProject <old> -> <new>",
-#   or "(unchanged)"). The job
+#   or "(unchanged)"). The rProject of a build comes from
+#   .setup/scripts/rproject.lock (make project installs it into .library),
+#   not from the image: a new image does not move it; make upgrade does. The job
 #   waits in the queue as "make" and takes the project folder's name when it
 #   starts (squeue). A name given with SBATCH_JOB_NAME= (read by sbatch, so
 #   it shows in the queue too; it combines with the settings below, as
@@ -67,7 +72,11 @@
 #                  this job's --time and --mem, with its temporary files
 #                  on the node's local disk. A pull.sh without a digest,
 #                  or a failed pull, stops the job. No registry is asked;
-#                  the pin moves only by "rp sif-pin".
+#                  the pin moves only by "rp sif-pin". While another job
+#                  still pulls the image of a new pin, submit with
+#                  --dependency=afterok:<pull job>, or let this job pull
+#                  too (each pull writes its own file: safe, but twice
+#                  the work).
 #                - .sif/build.sh (copied from rProject's
 #                  inst/template/once/sif-build.sh), for an image that
 #                  cannot be published: it builds ${SIF_DIR}/<name>.sif
@@ -106,6 +115,15 @@
 #                clean-data-<job>.txt; at the end the job names those that
 #                no script wrote again (their results are lost here; the
 #                private repository may still have them).
+#   CLEAN_DATA_FILES  more outputs of the data scripts, which CLEAN_DATA=1
+#                removes and lists with the others: files, folders, or
+#                patterns, relative to PROJECT, separated by spaces (no
+#                space in a name; no absolute path, no ".."). Nothing is
+#                guessed: name what a script writes outside results/, for
+#                example ".setup/data-private/data.Rds
+#                .setup/latex/figures/pdf/*.pdf". Set it in the line
+#                "CLEAN_DATA_FILES=" at the top (the project's own), or in
+#                the environment for one run.
 #                WARNING: this reruns every analysis, which can take hours
 #                and more than this job's --time, --mem, and CPUs: raise
 #                them first. Private inputs the scripts read must be in the
@@ -320,6 +338,19 @@ if [ "${CLEAN_DATA:-0}" = "1" ]; then
     [ -n "$(find .setup/data-process -type f -name '*.R' -print -quit)" ]; then
     find data -maxdepth 1 -type f -name '*.rda' -print -delete >> "${LIST}"
   fi
+  # the project's own list: split on spaces, patterns expanded, on purpose
+  # shellcheck disable=SC2086
+  for ITEM in ${CLEAN_DATA_FILES}; do
+    case "${ITEM}" in
+      /* | .. | ../* | */.. | */../*)
+        echo "CLEAN_DATA_FILES: not inside the project, left alone: ${ITEM}"
+        continue
+        ;;
+    esac
+    # a pattern that matches nothing, or a file already gone
+    [ -e "${ITEM}" ] || [ -L "${ITEM}" ] || continue
+    find "${ITEM}" \( -type f -o -type l \) -print -delete >> "${LIST}"
+  done
   REMOVED=$(wc -l < "${LIST}")
   echo "CLEAN_DATA=1: removed ${REMOVED} files (${LIST})"
 fi

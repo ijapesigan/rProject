@@ -6,10 +6,15 @@
   # new files (the files of the send), and the make commands
   lines <- readLines(con = log_file, warn = FALSE)
   new <- listed[!.ConformLinked(file = listed)]
-  none <- length(x = unlist(x = changes[c("new", "overleaf", "local")])) == 0L
+  none <- length(
+    x = unlist(x = changes[c("new", "edited", "overleaf", "local")])
+  ) == 0L
   bullets <- c(
     if (length(x = changes$new) > 0L) {
       paste("- Add", changes$new)
+    },
+    if (length(x = changes$edited) > 0L) {
+      paste("- Edit", changes$edited, "(a local csl:)")
     },
     if (length(x = changes$overleaf) > 0L) {
       paste("- Remove", changes$overleaf)

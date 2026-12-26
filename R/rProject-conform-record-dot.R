@@ -62,6 +62,9 @@
     if (length(x = changes$new) > 0L) {
       paste0("- new: ", changes$new)
     },
+    if (length(x = changes$edited) > 0L) {
+      paste0("- edited: ", changes$edited)
+    },
     if (length(x = changes$overleaf) > 0L) {
       paste0("- delete in Overleaf: ", changes$overleaf)
     },
@@ -84,6 +87,7 @@
         !.ConformLinked(file = changes$new) &
           .SendSet(path = path, files = changes$new)
       ],
+      changes$edited,
       file.path(".setup", "logs", log),
       if (index) {
         file.path(".setup", "logs", "index.md")

@@ -4,7 +4,7 @@
   r <- c(
     ".LintRReturn", ".LintRNamespace", ".LintRNamedArgs", ".LintRBraces",
     ".LintRNolint", ".LintRUndesirable", ".LintRFiles", ".LintRExports",
-    ".LintRSkips", ".LintRmdFigChunks", ".LintRArgLines"
+    ".LintRSkips", ".LintRmdFigChunks", ".LintRmdCsl", ".LintRArgLines"
   )
   cpp <- c(
     ".LintCppHeader", ".LintCppDeclarations", ".LintCppFiles",
@@ -19,7 +19,8 @@
     ".LintTexGraphics", ".LintTexFloats", ".LintTexRevision", ".LintGif"
   )
   markdown <- c(
-    ".LintMdBullets", ".LintMdHeadings", ".LintMdFences", ".LintMdLinks"
+    ".LintMdBullets", ".LintMdHeadings", ".LintMdFences", ".LintMdLinks",
+    ".LintMdEquation"
   )
   shell <- c(
     ".LintShScript", ".LintShCheck", ".LintMakeApptainer", ".LintCiPin"
