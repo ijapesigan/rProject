@@ -1,3 +1,9 @@
+# rProject 0.0.149
+
+## Fixed
+
+- ShellCheck (the public "Shell Check" run of 0.0.148): `rp-mirror.sh` names the variables that `rp-common.sh` sets (SC1091, SC2154); `rp-pack.sh` no longer reads the exit code of `grep -q` at the end of a pipe under `pipefail`.
+
 # rProject 0.0.148
 
 ## Fixed (found by the rollout trials)

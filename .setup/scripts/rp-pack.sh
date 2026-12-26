@@ -136,8 +136,8 @@ reason() {
     echo "not sent (differs from .verify)"
   elif [[ "${folder}" == ".setup/logs" ]]; then
     if grep -qE '^\|[[:space:]]*\(pending\)' "${file}" ||
-      grep -F "| ${name} |" "${project}/.setup/logs/index.md" 2> /dev/null |
-      grep -qF '(pending)'; then
+      [[ -n "$(grep -F "| ${name} |" "${project}/.setup/logs/index.md" 2> /dev/null |
+        grep -F '(pending)' || true)" ]]; then
       echo "pending push"
     elif grep -q 'TODO' "${file}"; then
       echo "has a TODO"

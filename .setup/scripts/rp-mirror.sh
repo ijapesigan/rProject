@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# rp-common.sh is sourced below: its variables are not assigned here
+# shellcheck disable=SC1091,SC2154
 # rp mirror: push the head of the project's private repository (GitHub, as
 # fetched into .verify) to its mirror, the address in
 # .setup/repo/private-mirror.md (a second private repository; none: no
