@@ -125,12 +125,33 @@ jobs:
             fi
           fi
 
+      - name: CI settings from DESCRIPTION
+        shell: bash
+        run: |
+          # Soft dependencies that cannot install in one CI environment can be ignored.
+          ignore=$(
+            awk '
+              /^Config\/rProject\/ci-ignore:/ {
+                s = substr($0, length("Config/rProject/ci-ignore:") + 1)
+                on = 1
+                next
+              }
+              on && /^[ \t]/ { s = s " " $0; next }
+              on { exit }
+              END { gsub(/[ \t]+/, " ", s); sub(/^ /, "", s); sub(/ $/, "", s); print s }
+            ' DESCRIPTION
+          )
+          if [ -n "$ignore" ]; then
+            echo "RPROJECT_CI_IGNORE=$ignore" >> "$GITHUB_ENV"
+            echo "_R_CHECK_FORCE_SUGGESTS_=false" >> "$GITHUB_ENV"
+          fi
+
       - name: Install dependencies
         run: |
           # the plan can rebuild pak while it runs (corrupt pak.rdb): run a copy of
           # the container's pak, first on the path, since pak's worker loads that one
           R -q -e 'dir.create("/tmp/pak-lib"); stopifnot(file.copy(find.package("pak"), "/tmp/pak-lib", recursive = TRUE))'
-          R -q -e 'lib <- .libPaths()[1]; .libPaths(c("/tmp/pak-lib", .libPaths())); pak::pkg_install(c("deps::.", "any::rcmdcheck"), lib = lib, dependencies = TRUE)'
+          R -q -e 'lib <- .libPaths()[1]; .libPaths(c("/tmp/pak-lib", .libPaths())); ignore <- Sys.getenv("RPROJECT_CI_IGNORE"); ignore <- if (nzchar(ignore)) strsplit(ignore, "[, ]+")[[1]] else character(); pak::pkg_install(c("deps::.", "any::rcmdcheck", ignore), lib = lib, dependencies = TRUE)'
 
       - name: R-CMD-check
         uses: r-lib/actions/check-r-package@v2
