@@ -49,7 +49,7 @@ copy them.
 | `src/` | rProject, cran, man |  |  | C++ sources, copied from `.setup/cpp/` by [`Build()`](https://ijapesigan.github.io/rProject/reference/Build.md) | `devel-linearAlgebra` |
 | `vignettes/` | rProject, cran, man, talk |  |  | vignettes; those with a source in `.setup/vignettes/` are generated | `vignettes/structure.Rmd` |
 | `.github/workflows/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | CI workflows, written by [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md) (change them in rProject’s `inst/template/`) |  |
-| `.sim/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | `make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md` | `manCTMed` |
+| `.sim/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | `make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md`; a simulation (a `man` project with `.sim/README.md`) also has the mover of finished blocks (`sim-move.sh`, its job `sim-move-job.sh`) and `sim-split.sh` (written once; do not edit) | `manCTMed` |
 | `.sif/` | man, talk |  |  | Apptainer images or links to them (local only; never uploaded) |  |
 | `scripts/` | docker |  |  | the image’s install scripts; `scripts/setup.sh` runs them in order |  |
 | `detritus/` | rProject, cran, man, lib, talk, cv, organize, grant |  |  | LaTeX by-products (the `.tex` knitted from `.Rtex`) |  |
@@ -141,6 +141,17 @@ Notes:
   the project’s own: `make conform` does not compare their values, and
   the keyword builds (`release-run.sh`) use them unless `MEM` or `TIME`
   is given.
+- A simulation (a `man` project with `.sim/README.md`) also gets, once,
+  `.sim/sim-move.sh`, `.sim/sim-move-job.sh`, and `.sim/sim-split.sh`
+  (`inst/template/once/`); a `man` project that is not a simulation gets
+  none of them. The mover packs each finished block of a simulation
+  (`DONE`) from the fast tier (`SIM_OUTPUT`) into one `.tar.gz` and a
+  checksum list in the archive (`SIM_ARCHIVE`), as one Slurm job after
+  the array; `sim-split.sh` cuts a `.tar.gz` over 2 GB into parts for an
+  upload and joins them after a download.
+  [`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md)
+  flags a copy that differs (rule `sim-move`). The rules are in the
+  simulation style guide.
 - A build does not change its tools: `make project` installs the
   rProject of the lock, or keeps the one in `.library` when the project
   has no lock (it says when a newer one exists). `make upgrade` moves to
@@ -287,10 +298,25 @@ in it) and names them, so that they can be deleted in Overleaf too.
     pulls from GitHub in Overleaf, and pushes to GitHub right after
     editing there; the next pull, `verify.sh`, copies those files into
     the local copy where it did not change them, and prints
-    `O2G: <n> commits, <n> files`).
+    `O2G: <n> commits, <n> files`; a file whose local copy is an earlier
+    version of the pushed one is behind, not changed, and is copied too,
+    `(<n> behind an earlier push)`).
 2.  **Log.** Every change set (one push) has a log in
     `.setup/logs/YYYY-MM-DD-<topic>.md` (`make log`), with the commit
-    message and the files to send or delete.
+    message and the files to send or delete. Old records are packed, so
+    that the private repository stays small: `rp pack` (which `rp wrap`
+    runs before its send) moves the logs and the closed specs (`done`,
+    `dropped`, `shelved`) dated more than 14 days ago, and sent, into
+    one archive a month, `.setup/logs/archive/YYYY-MM.tar.gz` and
+    `.setup/ai/specs/archive/YYYY-MM.tar.gz`, each folder with an
+    `index.tsv` (file, month, sha256, bytes; a spec’s status).
+    `.setup/logs/index.md`, an open or waiting spec, and a log with a
+    pending push or a `TODO` stay plain files. `rp unpack <file>` prints
+    a packed file. A project may have a mirror, a second private
+    repository that only receives (`.setup/repo/private-mirror.md`: its
+    address, or `none`): `send.sh` pushes the sent commit there after a
+    passing verify, and `rp mirror` pushes what is missing (`--check`
+    only reports).
 3.  **Send.** Once the change set’s checks pass (the user approved its
     spec or plan; there is no second approval),
     `bash .setup/scripts/send.sh <image> <topic>` (on the host) commits

@@ -17,6 +17,9 @@ the file names and one function per file (locked copies from
 lint_error &amp;lt;- FALSE, the missing rproject.lock,
 the image (rule sif-pin: a manuscript or a talk pins it by digest in
 .sif/pull.sh, the other types have no pull.sh),
+the mover of a simulation, its Slurm job, and the split (rule
+sim-move: .sim/sim-move.sh, sim-move-job.sh, and sim-split.sh
+are the template's, written once in a man project),
 a file of .setup/data-analysis/ or .setup/data-process/ that is not
 a script and is outside results/ (rule results-folder: generated
 files belong in results/; not-run/ is left alone),
@@ -40,6 +43,9 @@ the file names and one function per file (locked copies from
 lint_error &amp;lt;- FALSE, the missing rproject.lock,
 the image (rule sif-pin: a manuscript or a talk pins it by digest in
 .sif/pull.sh, the other types have no pull.sh),
+the mover of a simulation, its Slurm job, and the split (rule
+sim-move: .sim/sim-move.sh, sim-move-job.sh, and sim-split.sh
+are the template's, written once in a man project),
 a file of .setup/data-analysis/ or .setup/data-process/ that is not
 a script and is outside results/ (rule results-folder: generated
 files belong in results/; not-run/ is left alone),
@@ -53,7 +59,7 @@ A finding that the reference has too is not reported."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.143</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.148</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,6 +112,9 @@ the file names and one function per file (locked copies from
 <code>lint_error &lt;- FALSE</code>, the missing <code>rproject.lock</code>,
 the image (rule <code>sif-pin</code>: a manuscript or a talk pins it by digest in
 <code>.sif/pull.sh</code>, the other types have no <code>pull.sh</code>),
+the mover of a simulation, its Slurm job, and the split (rule
+<code>sim-move</code>: <code>.sim/sim-move.sh</code>, <code>sim-move-job.sh</code>, and <code>sim-split.sh</code>
+are the template's, written once in a <code>man</code> project),
 a file of <code>.setup/data-analysis/</code> or <code>.setup/data-process/</code> that is not
 a script and is outside <code>results/</code> (rule <code>results-folder</code>: generated
 files belong in <code>results/</code>; <code>not-run/</code> is left alone),

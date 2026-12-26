@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.143</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.148</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,104 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.148" id="rproject-00148">rProject 0.0.148<a class="anchor" aria-label="anchor" href="#rproject-00148"></a></h2>
+<div class="section level3">
+<h3 id="fixed-found-by-the-rollout-trials-0-0-148">Fixed (found by the rollout trials)<a class="anchor" aria-label="anchor" href="#fixed-found-by-the-rollout-trials-0-0-148"></a></h3>
+<ul><li>
+<code>verify.sh</code> takes as template output only the files the project’s type gets (the sets of the manifest): <code>.setup/readme/README.Rmd</code> of a package is the project’s own file again, and is compared and copied.</li>
+<li>
+<code>verify.sh</code> restores a file that a send made elsewhere added and the folder never had (<code>(&lt;n&gt; restored)</code>), and merges the rows of the pushed <code>.setup/logs/index.md</code> into the local one (<code>(&lt;n&gt; rows of index.md)</code>); a local row is never lost, and a file changed on both sides stays and is named.</li>
+<li>
+<code><a href="../reference/Log.html">Log()</a></code> lists a file under “Delete” only when the last push recorded in the project’s <code>index.md</code> had it; a file that is only in the private repository goes under “Only in the private repository (not sent; it keeps them)”.</li>
+<li>
+<code><a href="../reference/Log.html">Log()</a></code> does not list <code>.setup/notes/notes</code> where the private repository does not track it.</li>
+<li>
+<code><a href="../reference/Style.html">Style()</a></code> (and so <code>make lint</code>) leaves the locked copies of another library as they are.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.147" id="rproject-00147">rProject 0.0.147<a class="anchor" aria-label="anchor" href="#rproject-00147"></a></h2>
+<div class="section level3">
+<h3 id="mirror-0-0-147">Mirror<a class="anchor" aria-label="anchor" href="#mirror-0-0-147"></a></h3>
+<ul><li>A project may have a mirror: a second private repository that only receives (<code>.setup/repo/private-mirror.md</code>: its address, or <code>none</code>). <code>send.sh</code> pushes the sent commit there after a passing verify; a failed mirror push does not fail the send.</li>
+<li>
+<code>rp mirror</code> pushes the head of the private repository to the mirror, or says that it is up to date; <code>rp mirror --check</code> only says whether it is behind.</li>
+<li>rProject’s own mirror is on Penn State’s GitLab.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixed-0-0-147">Fixed<a class="anchor" aria-label="anchor" href="#fixed-0-0-147"></a></h3>
+<ul><li>
+<code>verify.sh</code> runs under the bash of macOS (3.2) again: no associative array.</li>
+<li>Tests: on Windows, the executable bit of the simulation scripts is not checked, and the test of the ignored build files is skipped.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.146" id="rproject-00146">rProject 0.0.146<a class="anchor" aria-label="anchor" href="#rproject-00146"></a></h2>
+<div class="section level3">
+<h3 id="records-0-0-146">Records<a class="anchor" aria-label="anchor" href="#records-0-0-146"></a></h3>
+<ul><li>
+<code>rp pack</code> packs the change-set logs and the closed specs (<code>done</code>, <code>dropped</code>, <code>shelved</code>) dated more than 14 days ago into one archive a month, <code>.setup/logs/archive/YYYY-MM.tar.gz</code> and <code>.setup/ai/specs/archive/YYYY-MM.tar.gz</code>, each folder with a sorted <code>index.tsv</code> (file, month, sha256, bytes; a spec’s status), so that the private repository stays small enough for Overleaf’s GitHub sync (rProject’s mirror could not pull at 1,555 files and 6.6 MB of text). Only files that are sent and the same as <code>.verify</code> are packed; <code>index.md</code>, an open or waiting spec, and a log with a pending push or a <code>TODO</code> stay plain files. The same files give the same bytes; a file that is in an archive with other content is never replaced (the command stops and names it). <code>--dry-run</code>, <code>--days N</code>.</li>
+<li>
+<code>rp unpack &lt;file&gt;</code> prints a packed log or spec.</li>
+<li>
+<code>rp wrap</code> runs <code>rp pack</code> before its send and refreshes the log’s file list (<code>make log UPDATE=TRUE</code>) when files were packed; not for <code>--fixup</code>; <code>RP_PACK=0</code> skips it.</li>
+<li>rProject’s own records: 120 logs and 143 specs are packed.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.145" id="rproject-00145">rProject 0.0.145<a class="anchor" aria-label="anchor" href="#rproject-00145"></a></h2>
+<div class="section level3">
+<h3 id="changed-0-0-145">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-145"></a></h3>
+<ul><li>
+<code><a href="../reference/Log.html">Log()</a></code> and <code><a href="../reference/Verify.html">Verify()</a></code> compare <code>.setup/notes/claude.txt</code> only where the private repository already tracks it: it is never a “New” file of a log (before, only type <code>infra</code> left it out). <code>rp wrap</code> says “claude.txt stays local” there.</li>
+<li>
+<code>rp test</code> runs at most <code>RP_TEST_JOBS</code> cases at once (default 8): all at once, git now and then could not fork on a submit node.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixed-0-0-145">Fixed<a class="anchor" aria-label="anchor" href="#fixed-0-0-145"></a></h3>
+<ul><li>
+<code><a href="../reference/Send.html">Send()</a></code>’s “overwrites:” lines also name a push of the user’s that is older than the session’s first pull, when the copy being sent is an older version of the file (<code>.SendOverwrittenBase()</code> looks the copy up in the file’s last 200 commits); a stale copy is now reported even when the session has no recorded base.</li>
+<li>
+<code><a href="../reference/Conform.html">Conform()</a></code> (rule <code>repo</code>) accepts <code>none</code> in <code>.setup/repo/private-overleaf.md</code> (no Overleaf mirror), as <code><a href="../reference/Verify.html">Verify()</a></code> does; both read it with <code>.RepoOverleafNone()</code>.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.144" id="rproject-00144">rProject 0.0.144<a class="anchor" aria-label="anchor" href="#rproject-00144"></a></h2>
+<div class="section level3">
+<h3 id="added-0-0-144">Added<a class="anchor" aria-label="anchor" href="#added-0-0-144"></a></h3>
+<ul><li>The archive of a simulation (spec <code>2026-12-25-sim-archive.md</code>): cells are written to a fast tier and each finished block is packed into one file. <code>SIM_OUTPUT</code> stays the fast tier; <code>SIM_ARCHIVE</code> is new (on Roar <code>/scratch/$USER/archive/sim</code>, a staging place: nothing is uploaded). Three scripts are written once into <code>.sim/</code> of a simulation (a <code>man</code> project with <code>.sim/README.md</code>; a <code>man</code> project without it gets none) by <code>make project</code> (<code>.TemplateOnce()</code>, from <code>inst/template/once/</code>), and <code><a href="../reference/Conform.html">Conform()</a></code> flags a copy that differs (rule <code>sim-move</code>, class <code>decide</code>; the values of <code>#SBATCH --mem</code> and <code>--time</code> of the job are the project’s own):
+<ul><li>
+<code>sim-move.sh [&lt;output&gt; &lt;archive&gt;]</code>, the mover (plain bash, no image). For each block folder <code>block-*</code> with the file <code>DONE</code> and no marker it writes the SHA-256 of each cell into <code>block-&lt;n&gt;.sha256</code> (before any compression), packs the cells as <code>block-&lt;n&gt;.tar.gz</code> on the node’s local disk, copies both to <code>.incoming/</code> of <code>&lt;SIM_ARCHIVE&gt;/&lt;project&gt;/&lt;study&gt;/</code>, unpacks the copy and checks every cell against the list, renames the <code>.tar.gz</code> and then the list into place, and only then deletes the block’s folder. One run at a time (<code>flock</code>); a failure leaves the block, and the next run tries again; an archived block is never written again. It stops when <code>SIM_OUTPUT</code> or <code>SIM_ARCHIVE</code> is not set, when they are the same folder, or when one is inside the other. It prints one line and writes <code>&lt;work&gt;/tmp/YYYY-MM-DD-sim-move-&lt;project&gt;.log</code>.</li>
+<li>
+<code>sim-move-job.sh</code>, its Slurm job: one CPU, after the array only (<code>SIM_ARCHIVE=&lt;folder&gt; sbatch --dependency=afterany:&lt;array job&gt; sim-move-job.sh</code>, from <code>.sim/</code>); no account in the file.</li>
+<li>
+<code>sim-split.sh split &lt;file or folder&gt;</code> cuts each <code>.tar.gz</code> over the limit of an upload (<code>SIM_SPLIT_BYTES</code>, default 2,000,000,000: a release asset stops at 2 GB) into <code>&lt;name&gt;.part-000</code>, … and writes <code>&lt;name&gt;.parts.sha256</code> (each part, and the whole file); <code>sim-split.sh join &lt;name&gt;.parts.sha256</code> checks each part, joins them, and checks the whole file. Neither deletes a file.</li>
+</ul></li>
+<li>The simulation style guide (<code>rProject-008-style-simulation.Rtex</code>, <code>simulation.md</code>) has a section “Tiers and the archive”: the two settings, <code>DONE</code>, the mover, resume against the checksum lists (never the <code>.tar.gz</code> files), the file counts, the split, and “a study that is not for a paper keeps its summaries only”. The AGENTS.md section of a simulation says where output lives, and that an agent never deletes a block or an archived file and never runs the mover on real output.</li>
+<li>
+<code>rp test</code> runs the mover, its job, and the split on throwaway blocks (<code>test_sim_move</code>, <code>test_sim_move_job</code>, <code>test_sim_split</code>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-144">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-144"></a></h3>
+<ul><li><p>The “Make targets” table of a project’s <code>AGENTS.md</code> lists only the targets the project’s <code>Makefile</code> has (<code><a href="../reference/AI.html">AI()</a></code>, <code>.AITargets()</code>): a row of <code>inst/ai/agents.md</code> stays when its target (the first word after <code>make</code> in its first cell) is a target of the project’s own <code>Makefile</code>; when the project has none, of its type’s template <code>Makefile</code>; when neither exists, every row stays. A <code>docker</code>, <code>infra</code>, <code>cv</code>, <code>grant</code>, <code>organize</code>, or <code>lib</code> project no longer gets the rows of <code>make test</code>, <code>make word</code>, <code>make wordpull</code>, and <code>make linked</code>; a <code>review</code> project also loses <code>make lint</code>, <code>make sizecheck</code>, <code>make spec</code>, <code>make log</code>, <code>make sharepull</code>, <code>make dotfiles</code>, and <code>make conform</code>. The rows a manuscript adds (<code>make latex</code>, <code>make pdf</code>, <code>make latexclean</code>) are filtered the same way.</p></li>
+<li><p>The <code>make all</code> row says what the type’s <code>all</code> runs when that is not the full build: <code>docker</code> “project, lint, build, docs”; <code>infra</code> “project, pkg, lint”; <code>cv</code> and <code>grant</code> “project, pkg, tinytex, lint, bib, latex”; <code>organize</code> the same and “organize”; <code>review</code> “project, review, reviewindex”. The types whose <code>all</code> is the full build keep “build, docs, LaTeX, pkgdown, quarto, coverage”, so their <code>AGENTS.md</code> does not change. Each project gets the new table at its next <code>make project</code>. <code>.AITargetsRules()</code> reads the rules of a <code>Makefile</code>.</p></li>
+<li><p><code>.TemplateOnce()</code> takes the project’s type (<code>type</code>, default <code>NULL</code>; the three scripts need type <code>man</code> and <code>.sim/README.md</code>), and every <code>.sh</code> file it writes into <code>.sim/</code> is executable.</p></li>
+<li><p>The block of the commit message that <code>make log</code> and <code>make fixup</code> write opens with a named fence (<code>```text</code>): the house lint <code>md-fence</code> warned on line 7 of every log. The readers (<code>.SendMessage()</code>, <code>.SendSubject()</code>, <code>.VerifyLogScope()</code>, <code>.ConformLogFill()</code>) take a bare fence and a named one, so the logs already written stay as they are; no script in <code>.setup/scripts/</code> reads the block.</p></li>
+<li><p>A file that <code><a href="../reference/AI.html">AI()</a></code> writes (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.github/copilot-instructions.md</code>) is listed under “Edited”, and sent, when the private repository has it and it differs from the project’s (<code>.VerifyAI()</code>): the repository and its Overleaf mirror no longer keep a stale copy (the <code>CLAUDE.md</code> of <code>home-cluster</code>). One that the repository does not have stays “generated, not sent”, and a missing local one is not a deletion. The other generated files (<code>NAMESPACE</code>, <code>man/</code>, <code>README.md</code>, …) are skipped as before. <code>make verify</code> names such a file under “Unlisted changes” until it is sent.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixed-0-0-144">Fixed<a class="anchor" aria-label="anchor" href="#fixed-0-0-144"></a></h3>
+<ul><li>
+<code>make log</code> no longer lists, as new, the build files of a LaTeX document of the project’s own (<code>doc/</code> of <code>home-cluster</code>: <code>.aux</code>, <code>.fdb_latexmk</code>, <code>.fls</code>, <code>.log</code>, <code>.out</code>, <code>.toc</code>), and <code>make verify</code> no longer names them under “Unlisted changes” (<code>.VerifyChanges()</code>, <code>.VerifyByproducts()</code>, <code>.VerifyIgnored()</code>). The rule is narrow on purpose: a file that is not in the private repository, has the extension of a LaTeX by-product, lies next to the source of the same name (<code>.tex</code>, <code>.Rtex</code>, <code>.ltx</code>), and is ignored by the project’s root <code>.gitignore</code>. “Ignored” alone is not the rule: the <code>.gitignore</code> shapes the public export, and the private folders and the results a project holds back from the public repository are ignored and sent.</li>
+<li>
+<code>make log</code> does not list <code>.setup/notes/claude.txt</code> in an <code>infra</code> project, which never commits it. The other types send it at “wrap”, as before.</li>
+<li>
+<code>verify.sh</code> copies a file that an earlier pull left behind. The copy step looked only at the commits the pull itself brought in (<code>before..after</code> of <code>.verify</code>), so a push of the user that <code>.verify</code> already had (pulled by a <code>verify.sh</code> older than the copy step, as in <code>docker-005-ssm</code> and <code>docker-r2u</code> after their upgrade from 0.0.115, or by a pull the project did not run) was never copied: no “O2G:” line, <code>make log</code> listed the file as “Edited”, and a send would have removed the user’s change. Now, pull or no pull, every pushed file is compared with the project’s (one <code>git hash-object</code> process), and a file that differs and whose copy here is an earlier version of the pushed file (a blob among its last 200 commits) is behind, not changed here: it is copied, logged (<code>behind &lt;file&gt; (&lt;commit&gt;)</code> in <code>&lt;work&gt;/tmp/YYYY-MM-DD-verify.log</code>), its newest commit gets its row in <code>index.md</code> when it is not a send, and the line says so (<code>O2G: 0 commits, 1 file (1 behind an earlier push)</code>). Never by this rule: a file whose copy matches no earlier version (changed here, as before), a file deleted here, a file <code><a href="../reference/Verify.html">Verify()</a></code> skips (the list of <code>.VerifyChanges()</code>: generated, local only, secret; the library copies in <code>R/</code>, the knitted vignettes, the files of the data manifest), a file make writes (<code>.setup/scripts/</code> but <code>project.R</code>, <code>.github/</code>, the tier 2 files of rProject’s manifest where it is found), and a file that the log of a pending push names (a version restored on purpose: it is named in the “not copied, changed here too” line). <code>rp test</code>: <code>test_verify_behind</code>, <code>test_verify_behind_changed</code>, <code>test_verify_behind_skipped</code>.</li>
+<li>
+<code>build-docs.sh</code> replaces an image in one step: the new image is copied next to the old one under another name and then renamed. The staging folder is on another file system, where the move was a copy, and a job that started meanwhile could read half an image.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.143" id="rproject-00143">rProject 0.0.143<a class="anchor" aria-label="anchor" href="#rproject-00143"></a></h2>
 <div class="section level3">

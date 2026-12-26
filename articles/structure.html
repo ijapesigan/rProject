@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.143</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.148</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-25 19:27:34</h4>
+            <h4 data-toc-skip class="date">2026-12-26 03:50:36</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -181,12 +181,12 @@ folder. The examples stay in rProject; <code>make project</code> does
 not copy them.</p>
 <table class="table">
 <colgroup>
-<col width="7%">
-<col width="19%">
-<col width="2%">
-<col width="2%">
-<col width="52%">
-<col width="16%">
+<col width="5%">
+<col width="13%">
+<col width="1%">
+<col width="1%">
+<col width="66%">
+<col width="11%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">folder</th>
@@ -280,8 +280,10 @@ infra, docker</td>
 <code>make project</code>, then <code>make release</code>;
 <code>PUSH=0</code>, <code>FRESH=1</code>) in every project; simulation
 scripts (SLURM, GNU Parallel); a simulation has
-<code>.sim/README.md</code>
-</td>
+<code>.sim/README.md</code>; a simulation (a <code>man</code> project
+with <code>.sim/README.md</code>) also has the mover of finished blocks
+(<code>sim-move.sh</code>, its job <code>sim-move-job.sh</code>) and
+<code>sim-split.sh</code> (written once; do not edit)</td>
 <td align="left"><code>manCTMed</code></td>
 </tr>
 <tr class="even">
@@ -786,6 +788,19 @@ of <code>.sim/make.sh</code> are the project’s own:
 <code>make conform</code> does not compare their values, and the keyword
 builds (<code>release-run.sh</code>) use them unless <code>MEM</code> or
 <code>TIME</code> is given.</li>
+<li>A simulation (a <code>man</code> project with
+<code>.sim/README.md</code>) also gets, once,
+<code>.sim/sim-move.sh</code>, <code>.sim/sim-move-job.sh</code>, and
+<code>.sim/sim-split.sh</code> (<code>inst/template/once/</code>); a
+<code>man</code> project that is not a simulation gets none of them. The
+mover packs each finished block of a simulation (<code>DONE</code>) from
+the fast tier (<code>SIM_OUTPUT</code>) into one <code>.tar.gz</code>
+and a checksum list in the archive (<code>SIM_ARCHIVE</code>), as one
+Slurm job after the array; <code>sim-split.sh</code> cuts a
+<code>.tar.gz</code> over 2 GB into parts for an upload and joins them
+after a download. <code><a href="../reference/Conform.html">Conform()</a></code> flags a copy that differs (rule
+<code>sim-move</code>). The rules are in the simulation style
+guide.</li>
 <li>A build does not change its tools: <code>make project</code>
 installs the rProject of the lock, or keeps the one in
 <code>.library</code> when the project has no lock (it says when a newer
@@ -1091,12 +1106,29 @@ without a manuscript to share keeps its Overleaf project as a mirror
 (the user pulls from GitHub in Overleaf, and pushes to GitHub right
 after editing there; the next pull, <code>verify.sh</code>, copies those
 files into the local copy where it did not change them, and prints
-<code>O2G: &lt;n&gt; commits, &lt;n&gt; files</code>).</li>
+<code>O2G: &lt;n&gt; commits, &lt;n&gt; files</code>; a file whose local
+copy is an earlier version of the pushed one is behind, not changed, and
+is copied too, <code>(&lt;n&gt; behind an earlier push)</code>).</li>
 <li>
 <strong>Log.</strong> Every change set (one push) has a log in
 <code>.setup/logs/YYYY-MM-DD-&lt;topic&gt;.md</code>
 (<code>make log</code>), with the commit message and the files to send
-or delete.</li>
+or delete. Old records are packed, so that the private repository stays
+small: <code>rp pack</code> (which <code>rp wrap</code> runs before its
+send) moves the logs and the closed specs (<code>done</code>,
+<code>dropped</code>, <code>shelved</code>) dated more than 14 days ago,
+and sent, into one archive a month,
+<code>.setup/logs/archive/YYYY-MM.tar.gz</code> and
+<code>.setup/ai/specs/archive/YYYY-MM.tar.gz</code>, each folder with an
+<code>index.tsv</code> (file, month, sha256, bytes; a spec’s status).
+<code>.setup/logs/index.md</code>, an open or waiting spec, and a log
+with a pending push or a <code>TODO</code> stay plain files.
+<code>rp unpack &lt;file&gt;</code> prints a packed file. A project may
+have a mirror, a second private repository that only receives
+(<code>.setup/repo/private-mirror.md</code>: its address, or
+<code>none</code>): <code>send.sh</code> pushes the sent commit there
+after a passing verify, and <code>rp mirror</code> pushes what is
+missing (<code>--check</code> only reports).</li>
 <li>
 <strong>Send.</strong> Once the change set’s checks pass (the user
 approved its spec or plan; there is no second approval),

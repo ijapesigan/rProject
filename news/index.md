@@ -1,5 +1,241 @@
 # Changelog
 
+## rProject 0.0.148
+
+### Fixed (found by the rollout trials)
+
+- `verify.sh` takes as template output only the files the project’s type
+  gets (the sets of the manifest): `.setup/readme/README.Rmd` of a
+  package is the project’s own file again, and is compared and copied.
+- `verify.sh` restores a file that a send made elsewhere added and the
+  folder never had (`(<n> restored)`), and merges the rows of the pushed
+  `.setup/logs/index.md` into the local one (`(<n> rows of index.md)`);
+  a local row is never lost, and a file changed on both sides stays and
+  is named.
+- [`Log()`](https://ijapesigan.github.io/rProject/reference/Log.md)
+  lists a file under “Delete” only when the last push recorded in the
+  project’s `index.md` had it; a file that is only in the private
+  repository goes under “Only in the private repository (not sent; it
+  keeps them)”.
+- [`Log()`](https://ijapesigan.github.io/rProject/reference/Log.md) does
+  not list `.setup/notes/notes` where the private repository does not
+  track it.
+- [`Style()`](https://ijapesigan.github.io/rProject/reference/Style.md)
+  (and so `make lint`) leaves the locked copies of another library as
+  they are.
+
+## rProject 0.0.147
+
+### Mirror
+
+- A project may have a mirror: a second private repository that only
+  receives (`.setup/repo/private-mirror.md`: its address, or `none`).
+  `send.sh` pushes the sent commit there after a passing verify; a
+  failed mirror push does not fail the send.
+- `rp mirror` pushes the head of the private repository to the mirror,
+  or says that it is up to date; `rp mirror --check` only says whether
+  it is behind.
+- rProject’s own mirror is on Penn State’s GitLab.
+
+### Fixed
+
+- `verify.sh` runs under the bash of macOS (3.2) again: no associative
+  array.
+- Tests: on Windows, the executable bit of the simulation scripts is not
+  checked, and the test of the ignored build files is skipped.
+
+## rProject 0.0.146
+
+### Records
+
+- `rp pack` packs the change-set logs and the closed specs (`done`,
+  `dropped`, `shelved`) dated more than 14 days ago into one archive a
+  month, `.setup/logs/archive/YYYY-MM.tar.gz` and
+  `.setup/ai/specs/archive/YYYY-MM.tar.gz`, each folder with a sorted
+  `index.tsv` (file, month, sha256, bytes; a spec’s status), so that the
+  private repository stays small enough for Overleaf’s GitHub sync
+  (rProject’s mirror could not pull at 1,555 files and 6.6 MB of text).
+  Only files that are sent and the same as `.verify` are packed;
+  `index.md`, an open or waiting spec, and a log with a pending push or
+  a `TODO` stay plain files. The same files give the same bytes; a file
+  that is in an archive with other content is never replaced (the
+  command stops and names it). `--dry-run`, `--days N`.
+- `rp unpack <file>` prints a packed log or spec.
+- `rp wrap` runs `rp pack` before its send and refreshes the log’s file
+  list (`make log UPDATE=TRUE`) when files were packed; not for
+  `--fixup`; `RP_PACK=0` skips it.
+- rProject’s own records: 120 logs and 143 specs are packed.
+
+## rProject 0.0.145
+
+### Changed
+
+- [`Log()`](https://ijapesigan.github.io/rProject/reference/Log.md) and
+  [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
+  compare `.setup/notes/claude.txt` only where the private repository
+  already tracks it: it is never a “New” file of a log (before, only
+  type `infra` left it out). `rp wrap` says “claude.txt stays local”
+  there.
+- `rp test` runs at most `RP_TEST_JOBS` cases at once (default 8): all
+  at once, git now and then could not fork on a submit node.
+
+### Fixed
+
+- [`Send()`](https://ijapesigan.github.io/rProject/reference/Send.md)’s
+  “overwrites:” lines also name a push of the user’s that is older than
+  the session’s first pull, when the copy being sent is an older version
+  of the file (`.SendOverwrittenBase()` looks the copy up in the file’s
+  last 200 commits); a stale copy is now reported even when the session
+  has no recorded base.
+- [`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md)
+  (rule `repo`) accepts `none` in `.setup/repo/private-overleaf.md` (no
+  Overleaf mirror), as
+  [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
+  does; both read it with `.RepoOverleafNone()`.
+
+## rProject 0.0.144
+
+### Added
+
+- The archive of a simulation (spec `2026-12-25-sim-archive.md`): cells
+  are written to a fast tier and each finished block is packed into one
+  file. `SIM_OUTPUT` stays the fast tier; `SIM_ARCHIVE` is new (on Roar
+  `/scratch/$USER/archive/sim`, a staging place: nothing is uploaded).
+  Three scripts are written once into `.sim/` of a simulation (a `man`
+  project with `.sim/README.md`; a `man` project without it gets none)
+  by `make project` (`.TemplateOnce()`, from `inst/template/once/`), and
+  [`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md)
+  flags a copy that differs (rule `sim-move`, class `decide`; the values
+  of `#SBATCH --mem` and `--time` of the job are the project’s own):
+  - `sim-move.sh [<output> <archive>]`, the mover (plain bash, no
+    image). For each block folder `block-*` with the file `DONE` and no
+    marker it writes the SHA-256 of each cell into `block-<n>.sha256`
+    (before any compression), packs the cells as `block-<n>.tar.gz` on
+    the node’s local disk, copies both to `.incoming/` of
+    `<SIM_ARCHIVE>/<project>/<study>/`, unpacks the copy and checks
+    every cell against the list, renames the `.tar.gz` and then the list
+    into place, and only then deletes the block’s folder. One run at a
+    time (`flock`); a failure leaves the block, and the next run tries
+    again; an archived block is never written again. It stops when
+    `SIM_OUTPUT` or `SIM_ARCHIVE` is not set, when they are the same
+    folder, or when one is inside the other. It prints one line and
+    writes `<work>/tmp/YYYY-MM-DD-sim-move-<project>.log`.
+  - `sim-move-job.sh`, its Slurm job: one CPU, after the array only
+    (`SIM_ARCHIVE=<folder> sbatch --dependency=afterany:<array job> sim-move-job.sh`,
+    from `.sim/`); no account in the file.
+  - `sim-split.sh split <file or folder>` cuts each `.tar.gz` over the
+    limit of an upload (`SIM_SPLIT_BYTES`, default 2,000,000,000: a
+    release asset stops at 2 GB) into `<name>.part-000`, … and writes
+    `<name>.parts.sha256` (each part, and the whole file);
+    `sim-split.sh join <name>.parts.sha256` checks each part, joins
+    them, and checks the whole file. Neither deletes a file.
+- The simulation style guide (`rProject-008-style-simulation.Rtex`,
+  `simulation.md`) has a section “Tiers and the archive”: the two
+  settings, `DONE`, the mover, resume against the checksum lists (never
+  the `.tar.gz` files), the file counts, the split, and “a study that is
+  not for a paper keeps its summaries only”. The AGENTS.md section of a
+  simulation says where output lives, and that an agent never deletes a
+  block or an archived file and never runs the mover on real output.
+- `rp test` runs the mover, its job, and the split on throwaway blocks
+  (`test_sim_move`, `test_sim_move_job`, `test_sim_split`).
+
+### Changed
+
+- The “Make targets” table of a project’s `AGENTS.md` lists only the
+  targets the project’s `Makefile` has
+  ([`AI()`](https://ijapesigan.github.io/rProject/reference/AI.md),
+  `.AITargets()`): a row of `inst/ai/agents.md` stays when its target
+  (the first word after `make` in its first cell) is a target of the
+  project’s own `Makefile`; when the project has none, of its type’s
+  template `Makefile`; when neither exists, every row stays. A `docker`,
+  `infra`, `cv`, `grant`, `organize`, or `lib` project no longer gets
+  the rows of `make test`, `make word`, `make wordpull`, and
+  `make linked`; a `review` project also loses `make lint`,
+  `make sizecheck`, `make spec`, `make log`, `make sharepull`,
+  `make dotfiles`, and `make conform`. The rows a manuscript adds
+  (`make latex`, `make pdf`, `make latexclean`) are filtered the same
+  way.
+
+- The `make all` row says what the type’s `all` runs when that is not
+  the full build: `docker` “project, lint, build, docs”; `infra`
+  “project, pkg, lint”; `cv` and `grant` “project, pkg, tinytex, lint,
+  bib, latex”; `organize` the same and “organize”; `review` “project,
+  review, reviewindex”. The types whose `all` is the full build keep
+  “build, docs, LaTeX, pkgdown, quarto, coverage”, so their `AGENTS.md`
+  does not change. Each project gets the new table at its next
+  `make project`. `.AITargetsRules()` reads the rules of a `Makefile`.
+
+- `.TemplateOnce()` takes the project’s type (`type`, default `NULL`;
+  the three scripts need type `man` and `.sim/README.md`), and every
+  `.sh` file it writes into `.sim/` is executable.
+
+- The block of the commit message that `make log` and `make fixup` write
+  opens with a named fence (```` ```text ````): the house lint
+  `md-fence` warned on line 7 of every log. The readers
+  (`.SendMessage()`, `.SendSubject()`, `.VerifyLogScope()`,
+  `.ConformLogFill()`) take a bare fence and a named one, so the logs
+  already written stay as they are; no script in `.setup/scripts/` reads
+  the block.
+
+- A file that
+  [`AI()`](https://ijapesigan.github.io/rProject/reference/AI.md) writes
+  (`AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`) is
+  listed under “Edited”, and sent, when the private repository has it
+  and it differs from the project’s (`.VerifyAI()`): the repository and
+  its Overleaf mirror no longer keep a stale copy (the `CLAUDE.md` of
+  `home-cluster`). One that the repository does not have stays
+  “generated, not sent”, and a missing local one is not a deletion. The
+  other generated files (`NAMESPACE`, `man/`, `README.md`, …) are
+  skipped as before. `make verify` names such a file under “Unlisted
+  changes” until it is sent.
+
+### Fixed
+
+- `make log` no longer lists, as new, the build files of a LaTeX
+  document of the project’s own (`doc/` of `home-cluster`: `.aux`,
+  `.fdb_latexmk`, `.fls`, `.log`, `.out`, `.toc`), and `make verify` no
+  longer names them under “Unlisted changes” (`.VerifyChanges()`,
+  `.VerifyByproducts()`, `.VerifyIgnored()`). The rule is narrow on
+  purpose: a file that is not in the private repository, has the
+  extension of a LaTeX by-product, lies next to the source of the same
+  name (`.tex`, `.Rtex`, `.ltx`), and is ignored by the project’s root
+  `.gitignore`. “Ignored” alone is not the rule: the `.gitignore` shapes
+  the public export, and the private folders and the results a project
+  holds back from the public repository are ignored and sent.
+- `make log` does not list `.setup/notes/claude.txt` in an `infra`
+  project, which never commits it. The other types send it at “wrap”, as
+  before.
+- `verify.sh` copies a file that an earlier pull left behind. The copy
+  step looked only at the commits the pull itself brought in
+  (`before..after` of `.verify`), so a push of the user that `.verify`
+  already had (pulled by a `verify.sh` older than the copy step, as in
+  `docker-005-ssm` and `docker-r2u` after their upgrade from 0.0.115, or
+  by a pull the project did not run) was never copied: no “O2G:” line,
+  `make log` listed the file as “Edited”, and a send would have removed
+  the user’s change. Now, pull or no pull, every pushed file is compared
+  with the project’s (one `git hash-object` process), and a file that
+  differs and whose copy here is an earlier version of the pushed file
+  (a blob among its last 200 commits) is behind, not changed here: it is
+  copied, logged (`behind <file> (<commit>)` in
+  `<work>/tmp/YYYY-MM-DD-verify.log`), its newest commit gets its row in
+  `index.md` when it is not a send, and the line says so
+  (`O2G: 0 commits, 1 file (1 behind an earlier push)`). Never by this
+  rule: a file whose copy matches no earlier version (changed here, as
+  before), a file deleted here, a file
+  [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
+  skips (the list of `.VerifyChanges()`: generated, local only, secret;
+  the library copies in `R/`, the knitted vignettes, the files of the
+  data manifest), a file make writes (`.setup/scripts/` but `project.R`,
+  `.github/`, the tier 2 files of rProject’s manifest where it is
+  found), and a file that the log of a pending push names (a version
+  restored on purpose: it is named in the “not copied, changed here too”
+  line). `rp test`: `test_verify_behind`, `test_verify_behind_changed`,
+  `test_verify_behind_skipped`.
+- `build-docs.sh` replaces an image in one step: the new image is copied
+  next to the old one under another name and then renamed. The staging
+  folder is on another file system, where the move was a copy, and a job
+  that started meanwhile could read half an image.
+
 ## rProject 0.0.143
 
 ### Added

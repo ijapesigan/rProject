@@ -9,7 +9,7 @@ on top of the global instructions installed by AIGlobal()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.143</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.148</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -105,6 +105,9 @@ otherwise <code>"package"</code>.</p>
 <p>Where the project lives (the private GitHub repository, the Overleaf
 project, and the public GitHub repository) comes from <code>.setup/repo/</code>,
 which <code><a href="Project.html">Project()</a></code> creates when it is missing.</p>
+<p>The "Make targets" table of <code>AGENTS.md</code> lists only the targets of the
+project's <code>Makefile</code> (when there is none, of its type's template
+<code>Makefile</code>), and its <code>make all</code> row says what <code>all</code> runs for the type.</p>
 <p>The user chooses the Apptainer image and runs <code>apptainer exec</code>;
 the instructions tell agents not to pick an image.</p>
     </div>
