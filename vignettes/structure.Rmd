@@ -293,6 +293,20 @@ knitr::kable(
    Every change set (one push) has a log in
    `.setup/logs/YYYY-MM-DD-<topic>.md` (`make log`),
    with the commit message and the files to send or delete.
+   Old records are packed, so that the private repository stays small:
+   `rp pack` (which `rp wrap` runs before its send) moves the logs and the
+   closed specs (`done`, `dropped`, `shelved`) dated more than 14 days ago,
+   and sent, into one archive a month,
+   `.setup/logs/archive/YYYY-MM.tar.gz` and
+   `.setup/ai/specs/archive/YYYY-MM.tar.gz`,
+   each folder with an `index.tsv` (file, month, sha256, bytes; a spec's status).
+   `.setup/logs/index.md`, an open or waiting spec, and a log with a pending
+   push or a `TODO` stay plain files.
+   `rp unpack <file>` prints a packed file.
+   A project may have a mirror, a second private repository that only
+   receives (`.setup/repo/private-mirror.md`: its address, or `none`):
+   `send.sh` pushes the sent commit there after a passing verify, and
+   `rp mirror` pushes what is missing (`--check` only reports).
 3. **Send.**
    Once the change set's checks pass (the user approved its spec or plan;
    there is no second approval), `bash .setup/scripts/send.sh <image> <topic>`

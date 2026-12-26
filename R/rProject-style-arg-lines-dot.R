@@ -11,7 +11,9 @@
     x = files,
     y = c(
       file.path("R", "RcppExports.R"),
-      file.path("tests", "testthat.R")
+      file.path("tests", "testthat.R"),
+      # locked copies of another library stay as the library has them
+      .StyleLocked(path = path)
     )
   )
   changed <- vapply(

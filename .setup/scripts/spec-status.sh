@@ -5,6 +5,8 @@
 # A waiting spec is stalled on CRAN, hardware, or the user: it is not open, and
 # needs a line `Waits for: <what>, since YYYY-MM-DD` in its first eight lines
 # (without it the spec is INVALID, and open).
+# Only the plain files count: a spec in archive/ (rp pack) was closed when it
+# was packed, and is read with rp unpack.
 # Usage: bash .setup/scripts/spec-status.sh [count|waiting]
 #   (none)   the open specs, then the counts
 #   count    the counts only

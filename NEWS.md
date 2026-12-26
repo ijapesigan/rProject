@@ -1,3 +1,35 @@
+# rProject 0.0.148
+
+## Fixed (found by the rollout trials)
+
+- `verify.sh` takes as template output only the files the project's type gets (the sets of the manifest): `.setup/readme/README.Rmd` of a package is the project's own file again, and is compared and copied.
+- `verify.sh` restores a file that a send made elsewhere added and the folder never had (`(<n> restored)`), and merges the rows of the pushed `.setup/logs/index.md` into the local one (`(<n> rows of index.md)`); a local row is never lost, and a file changed on both sides stays and is named.
+- `Log()` lists a file under "Delete" only when the last push recorded in the project's `index.md` had it; a file that is only in the private repository goes under "Only in the private repository (not sent; it keeps them)".
+- `Log()` does not list `.setup/notes/notes` where the private repository does not track it.
+- `Style()` (and so `make lint`) leaves the locked copies of another library as they are.
+
+# rProject 0.0.147
+
+## Mirror
+
+- A project may have a mirror: a second private repository that only receives (`.setup/repo/private-mirror.md`: its address, or `none`). `send.sh` pushes the sent commit there after a passing verify; a failed mirror push does not fail the send.
+- `rp mirror` pushes the head of the private repository to the mirror, or says that it is up to date; `rp mirror --check` only says whether it is behind.
+- rProject's own mirror is on Penn State's GitLab.
+
+## Fixed
+
+- `verify.sh` runs under the bash of macOS (3.2) again: no associative array.
+- Tests: on Windows, the executable bit of the simulation scripts is not checked, and the test of the ignored build files is skipped.
+
+# rProject 0.0.146
+
+## Records
+
+- `rp pack` packs the change-set logs and the closed specs (`done`, `dropped`, `shelved`) dated more than 14 days ago into one archive a month, `.setup/logs/archive/YYYY-MM.tar.gz` and `.setup/ai/specs/archive/YYYY-MM.tar.gz`, each folder with a sorted `index.tsv` (file, month, sha256, bytes; a spec's status), so that the private repository stays small enough for Overleaf's GitHub sync (rProject's mirror could not pull at 1,555 files and 6.6 MB of text). Only files that are sent and the same as `.verify` are packed; `index.md`, an open or waiting spec, and a log with a pending push or a `TODO` stay plain files. The same files give the same bytes; a file that is in an archive with other content is never replaced (the command stops and names it). `--dry-run`, `--days N`.
+- `rp unpack <file>` prints a packed log or spec.
+- `rp wrap` runs `rp pack` before its send and refreshes the log's file list (`make log UPDATE=TRUE`) when files were packed; not for `--fixup`; `RP_PACK=0` skips it.
+- rProject's own records: 120 logs and 143 specs are packed.
+
 # rProject 0.0.145
 
 ## Changed

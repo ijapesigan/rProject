@@ -9,6 +9,10 @@
 # whose OWNER file names the project), with their file counts: one the handoff
 # names (tmp/<name>) is kept, the others are the session's to remove. Nothing
 # is removed here.
+# Before the send it packs the old logs and the closed specs (rp pack; not for
+# a fix-up, whose list make log does not write) and, when it packed any,
+# refreshes the file list of the log (make log UPDATE=TRUE in the image), so
+# that the packing goes with this send. RP_PACK=0 skips it.
 # Usage, in the project: bash ../rProject/.verify/.setup/scripts/rp wrap <topic> [--fixup]
 #   (in rProject: bash .verify/.setup/scripts/rp wrap <topic>; a review, or
 #   a session with nothing to send: rp wrap)
@@ -140,6 +144,26 @@ fi
 
 mkdir -p "${work}/tmp"
 out="${work}/tmp/$(date +%F)-wrap-$(basename "${project}").log"
+
+# the old logs and the closed specs go into the monthly archives, with this
+# send: the removed files and the archives are in the log's list
+if [[ -z "${option}" && "${RP_PACK:-1}" != "0" ]]; then
+  status=0
+  packed="$(bash "$(dirname "${BASH_SOURCE[0]}")/rp-pack.sh" 2>&1)" || status=$?
+  packed="${packed##*$'\n'}"
+  # 3: a file differs from its packed copy, and nothing was packed; the send
+  # goes on without the packing
+  [[ ${status} -eq 0 || ${status} -eq 3 ]] || stop "${packed}; nothing was sent"
+  echo "${packed}"
+  if [[ ${status} -eq 0 && ! "${packed}" =~ ^pack:\ 0\ logs,\ 0\ specs\  ]]; then
+    binds=(-B "${HOME}/work:$(readlink -f "${HOME}/work")")
+    [[ ! -d /scratch/ibp5092 ]] || binds+=(-B /scratch/ibp5092)
+    apptainer exec "${binds[@]}" "${image}" make log TOPIC="${topic}" \
+      UPDATE=TRUE > "${out}" 2>&1 ||
+      stop "packed, but make log TOPIC=${topic} UPDATE=TRUE failed: run it," \
+        "then rp wrap again; log: ${out}"
+  fi
+fi
 before="$(git -C .verify rev-parse HEAD)"
 if ! bash .setup/scripts/send.sh "${image}" "${topic}" ${option:+"${option}"} \
   > "${out}" 2>&1; then

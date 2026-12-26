@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Tests of rp start, rp papers, rp wrap, rp conform-all, rp tmp-clean, rp data, rp sif-pin, rp audit,
-# the copy of a file behind an earlier push (verify.sh),
+# rp pack and rp unpack, rp mirror and the mirror step of send.sh,
+# the copy of a file behind an earlier push, the files of a type, the restore of a missing file,
+# and the merge of index.md (verify.sh),
 # free_files_check, the cleanup of build-rproject.sh, the in-use check of build-docs.sh,
 # the mover and the split of a simulation (sim-move.sh, sim-move-job.sh, sim-split.sh)
 # (with the image block, the job block, and CLEAN_DATA=1 of .sim/make.sh), and release-run.sh on throwaway projects with local
@@ -229,6 +231,170 @@ test_verify_behind_skipped() {
   [[ "$(cat .setup/scripts/send.sh)" == "${mine}" ]] || fail "a script was copied"
   [[ ! -e R/a.R && ! -e R/b.R ]] || fail "a file deleted here was restored"
 }
+# a file behind an earlier push that is template output for the type docker
+# only (the set column of rProject's manifest); $1: the type of the project
+readme_push() {
+  printf 'project <- "manFoo"\ntype <- "%s"\n' "$1" > .setup/scripts/project.R
+  export RPROJECT="${work}/rProject"
+  (
+    cd "${base}/first"
+    mkdir -p .setup/readme
+    echo "old" > .setup/readme/README.Rmd
+    git add --all
+    git commit -q -m "Before"
+    echo "new" > .setup/readme/README.Rmd
+    git add --all
+    git commit -q -m "Update on Overleaf"
+    git push -q "${remote}/manFoo.git" HEAD:refs/heads/main
+  )
+  mkdir -p .setup/readme
+  echo "old" > .setup/readme/README.Rmd
+  git clone -q "${remote}/manFoo.git" .verify
+}
+# README.Rmd is the user's own source in a package: copied like any file
+test_verify_type_package() {
+  local out
+  readme_push cran
+  out="$(bash .setup/scripts/verify.sh)"
+  has "${out}" "O2G: 0 commits, 1 file (1 behind an earlier push)"
+  [[ "$(cat .setup/readme/README.Rmd)" == "new" ]] ||
+    fail "the README.Rmd of a package was not copied"
+  has "$(cat "${work}/tmp/"*-verify.log)" "behind .setup/readme/README.Rmd ("
+}
+# README.Rmd is template output in a docker project: make writes it, so it is
+# left; a type that is not known takes every row of the manifest, as before
+test_verify_type_docker() {
+  local out
+  readme_push docker
+  out="$(bash .setup/scripts/verify.sh)"
+  hasnt "${out}" "O2G"
+  [[ "$(cat .setup/readme/README.Rmd)" == "old" ]] ||
+    fail "the README.Rmd of a docker project was copied"
+  printf 'project <- "manFoo"\ntype <- "other"\n' > .setup/scripts/project.R
+  out="$(bash .setup/scripts/verify.sh)"
+  hasnt "${out}" "O2G"
+  [[ "$(cat .setup/readme/README.Rmd)" == "old" ]] ||
+    fail "README.Rmd was copied for a type that is not known"
+}
+# a push of the user (a new file), then two sends made on another machine
+# (each with its log, its row in index.md, and a new file; the second fills
+# in the row of the first and changes R/a.R)
+sends_elsewhere() {
+  (
+    cd "${base}/first"
+    row() {
+      awk -v row="$1" '{ print } /^\|---/ { print row }' .setup/logs/index.md > index.tmp
+      mv index.tmp .setup/logs/index.md
+    }
+    echo "u <- 1" > R/e.R
+    git add --all
+    git commit -q -m "Update on Overleaf"
+    echo "z <- 1" > R/c.R
+    printf '# log\n\n- R/c.R\n' > .setup/logs/2026-01-03-there.md
+    row "| 2026-01-03 | (pending) | 2026-01-03-there.md | sent there | |"
+    git add --all
+    git commit -q -m "sent there" -m "Log: .setup/logs/2026-01-03-there.md"
+    echo "w <- 1" > R/d.R
+    echo "x <- 9" > R/a.R
+    printf '# log\n\n- R/a.R\n- R/d.R\n' > .setup/logs/2026-01-04-again.md
+    sed -i "s/| (pending) \(.*\)| |$/| $(git rev-parse --short=7 HEAD) \1| checked |/" \
+      .setup/logs/index.md
+    row "| 2026-01-04 | (pending) | 2026-01-04-again.md | sent again | |"
+    git add --all
+    git commit -q -m "sent again" -m "Log: .setup/logs/2026-01-04-again.md"
+    git push -q "${remote}/manFoo.git" HEAD:refs/heads/main
+  )
+}
+# the folder is behind sends made elsewhere, and .verify is not: the files
+# the sends added are restored, once; a file a commit that is not a send
+# added, and a restored file that is deleted here afterwards, are not
+test_verify_restore() {
+  local out
+  sends_elsewhere
+  git clone -q "${remote}/manFoo.git" .verify
+  out="$(bash .setup/scripts/verify.sh)"
+  has "${out}" "O2G: 0 commits, 6 files (2 behind an earlier push, 4 restored)"
+  hasnt "${out}" "not copied"
+  [[ "$(cat R/c.R)" == "z <- 1" && "$(cat R/d.R)" == "w <- 1" ]] ||
+    fail "the files of the sends were not restored"
+  [[ -f .setup/logs/2026-01-03-there.md && -f .setup/logs/2026-01-04-again.md ]] ||
+    fail "the logs of the sends were not restored"
+  [[ "$(cat R/a.R)" == "x <- 9" ]] || fail "the file behind was not copied"
+  [[ ! -e R/e.R ]] || fail "a file that no send added was restored"
+  cmp -s .setup/logs/index.md .verify/.setup/logs/index.md ||
+    fail "index.md behind is not the pushed one"
+  has "$(cat "${work}/tmp/"*-verify.log)" "restored R/c.R ("
+  hasnt "$(bash .setup/scripts/verify.sh)" "O2G"
+  rm R/c.R R/d.R
+  hasnt "$(bash .setup/scripts/verify.sh)" "O2G"
+  [[ ! -e R/c.R && ! -e R/d.R ]] || fail "a file deleted here was restored"
+}
+# the same with work of its own in the folder: a file changed here stays, a
+# missing file that the log of a pending push names is not restored, and the
+# rows of the sends are merged into index.md under the pending row
+test_verify_restore_changed() {
+  local out rows
+  change
+  echo "- R/d.R" >> .setup/logs/2026-01-02-topic.md
+  sends_elsewhere
+  git clone -q "${remote}/manFoo.git" .verify
+  out="$(bash .setup/scripts/verify.sh)"
+  has "${out}" "O2G: 0 commits, 3 files (3 restored, 2 rows of index.md)"
+  [[ "$(cat R/a.R)" == "x <- 2" ]] || fail "a file changed here was replaced"
+  [[ "$(cat R/c.R)" == "z <- 1" ]] || fail "the file of a send was not restored"
+  [[ ! -e R/d.R ]] || fail "a file that a pending log names was restored"
+  rows="$(cat .setup/logs/index.md)"
+  has "${rows}" "| 2026-01-02 | (pending) | 2026-01-02-topic.md | a change | |"
+  has "${rows}" "| 2026-01-03-there.md | sent there | checked |"
+  has "${rows}" "| 2026-01-04-again.md | sent again | pulled (a send from elsewhere) |"
+  [[ "$(grep -c '(pending)' <<< "${rows}")" == "1" ]] ||
+    fail "a row pending elsewhere is pending here"
+  [[ "$(wc -l <<< "${rows}")" == "5" ]] || fail "index.md has not 5 lines: ${rows}"
+  hasnt "$(bash .setup/scripts/verify.sh)" "O2G"
+  [[ "$(cat .setup/logs/index.md)" == "${rows}" ]] || fail "index.md changed again"
+}
+# a pull brings the sends in: index.md, changed here too, is merged and not
+# named (the pending row stays, the pushed rows keep their order); a file
+# changed on both sides stays and is named
+test_verify_index_merge() {
+  local out rows
+  bash .setup/scripts/verify.sh > /dev/null
+  change
+  sends_elsewhere
+  out="$(bash .setup/scripts/verify.sh)"
+  has "${out}" "O2G: 3 commits, 5 files (2 rows of index.md)"
+  has "${out}" "O2G: not copied, changed here too (a send overwrites): R/a.R"
+  hasnt "${out}" ".setup/logs/index.md"
+  [[ "$(cat R/a.R)" == "x <- 2" ]] || fail "a file changed on both sides was replaced"
+  [[ "$(cat R/c.R)" == "z <- 1" && "$(cat R/d.R)" == "w <- 1" && -f R/e.R ]] ||
+    fail "the new files were not copied"
+  rows="$(cat .setup/logs/index.md)"
+  has "${rows}" "| 2026-01-02 | (pending) | 2026-01-02-topic.md | a change | |"
+  has "${rows}" "| - | Update on Overleaf | pulled (not a send) |"
+  [[ "$(grep -c '(pending)' <<< "${rows}")" == "1" ]] ||
+    fail "a row pending elsewhere is pending here"
+  [[ "$(grep -n 'sent again' <<< "${rows}" | cut -d: -f1)" -lt \
+  "$(grep -n 'sent there' <<< "${rows}" | cut -d: -f1)" ]] ||
+    fail "the merged rows are not newest first: ${rows}"
+  hasnt "$(bash .setup/scripts/verify.sh)" "O2G"
+  # the next send made elsewhere has the row with its result: it replaces the
+  # row written here for that commit, and nothing else changes
+  (
+    cd "${base}/first"
+    sed -i "s/| (pending) \(.*\)| |$/| $(git rev-parse --short=7 HEAD) \1| checked |/" \
+      .setup/logs/index.md
+    git add --all
+    git commit -q -m "records" -m "Log: .setup/logs/2026-01-04-again.md"
+    git push -q "${remote}/manFoo.git" HEAD:refs/heads/main
+  )
+  out="$(bash .setup/scripts/verify.sh)"
+  has "${out}" "O2G: 1 commit, 0 files"
+  hasnt "${out}" "not copied"
+  rows="$(cat .setup/logs/index.md)"
+  has "${rows}" "| 2026-01-04-again.md | sent again | checked |"
+  hasnt "${rows}" "a send from elsewhere"
+  has "${rows}" "| 2026-01-02 | (pending) | 2026-01-02-topic.md | a change | |"
+}
 # the status words: waiting is not open, and needs its "Waits for" line
 test_spec_status() {
   local out dir="${work}/rProject/.setup/ai/specs"
@@ -254,6 +420,212 @@ test_spec_status() {
   hasnt "${out}" "a.md"
   [[ "$(bash "${work}/rProject/.setup/scripts/spec-status.sh" count)" == "specs open: 4; waiting: 1" ]] ||
     fail "count"
+}
+# old records for rp pack, sent: three closed specs (two months), an open and
+# a waiting one, a new one, a file with no date; a log, one with a pending
+# push, one with a TODO, a new one
+pack_records() {
+  local name
+  spec() {
+    printf '# Spec\n\nDate: %s. Status: %s\n\n%s\n' "${1:0:10}" "$2" "$1" \
+      > ".setup/ai/specs/$1.md"
+  }
+  log() {
+    printf '# log\n\n| Commit | Date | Result |\n|---|---|---|\n| %s | | |\n\n%s\n' \
+      "$2" "${3:-$1}" > ".setup/logs/$1.md"
+  }
+  bash .setup/scripts/verify.sh > /dev/null
+  mkdir -p .setup/ai/specs
+  spec 2025-11-01-a "done"
+  spec 2025-11-02-b dropped
+  spec 2025-12-01-c shelved
+  spec 2025-11-03-open approved
+  spec 2025-11-04-wait waiting
+  spec 2025-11-08-edited "done"
+  spec 2026-01-01-new "done"
+  echo "# Plan" > .setup/ai/specs/plan.md
+  log 2025-11-01-a abc1234
+  log 2025-11-05-pending "(pending)"
+  log 2025-11-06-todo abc1234 "- TODO"
+  log 2026-01-01-new abc1234
+  for name in .setup/ai/specs/*.md .setup/logs/20*.md; do
+    mkdir -p ".verify/$(dirname "${name}")"
+    cp "${name}" ".verify/${name}"
+  done
+  git -C .verify add --all --force
+  git -C .verify commit -q -m "old records"
+  git -C .verify push -q origin HEAD:refs/heads/main
+}
+# rp pack: the closed specs and the finished logs before the cut-off go into
+# one archive a month, with an index; an open spec, a pending log, a log with
+# a TODO, and a file that is not sent or differs from .verify stay; --dry-run
+# changes nothing; the same files give the same bytes; a month gets a member
+# more; a file with other content than its packed copy stops the command; rp
+# unpack prints a packed file
+test_pack() {
+  local out sum status specs=".setup/ai/specs" logs=".setup/logs"
+  pack_records
+  # not sent, and changed since the send
+  log 2025-11-07-unsent abc1234
+  echo "edited" >> "${specs}/2025-11-08-edited.md"
+  out="$(RP_TODAY=2026-01-10 rp pack --dry-run)"
+  has "${out}" "pack: would pack 1 logs, 3 specs into 3 archives; 6 kept (open or pending); 0.00 MB freed"
+  [[ ! -e "${specs}/archive" && ! -e "${logs}/archive" && -f "${specs}/2025-11-01-a.md" ]] ||
+    fail "--dry-run changed the project"
+  out="$(RP_TODAY=2026-01-10 rp pack)"
+  has "${out}" "pack: 1 logs, 3 specs into 3 archives; 6 kept (open or pending); 0.00 MB freed"
+  has "${out}" "details: ${work}/tmp/2026-01-10-pack-manFoo.log"
+  has "$(cat "${work}/tmp/2026-01-10-pack-manFoo.log")" \
+    "keep ${specs}/2025-11-08-edited.md: not sent (differs from .verify)"
+  has "$(cat "${work}/tmp/2026-01-10-pack-manFoo.log")" \
+    "keep ${logs}/2025-11-07-unsent.md: not sent (.verify does not track it)"
+  # shellcheck disable=SC2012
+  [[ "$(ls "${specs}" | tr '\n' ' ')" == "2025-11-03-open.md 2025-11-04-wait.md 2025-11-08-edited.md 2026-01-01-new.md archive plan.md " ]] ||
+    fail "specs: $(ls "${specs}")"
+  # shellcheck disable=SC2012
+  [[ "$(ls "${logs}" | tr '\n' ' ')" == "2025-11-05-pending.md 2025-11-06-todo.md 2025-11-07-unsent.md 2026-01-01-new.md archive index.md " ]] ||
+    fail "logs: $(ls "${logs}")"
+  # shellcheck disable=SC2012
+  [[ "$(ls "${specs}/archive" | tr '\n' ' ')" == "2025-11.tar.gz 2025-12.tar.gz index.tsv " ]] ||
+    fail "archives: $(ls "${specs}/archive")"
+  [[ "$(tar -tzf "${specs}/archive/2025-11.tar.gz" | tr '\n' ' ')" == "2025-11-01-a.md 2025-11-02-b.md " ]] ||
+    fail "members: $(tar -tzf "${specs}/archive/2025-11.tar.gz")"
+  has "$(cat "${specs}/archive/index.tsv")" "$(printf 'file\tmonth\tsha256\tbytes\tstatus')"
+  has "$(cat "${specs}/archive/index.tsv")" "$(printf '2025-11-02-b.md\t2025-11\t%s\t56\tdropped' \
+    "$(sha256sum < ".verify/${specs}/2025-11-02-b.md" | cut -d ' ' -f 1)")"
+  has "$(cat "${logs}/archive/index.tsv")" "$(printf '2025-11-01-a.md\t2025-11\t')"
+  # rp unpack: a packed file, byte for byte; a name of a log and a spec
+  rp unpack 2025-12-01-c.md | cmp -s - ".verify/${specs}/2025-12-01-c.md" ||
+    fail "unpack differs"
+  rp unpack "${logs}/2025-11-01-a.md" | cmp -s - ".verify/${logs}/2025-11-01-a.md" ||
+    fail "unpack of a log differs"
+  rp pack --show specs/2025-11-01-a.md | cmp -s - ".verify/${specs}/2025-11-01-a.md" ||
+    fail "--show differs"
+  has "$(rp unpack plan.md)" "# Plan"
+  out="$(rp unpack 2025-11-01-a.md 2>&1)" && fail "unpack chose between a log and a spec"
+  has "${out}" "is a log and a spec"
+  out="$(rp unpack none.md 2>&1)" && fail "unpack printed a file that is not there"
+  has "${out}" "no none.md"
+  # nothing more to pack, and the archives stay as they are
+  sum="$(cat "${specs}"/archive/* "${logs}"/archive/* | sha256sum)"
+  out="$(RP_TODAY=2026-01-10 rp pack)"
+  has "${out}" "pack: 0 logs, 0 specs into 0 archives; 6 kept"
+  [[ "$(cat "${specs}"/archive/* "${logs}"/archive/* | sha256sum)" == "${sum}" ]] ||
+    fail "a run with nothing to pack changed an archive"
+  # the same files, packed again from nothing: the same bytes
+  rm -r "${specs}/archive" "${logs}/archive"
+  cp ".verify/${specs}"/2025-11-0[12]-*.md ".verify/${specs}/2025-12-01-c.md" "${specs}/"
+  cp ".verify/${logs}/2025-11-01-a.md" "${logs}/"
+  touch "${specs}/2025-11-01-a.md"
+  RP_TODAY=2026-01-10 rp pack > /dev/null
+  [[ "$(cat "${specs}"/archive/* "${logs}"/archive/* | sha256sum)" == "${sum}" ]] ||
+    fail "the same files gave other bytes"
+  # --days: an earlier cut-off
+  cp ".verify/${logs}/2025-11-01-a.md" "${logs}/"
+  has "$(RP_TODAY=2026-01-10 rp pack --days 400)" "pack: 0 logs, 0 specs into 0 archives; 0 kept"
+  # the same content as the packed copy: only the plain file goes
+  RP_TODAY=2026-01-10 rp pack > /dev/null
+  [[ ! -e "${logs}/2025-11-01-a.md" ]] || fail "a packed file stayed"
+  [[ "$(cat "${specs}"/archive/* "${logs}"/archive/* | sha256sum)" == "${sum}" ]] ||
+    fail "a file that was packed already changed an archive"
+  # a spec that is closed later joins its month
+  sed -i '3s/approved/done/' "${specs}/2025-11-03-open.md"
+  cp "${specs}/2025-11-03-open.md" ".verify/${specs}/"
+  git -C .verify commit -q -a -m "closed"
+  out="$(RP_TODAY=2026-01-10 rp pack)"
+  has "${out}" "pack: 0 logs, 1 specs into 1 archives; 5 kept"
+  [[ "$(tar -tzf "${specs}/archive/2025-11.tar.gz" | tr '\n' ' ')" == "2025-11-01-a.md 2025-11-02-b.md 2025-11-03-open.md " ]] ||
+    fail "members: $(tar -tzf "${specs}/archive/2025-11.tar.gz")"
+  rp unpack specs/2025-11-01-a.md | cmp -s - ".verify/${specs}/2025-11-01-a.md" ||
+    fail "an old member changed"
+  [[ "$(wc -l < "${specs}/archive/index.tsv")" == "5" ]] || fail "index rows"
+  # other content than the packed copy: stops, and changes nothing
+  sum="$(cat "${specs}"/archive/* | sha256sum)"
+  spec 2025-11-02-b "done"
+  spec 2025-11-09-late "done"
+  cp "${specs}/2025-11-02-b.md" "${specs}/2025-11-09-late.md" ".verify/${specs}/"
+  git -C .verify add --all --force
+  git -C .verify commit -q -m "another b"
+  status=0
+  out="$(RP_TODAY=2026-01-10 rp pack 2>&1)" || status=$?
+  [[ ${status} -eq 3 ]] || fail "pack replaced a packed file, or its status is ${status}"
+  has "${out}" "${specs}/2025-11-02-b.md is in archive/2025-11.tar.gz with other content"
+  [[ -f "${specs}/2025-11-02-b.md" && -f "${specs}/2025-11-09-late.md" ]] ||
+    fail "a file was removed"
+  [[ "$(cat "${specs}"/archive/* | sha256sum)" == "${sum}" ]] ||
+    fail "the stop changed an archive"
+  [[ -z "$(find "${TMPDIR}" -mindepth 1 -maxdepth 1)" ]] ||
+    fail "files left in ${TMPDIR}: $(ls -A "${TMPDIR}")"
+  # no clone, no pack
+  rm -rf .verify
+  out="$(rp pack 2>&1)" && fail "pack ran without .verify"
+  has "${out}" "no .verify"
+}
+# rp wrap packs before its send, refreshes the list of the log, and sends the
+# archives and the deletions; a fix-up and RP_PACK=0 do not pack
+test_wrap_pack() {
+  local out
+  pack_records
+  cat > "${base}/bin/apptainer" <<'STUB'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+while [[ "$1" != "make" ]]; do shift; done
+log="$(ls .setup/logs/*-topic.md)"
+if [[ "$2" == "log" ]]; then
+  # like make log UPDATE=TRUE: the new files, and those that are gone
+  ls .setup/logs/archive/* .setup/ai/specs/archive/* | sed 's/^/- /' >> "${log}"
+  git -C .verify ls-files .setup | while read -r f; do
+    [[ -e "${f}" ]] || echo "- Delete: ${f}"
+  done >> "${log}"
+elif [[ "$2" == "send" ]]; then
+  sed -n 's/^- \(\.setup.*\|R\/.*\)$/\1/p' "${log}" | while read -r f; do
+    mkdir -p ".verify/$(dirname "${f}")"
+    cp "${f}" ".verify/${f}"
+  done
+  sed -n 's/^- Delete: //p' "${log}" | while read -r f; do
+    rm -f ".verify/${f}"
+  done
+  git -C .verify add --all --force
+  git -C .verify commit -q -m "a change"
+else
+  sha="$(git -C .verify rev-parse --short=7 HEAD)"
+  sed -i "s/| (pending) \(.*\)| |$/| ${sha} \1| Verify(): all checks pass |/" \
+    .setup/logs/index.md
+fi
+STUB
+  change
+  out="$(RP_PACK=0 RP_TODAY=2026-01-10 rp wrap topic 2>&1)"
+  hasnt "${out}" "pack:"
+  [[ -f .setup/ai/specs/2025-11-01-a.md ]] || fail "RP_PACK=0 packed"
+  echo "x <- 3" > R/a.R
+  echo "- third task" >> .setup/ai/handoff.md
+  echo "| 2026-01-02 | (pending) | 2026-01-02-topic.md | more | |" \
+    >> .setup/logs/index.md
+  out="$(RP_TODAY=2026-01-10 rp wrap topic 2>&1)"
+  has "${out}" "pack: 1 logs, 4 specs into 3 archives; 4 kept (open or pending)"
+  has "${out}" "sent: "
+  has "${out}" "verify: Verify(): all checks pass"
+  [[ -f .verify/.setup/ai/specs/archive/2025-11.tar.gz &&
+    -f .verify/.setup/logs/archive/index.tsv ]] || fail "the archives were not sent"
+  [[ ! -e .verify/.setup/ai/specs/2025-11-01-a.md &&
+    ! -e .verify/.setup/logs/2025-11-01-a.md ]] || fail "a packed file is still in .verify"
+  [[ -f .verify/.setup/ai/specs/2025-11-03-open.md ]] || fail "an open spec was removed"
+  [[ "$(commits)" == "4" ]] || fail "not pushed: $(commits)"
+  # a file with other content than its packed copy: named, and the send goes on
+  spec 2025-11-01-a "done"
+  echo "other" >> .setup/ai/specs/2025-11-01-a.md
+  cp .setup/ai/specs/2025-11-01-a.md .verify/.setup/ai/specs/
+  git -C .verify add --all --force
+  git -C .verify commit -q -m "a again"
+  git -C .verify push -q origin HEAD:refs/heads/main
+  echo "x <- 4" > R/a.R
+  echo "- fourth task" >> .setup/ai/handoff.md
+  echo "| 2026-01-02 | (pending) | 2026-01-02-topic.md | more | |" \
+    >> .setup/logs/index.md
+  out="$(RP_TODAY=2026-01-10 rp wrap topic 2>&1)"
+  has "${out}" "2025-11-01-a.md is in archive/2025-11.tar.gz with other content"
+  has "${out}" "sent: "
+  [[ -f .setup/ai/specs/2025-11-01-a.md ]] || fail "the file was removed"
 }
 test_conform_all() {
   local out
@@ -583,6 +955,42 @@ codex resume abc" ]] || fail "claude.txt: $(cat .setup/notes/claude.txt)"
   has "${out}" "claude.txt stays local: the private repository does not track it"
   hasnt "${out}" "a later send"
   [[ ! -e .verify/.setup/notes/claude.txt ]] || fail "claude.txt was sent"
+}
+# the mirror (.setup/repo/private-mirror.md): send.sh pushes the sent commit
+# there after the verify; rp mirror says where it is and pushes what is missing
+test_mirror() {
+  local out mirror="${base}/mirror/manFoo.git"
+  bash .setup/scripts/verify.sh > /dev/null
+  has "$(rp mirror)" "mirror: manFoo: no mirror (.setup/repo/private-mirror.md)"
+  echo "none" > .setup/repo/private-mirror.md
+  has "$(rp mirror)" "mirror: manFoo: no mirror"
+  # the first push creates it (a bare stand-in here)
+  git init -q --bare "${mirror}"
+  echo "${mirror}" > .setup/repo/private-mirror.md
+  has "$(rp mirror --check)" "mirror: manFoo: behind ( there, "
+  [[ -z "$(git --git-dir="${mirror}" for-each-ref)" ]] || fail "--check pushed"
+  has "$(rp mirror)" "mirror: manFoo: pushed "
+  has "$(rp mirror)" "mirror: manFoo: up to date at "
+  # a send reaches the mirror too
+  change
+  out="$(bash .setup/scripts/send.sh "${work}/sif/docs.sif" topic 2>&1)"
+  has "${out}" "send.sh: mirror at "
+  [[ "$(commits)" == "2" ]] || fail "not pushed"
+  [[ "$(git --git-dir="${mirror}" rev-parse main)" == \
+  "$(git --git-dir="${remote}/manFoo.git" rev-parse main)" ]] ||
+    fail "the mirror is not at the sent commit"
+  # a mirror that cannot be reached does not fail the send; rp mirror stops
+  echo "${base}/mirror/none.git" > .setup/repo/private-mirror.md
+  echo "x <- 3" > R/a.R
+  echo "| 2026-01-03 | (pending) | 2026-01-02-topic.md | again | |" \
+    >> .setup/logs/index.md
+  out="$(bash .setup/scripts/send.sh "${work}/sif/docs.sif" topic 2>&1)"
+  has "${out}" "send.sh: mirror NOT pushed"
+  [[ "$(commits)" == "3" ]] || fail "the send failed with the mirror"
+  out="$(rp mirror 2>&1)" && fail "rp mirror passed without a mirror"
+  has "${out}" "STOPPED: the push to"
+  out="$(rp mirror a b 2>&1)" && fail "rp mirror took two arguments"
+  has "${out}" "usage: rp mirror"
 }
 # the private repository tracks claude.txt: it is sent when the log lists it,
 # and otherwise goes with a later send
