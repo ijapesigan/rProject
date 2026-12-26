@@ -98,13 +98,16 @@ lapply(
             object = readLines(con = file.path(root, ".sim", file)),
             expected = readLines(con = file.path(template, "once", file))
           )
-          testthat::expect_equal(
-            object = unname(obj = file.access(
-              names = file.path(root, ".sim", file),
-              mode = 1L
-            )),
-            expected = 0L
-          )
+          # Windows has no executable bit
+          if (.Platform$OS.type == "unix") {
+            testthat::expect_equal(
+              object = unname(obj = file.access(
+                names = file.path(root, ".sim", file),
+                mode = 1L
+              )),
+              expected = 0L
+            )
+          }
         }
         # a project's own copy stays
         writeLines(text = "# own", con = file.path(root, ".sim", files[1]))

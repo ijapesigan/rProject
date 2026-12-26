@@ -34,12 +34,41 @@ lapply(
     write(root = private, file = fit, text = "fit")
     write(root = private, file = file.path(stage, "old.csv"), text = "1")
     write(root = private, file = ".setup/data-raw/raw.csv", text = "1")
-    system2(
-      command = "git",
-      args = c("-C", shQuote(string = private), "init", "-q"),
-      stdout = FALSE,
-      stderr = FALSE
+    git <- function(...) {
+      system2(
+        command = "git",
+        args = c(
+          "-C", shQuote(string = private),
+          "-c", "user.name=t", "-c", "user.email=t@t", ...
+        ),
+        stdout = TRUE,
+        stderr = FALSE
+      )
+    }
+    git("init", "-q")
+    git("add", "--all")
+    git("commit", "-q", "-m", "first")
+    # the index of the project records that push
+    write(
+      root = path,
+      file = ".setup/logs/index.md",
+      text = c(
+        "# Log index",
+        "",
+        "| Date | Commit | Log | Summary | Verified |",
+        "|---|---|---|---|---|",
+        paste0(
+          "| 2026-01-01 | ",
+          git("rev-parse", "--short", "HEAD"),
+          " | 2026-01-01-first.md | First | ok |"
+        )
+      )
     )
+    # pushed later from another machine, or added in Overleaf: never here
+    write(root = private, file = "R/later.R", text = "Later <- function() 1")
+    write(root = private, file = "doc/mine.tex", text = "the user's")
+    git("add", "--all")
+    git("commit", "-q", "-m", "second")
     # locally foo.R changed and bar.R is new
     write(root = path, file = "R/foo.R", text = "Foo <- function() 2")
     write(root = path, file = "R/old.R", text = "Old <- function() 1")
@@ -131,6 +160,45 @@ lapply(
           object = section$file[section$action == "delete"],
           expected = c("R/gone.R", file.path(stage, "gone.R"))
         )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "does not delete a file only the repository has"),
+      code = {
+        only <- c("R/later.R", "doc/mine.tex")
+        testthat::expect_false(object = any(only %in% section$file))
+        heading <- grep(
+          pattern = "^### Only in the private repository \\(not sent",
+          x = lines
+        )
+        testthat::expect_length(object = heading, n = 1L)
+        testthat::expect_true(object = all(paste("-", only) %in% lines))
+        testthat::expect_lt(
+          object = heading,
+          expected = max(which(x = lines == "### Delete"))
+        )
+        # without a recorded push, nothing is known to be deleted here
+        index <- file.path(path, ".setup", "logs", "index.md")
+        kept <- readLines(con = index)
+        writeLines(text = kept[1:4], con = index)
+        none <- .LogSection(path = path, private = private, log = log)
+        testthat::expect_equal(
+          object = none[which(x = none == "### Delete") + 1L],
+          expected = "- (none)"
+        )
+        testthat::expect_true(object = "- R/gone.R" %in% none)
+        # one that the log confirms under "Delete" stays there
+        confirmed <- .LogSection(
+          path = path,
+          private = private,
+          log = log,
+          confirmed = "R/later.R"
+        )
+        testthat::expect_gt(
+          object = which(x = confirmed == "- R/later.R"),
+          expected = which(x = confirmed == "### Delete")
+        )
+        writeLines(text = kept, con = index)
       }
     )
     testthat::test_that(

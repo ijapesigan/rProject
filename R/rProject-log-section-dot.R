@@ -8,6 +8,7 @@
   )
   delete <- character(length = 0)
   missing_here <- character(length = 0)
+  repo_only <- character(length = 0)
   if (is.null(x = private)) {
     new <- "TODO"
     edited <- "TODO"
@@ -38,6 +39,17 @@
       y = confirmed
     )
     delete <- setdiff(x = delete, y = missing_here)
+    # a deletion needs evidence that the file was deleted here: it was in
+    # the last push that this project's index records (.LogBase()) and is
+    # missing here. A file that is only in the private repository (a later
+    # push from another machine, a file the user added in Overleaf), and
+    # every file when no push is recorded, is named apart and never
+    # deleted by the send, but those the log already confirms under "Delete"
+    repo_only <- setdiff(
+      x = setdiff(x = delete, y = .LogBase(path = path, private = private)),
+      y = confirmed
+    )
+    delete <- setdiff(x = delete, y = repo_only)
     .LogSize(path = path, files = c(new, edited))
   }
   bullets <- function(x) {
@@ -77,11 +89,24 @@
         ""
       )
     },
+    if (length(x = repo_only) > 0L) {
+      c(
+        "### Only in the private repository (not sent; it keeps them)",
+        paste(
+          "Not in the last push that this project's index records: pushed",
+          "from another machine or added in Overleaf, not deleted here.",
+          "Copy each one here (or pull). To delete one from the private",
+          "repository, move its line under \"Delete\"."
+        ),
+        .LogItem(x = repo_only),
+        ""
+      )
+    },
     "### Delete",
     if (length(x = delete) > 0L) {
       paste(
-        "In the private repository but not here. The send deletes each one,",
-        "unless it was added in Overleaf (then copy it here instead)."
+        "In the last push that this project's index records but not here.",
+        "The send deletes each one."
       )
     },
     bullets(delete),

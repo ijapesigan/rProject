@@ -4,6 +4,8 @@ lapply(
   FUN = function(i,
                  text) {
     testthat::skip_if(condition = Sys.which(names = "git") == "")
+    # git check-ignore on the paths of a Unix project
+    testthat::skip_on_os(os = "windows")
     write <- function(root, file, text = "x") {
       dir.create(
         path = dirname(path = file.path(root, file)),
@@ -98,6 +100,41 @@ lapply(
           object = unname(obj = out["doc/d.aux"]),
           expected = "missing locally"
         )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, ".setup/notes/notes is listed only where tracked"),
+      code = {
+        changes <- function() {
+          .VerifyChanges(path = path, private = private)
+        }
+        # a scratch file that the private repository does not have
+        write(root = path, file = ".setup/notes/notes", text = "scratch")
+        write(root = path, file = ".setup/notes/kept.md", text = "a note")
+        testthat::expect_false(
+          object = ".setup/notes/notes" %in% names(x = changes())
+        )
+        # the other notes are files of the change set
+        testthat::expect_equal(
+          object = unname(obj = changes()[".setup/notes/kept.md"]),
+          expected = "missing in the private repository"
+        )
+        # in the private repository: compared as any other file
+        write(root = private, file = ".setup/notes/notes", text = "old")
+        testthat::expect_equal(
+          object = unname(obj = changes()[".setup/notes/notes"]),
+          expected = "different"
+        )
+        unlink(x = file.path(private, ".setup", "notes"), recursive = TRUE)
+        # a folder of scratch files
+        unlink(x = file.path(path, ".setup", "notes", "notes"))
+        write(root = path, file = ".setup/notes/notes/a.txt", text = "scratch")
+        testthat::expect_false(
+          object = any(
+            grepl(pattern = "^\\.setup/notes/notes", x = names(x = changes()))
+          )
+        )
+        unlink(x = file.path(path, ".setup", "notes"), recursive = TRUE)
       }
     )
     testthat::test_that(

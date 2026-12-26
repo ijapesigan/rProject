@@ -21,6 +21,8 @@ maintains (aims, data, notation, co-authors, open issues).
   `vignettes/structure.Rmd`, `NEWS.md`, and `.setup/ai/specs/` only when a task touches structure.
   Where they differ from this project's installed rProject (`make tree`, the lock), the installed
   version wins.
+- Old logs and closed specs are packed by month (`.setup/logs/archive/`, `.setup/ai/specs/archive/`; `index.tsv`
+  there lists them): read one with `bash ../rProject/.verify/.setup/scripts/rp unpack <file>`, never by hand.
 - Image: **the user chooses it** and runs
   `apptainer exec -B ~/work:$(readlink -f ~/work) <image> make <target>` (on Roar, add `-B /scratch/ibp5092`);
   R is not installed on the host.

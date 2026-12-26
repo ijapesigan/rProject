@@ -23,8 +23,10 @@ Style <- function(path) {
   }
   # one argument per line: line breaks first, styler sets the indent
   .StyleArgLines(path = path)
+  # the locked copies of another library are not styled (.StyleLocked())
   styler::style_dir(
     path = path,
+    exclude_files = .StyleLocked(path = path),
     exclude_dirs = c(
       ".library",
       ".verify",
