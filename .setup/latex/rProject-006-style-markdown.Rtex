@@ -113,6 +113,8 @@ Bare URLs are in \texttt{<...>}.
 \section{Math}
 
 Math in \texttt{.Rmd} and \texttt{.qmd} files follows the math guide.
+A display equation is \texttt{\$\$ ... \$\$}, each \texttt{\$\$} on its own line,
+never a bare \texttt{equation} environment: that breaks KaTeX on the pkgdown site.
 
 \section{Tools}
 

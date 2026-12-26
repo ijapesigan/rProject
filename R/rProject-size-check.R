@@ -89,6 +89,10 @@ SizeCheck <- function(path,
     ")(/|$)"
   )
   all_files <- all_files[!grepl(pattern = skip, x = all_files)]
+  # the output of the Slurm jobs is never sent (as in .VerifyChanges())
+  all_files <- all_files[
+    !grepl(pattern = "^\\.sim/[^/]*\\.(out|err)$", x = all_files)
+  ]
   size <- file.info(file.path(path, all_files))$size
   size[is.na(x = size)] <- 0
   is_text <- vapply(

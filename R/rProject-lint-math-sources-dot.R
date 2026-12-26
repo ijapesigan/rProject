@@ -19,7 +19,10 @@
     FUN = function(file) {
       list(
         file = file,
-        lines = .LintMdStrip(lines = .LintRead(path = path, file = file))
+        lines = .LintMdStrip(
+          lines = .LintRead(path = path, file = file),
+          display = FALSE
+        )
       )
     }
   )

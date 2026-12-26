@@ -19,7 +19,8 @@
     ".LintTexGraphics", ".LintTexFloats", ".LintTexRevision", ".LintGif"
   )
   markdown <- c(
-    ".LintMdBullets", ".LintMdHeadings", ".LintMdFences", ".LintMdLinks"
+    ".LintMdBullets", ".LintMdHeadings", ".LintMdFences", ".LintMdLinks",
+    ".LintMdEquation"
   )
   shell <- c(
     ".LintShScript", ".LintShCheck", ".LintMakeApptainer", ".LintCiPin"

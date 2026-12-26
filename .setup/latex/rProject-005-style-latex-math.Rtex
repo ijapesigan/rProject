@@ -73,9 +73,10 @@
 
 \maketitle
 
-One equation should render the same everywhere it is pasted:
+The body of one equation should render the same everywhere it is pasted:
 \LaTeX{} (pdf\LaTeX{}), the Rd PDF manual, pkgdown (KaTeX),
 Quarto and R Markdown (MathJax), and Beamer.
+What wraps a display equation differs (see ``Display Equations'').
 Agents follow \texttt{.setup/ai/style/latex-math.md},
 which follows this guide and is changed together with it.
 
@@ -140,7 +141,13 @@ statistics, and calculus.
 \section{Display Equations}
 
 \begin{itemize}
-	\item \texttt{equation} when the equation is referred to, \texttt{equation*} otherwise.
+	\item In \texttt{.Rtex} and \texttt{.tex}:
+	\texttt{equation} when the equation is referred to, \texttt{equation*} otherwise.
+	\item In R Markdown and Markdown (vignettes, articles, \texttt{README.Rmd}, \texttt{.qmd}):
+	\texttt{\$\$ ... \$\$}, each \texttt{\$\$} on its own line, and no \texttt{equation} environment.
+	A bare \texttt{\textbackslash begin\{equation\}} there breaks KaTeX on the pkgdown site:
+	the first equation is blank and the inline math after it stays raw.
+	\texttt{make lint} reports it (\texttt{md-equation}).
 	\item A short equation stays on one line.
 	\item A long one breaks before \texttt{=}, \texttt{+}, and \texttt{\textbackslash sim},
 	and at commas between parts: one piece per line, indented with a tab.
@@ -158,6 +165,18 @@ statistics, and calculus.
 	\sim \mathcal{N} \! \left( \boldsymbol{0}, \boldsymbol{\Psi} \right)
 	\label{eq:template-var}
 \end{equation}
+\end{Verbatim}
+
+In R Markdown and Markdown:
+
+\begin{Verbatim}
+$$
+	\boldsymbol{\eta}_{i, t}
+	=
+	\boldsymbol{\alpha}
+	+ \boldsymbol{B} \boldsymbol{\eta}_{i, t - 1}
+	+ \boldsymbol{\zeta}_{i, t}
+$$
 \end{Verbatim}
 
 \section{Macros}

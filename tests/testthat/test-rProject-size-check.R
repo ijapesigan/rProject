@@ -147,6 +147,27 @@ lapply(
       }
     )
     unlink(x = root, recursive = TRUE)
+    # the output of a Slurm job in .sim/ is never sent
+    sim_root <- tempfile(pattern = "sizecheck-sim")
+    dir.create(path = file.path(sim_root, ".sim", "logs"), recursive = TRUE)
+    writeLines(text = "x <- 1", con = file.path(sim_root, "foo.R"))
+    writeLines(text = big_text, con = file.path(sim_root, ".sim", "make.out"))
+    writeLines(text = big_text, con = file.path(sim_root, ".sim", "make.err"))
+    writeLines(text = "y", con = file.path(sim_root, ".sim", "logs", "a.out"))
+    sim_checks <- suppressMessages(
+      expr = SizeCheck(path = sim_root, editable = 1, text_file = 1)
+    )
+    testthat::test_that(
+      desc = paste(text, "skips the output of the Slurm jobs"),
+      code = {
+        testthat::expect_match(
+          object = sim_checks$detail[sim_checks$check == "Number of files"],
+          regexp = "^2 files"
+        )
+        testthat::expect_true(object = all(sim_checks$status == "pass"))
+      }
+    )
+    unlink(x = sim_root, recursive = TRUE)
   },
   text = "test-rProject-size-check"
 )

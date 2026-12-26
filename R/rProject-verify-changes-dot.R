@@ -35,7 +35,6 @@
       "^pkgdown/",
       "^quarto/",
       "^\\.setup/build/",
-      "^\\.setup/scripts/rproject\\.lock$",
       "^\\.setup/quarto/bib/",
       "^man/",
       "^src/",

@@ -110,7 +110,10 @@ jobs:
       - name: Install dependencies
         run: |
           R -q -e 'dir.create("/tmp/pak-lib"); stopifnot(file.copy(find.package("pak"), "/tmp/pak-lib", recursive = TRUE))'
-          R -q -e 'lib <- .libPaths()[1]; .libPaths(c("/tmp/pak-lib", .libPaths())); pak::pkg_install(c("deps::.", "any::rcmdcheck"), lib = lib, dependencies = TRUE)'
+          # Config/rProject/rhub-ignore in DESCRIPTION: pak refs (pkg=?ignore) for
+          # suggested packages that an r-hub container cannot install or load;
+          # only the rhub workflows read it (the other checks keep the package)
+          R -q -e 'lib <- .libPaths()[1]; .libPaths(c("/tmp/pak-lib", .libPaths())); ign <- read.dcf("DESCRIPTION", fields = "Config/rProject/rhub-ignore")[1, 1]; ign <- if (is.na(ign)) character() else strsplit(trimws(ign), "[, \n\t]+")[[1]]; env <- Sys.getenv("GITHUB_ENV"); if (length(ign) > 0L && nzchar(env)) cat("_R_CHECK_FORCE_SUGGESTS_=false\n", file = env, append = TRUE); pak::pkg_install(c("deps::.", "any::rcmdcheck", ign), lib = lib, dependencies = TRUE)'
 
       - name: R-CMD-check
         uses: r-lib/actions/check-r-package@v2
@@ -183,7 +186,10 @@ jobs:
       - name: Install dependencies
         run: |
           R -q -e 'dir.create("/tmp/pak-lib"); stopifnot(file.copy(find.package("pak"), "/tmp/pak-lib", recursive = TRUE))'
-          R -q -e 'lib <- .libPaths()[1]; .libPaths(c("/tmp/pak-lib", .libPaths())); pak::pkg_install(c("deps::.", "any::rcmdcheck"), lib = lib, dependencies = TRUE)'
+          # Config/rProject/rhub-ignore in DESCRIPTION: pak refs (pkg=?ignore) for
+          # suggested packages that an r-hub container cannot install or load;
+          # only the rhub workflows read it (the other checks keep the package)
+          R -q -e 'lib <- .libPaths()[1]; .libPaths(c("/tmp/pak-lib", .libPaths())); ign <- read.dcf("DESCRIPTION", fields = "Config/rProject/rhub-ignore")[1, 1]; ign <- if (is.na(ign)) character() else strsplit(trimws(ign), "[, \n\t]+")[[1]]; env <- Sys.getenv("GITHUB_ENV"); if (length(ign) > 0L && nzchar(env)) cat("_R_CHECK_FORCE_SUGGESTS_=false\n", file = env, append = TRUE); pak::pkg_install(c("deps::.", "any::rcmdcheck", ign), lib = lib, dependencies = TRUE)'
 
       - name: R-CMD-check
         uses: r-lib/actions/check-r-package@v2
@@ -208,7 +214,11 @@ jobs:
         run: |
           cat > rhub-check.sh <<'EOF'
           R -q -e 'dir.create("/tmp/pak-lib"); stopifnot(file.copy(find.package("pak"), "/tmp/pak-lib", recursive = TRUE))'
-          R -q -e 'lib <- .libPaths()[1]; .libPaths(c("/tmp/pak-lib", .libPaths())); pak::pkg_install(c("deps::.", "any::rcmdcheck"), lib = lib, dependencies = TRUE)'
+          # Config/rProject/rhub-ignore in DESCRIPTION: pak refs (pkg=?ignore) for
+          # suggested packages that an r-hub container cannot install or load;
+          # only the rhub workflows read it (the other checks keep the package)
+          R -q -e 'lib <- .libPaths()[1]; .libPaths(c("/tmp/pak-lib", .libPaths())); ign <- read.dcf("DESCRIPTION", fields = "Config/rProject/rhub-ignore")[1, 1]; ign <- if (is.na(ign)) character() else strsplit(trimws(ign), "[, \n\t]+")[[1]]; env <- Sys.getenv("GITHUB_ENV"); if (length(ign) > 0L && nzchar(env)) cat("_R_CHECK_FORCE_SUGGESTS_=false\n", file = env, append = TRUE); pak::pkg_install(c("deps::.", "any::rcmdcheck", ign), lib = lib, dependencies = TRUE)'
+          grep -q '^Config/rProject/rhub-ignore:' DESCRIPTION && export _R_CHECK_FORCE_SUGGESTS_=false
           R CMD build .
           R CMD check --no-manual ./*.tar.gz
           EOF

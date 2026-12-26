@@ -231,6 +231,39 @@ test_verify_behind_skipped() {
   [[ "$(cat .setup/scripts/send.sh)" == "${mine}" ]] || fail "a script was copied"
   [[ ! -e R/a.R && ! -e R/b.R ]] || fail "a file deleted here was restored"
 }
+# the user's to-do list replaces the placeholder of AI(), and only that
+test_verify_todo() {
+  local out
+  echo "TODO" > .setup/todo/todo.txt
+  git clone -q "${remote}/manFoo.git" .verify
+  out="$(bash .setup/scripts/verify.sh)"
+  has "${out}" "O2G: 0 commits, 1 file (1 to-do list)"
+  [[ "$(cat .setup/todo/todo.txt)" == "an item" ]] || fail "the list was not copied"
+  has "$(cat "${work}/tmp/"*-verify.log)" "placeholder .setup/todo/todo.txt"
+  hasnt "$(bash .setup/scripts/verify.sh)" "O2G"
+  echo "mine" > .setup/todo/todo.txt
+  hasnt "$(bash .setup/scripts/verify.sh)" "to-do list"
+  [[ "$(cat .setup/todo/todo.txt)" == "mine" ]] || fail "a list written here was replaced"
+}
+# the lock is compared and sent: one behind an earlier push is copied
+test_verify_lock() {
+  local out
+  (
+    cd "${base}/first"
+    echo "rproject: 1" > .setup/scripts/rproject.lock
+    git add --all
+    git commit -q -m "Before"
+    echo "rproject: 2" > .setup/scripts/rproject.lock
+    git add --all
+    git commit -q -m "Update on Overleaf"
+    git push -q "${remote}/manFoo.git" HEAD:refs/heads/main
+  )
+  echo "rproject: 1" > .setup/scripts/rproject.lock
+  git clone -q "${remote}/manFoo.git" .verify
+  out="$(bash .setup/scripts/verify.sh)"
+  has "${out}" "O2G: 0 commits, 1 file (1 behind an earlier push)"
+  [[ "$(cat .setup/scripts/rproject.lock)" == "rproject: 2" ]] || fail "the lock was not copied"
+}
 # a file behind an earlier push that is template output for the type docker
 # only (the set column of rProject's manifest); $1: the type of the project
 readme_push() {
@@ -744,6 +777,21 @@ STUB
   has "${out}" "  .setup/data-analysis/old.Rds"
   has "${out}" "  .setup/data-analysis/results/sub/fit.Rds"
   hasnt "${out}" "  .setup/data-analysis/results/table.txt"
+  # CLEAN_DATA_FILES: the project's own outputs go too; nothing outside it
+  mkdir -p "${foo}/.setup/data-private" "${foo}/.setup/latex/figures/pdf"
+  touch "${foo}/.setup/data-private/d.Rds" "${foo}/.setup/data-private/raw.csv" \
+    "${foo}/.setup/latex/figures/pdf/a.pdf" "${foo}/.setup/latex/figures/pdf/b.pdf" \
+    "${foo}/.setup/latex/figures/pdf/keep.txt" "${base}/outside.txt"
+  out="$(PUSH=0 CLEAN_DATA=1 CLEAN_DATA_FILES=".setup/data-private/d.Rds \
+.setup/latex/figures/pdf/*.pdf .setup/none/*.x ${base}/outside.txt ../x" bash "${make}")"
+  has "${out}" "CLEAN_DATA=1: removed 4 files"
+  has "${out}" "CLEAN_DATA_FILES: not inside the project, left alone: ${base}/outside.txt"
+  has "${out}" "CLEAN_DATA_FILES: not inside the project, left alone: ../x"
+  has "${out}" "  .setup/latex/figures/pdf/a.pdf"
+  [[ ! -e "${foo}/.setup/data-private/d.Rds" && ! -e "${foo}/.setup/latex/figures/pdf/b.pdf" ]] ||
+    fail "a file of CLEAN_DATA_FILES is still there"
+  [[ -e "${foo}/.setup/data-private/raw.csv" && -e "${foo}/.setup/latex/figures/pdf/keep.txt" &&
+    -e "${base}/outside.txt" ]] || fail "CLEAN_DATA_FILES removed a file it does not name"
   # a publish: the newest rProject first, then make release; a failure keeps its code
   out="$(bash "${make}")"
   has "${out}" "published: make release (PUSH=1)"
@@ -1235,6 +1283,46 @@ STUB
   has "${out}" "does not match its SHA-256 (not kept)"
   [[ ! -e "${results}/fit.Rds" ]] || fail "a wrong download was kept"
   has "$(REMOTE=1 rp data status manFoo)" "0 without an asset"
+}
+
+# rp audit: the folder of the files that are only here (never one that holds
+# files of the repository), and a PDF that differs
+test_audit_groups() {
+  local out list=".setup/repo/local-only.tsv"
+  local detail="${work}/tmp/2026-01-02-audit.manFoo.detail.tsv"
+  export RP_TODAY=2026-01-02
+  (
+    cd "${base}/first"
+    mkdir -p .setup/latex
+    echo "pdf 1" > .setup/latex/fig.pdf
+    echo "tex" > .setup/latex/a.Rtex
+    git add --all
+    git commit -q -m "a figure"
+    git push -q "${remote}/manFoo.git" HEAD:refs/heads/main
+  )
+  git clone -q "${remote}/manFoo.git" .verify
+  mkdir -p .setup/latex/clean/doc/figures .setup/ai/notes/sub tests/testthat
+  echo "pdf 2" > .setup/latex/fig.pdf
+  echo "tex" > .setup/latex/a.Rtex
+  echo a > .setup/latex/clean/doc/doc.tex
+  echo b > .setup/latex/clean/doc/figures/f.txt
+  echo n > .setup/ai/notes/n.txt
+  echo m > .setup/ai/notes/sub/m.txt
+  echo "y <- 1" > R/new.R
+  echo "t" > tests/testthat/test-a.R
+  out="$(rp audit --write)"
+  has "${out}" "1 differ, "
+  has "${out}" "1 of the files that differ are PDFs"
+  has "${out}" "6 only here"
+  has "${out}" "4 rows added to .setup/repo/local-only.tsv"
+  has "$(cat "${detail}")" "differs"$'\t'".setup/latex/fig.pdf"$'\t'"PDF: compare with Verify()"
+  has "$(cat "${detail}")" "only here"$'\t'".setup/latex/clean/doc"$'\t'"2 files"
+  has "$(cat "${detail}")" "only here"$'\t'".setup/ai/notes"$'\t'"2 files"
+  has "$(cat "${list}")" ".setup/latex/clean/doc"$'\t'"unknown"$'\t'"TODO"
+  has "$(cat "${list}")" "R/new.R"$'\t'"unknown"$'\t'"TODO"
+  # tests/ holds no file of the repository: the folder the files share
+  has "$(cat "${list}")" "tests/testthat"$'\t'"unknown"$'\t'"TODO"
+  hasnt "$(cat "${list}")" ".setup/latex"$'\t'
 }
 
 # rp audit: the classes of a project's files, the list, and the table of all

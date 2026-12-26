@@ -34,6 +34,15 @@ lapply(
           replacement = "#SBATCH --time=24:00:00",
           x = own
         )
+        # nor is the project's own list of data outputs
+        own <- sub(
+          pattern = "^CLEAN_DATA_FILES=.*$",
+          replacement = "CLEAN_DATA_FILES=${CLEAN_DATA_FILES:-\"a.Rds\"}",
+          x = own
+        )
+        testthat::expect_true(
+          object = any(grepl(pattern = "a.Rds", x = own, fixed = TRUE))
+        )
         testthat::expect_true(object = any(own != readLines(con = source)))
         writeLines(text = own, con = file.path(root, ".sim", "make.sh"))
         testthat::expect_equal(

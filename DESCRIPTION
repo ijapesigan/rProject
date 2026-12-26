@@ -1,6 +1,6 @@
 Package: rProject
 Title: Setup R Project
-Version: 0.0.149
+Version: 0.0.151
 Authors@R: 
     person(given = "Ivan Jacob Agaloos",
            family = "Pesigan",
@@ -44,3 +44,4 @@ Suggests:
     testthat,
     withr
 Config/roxygen2/version: 8.1.2.9000
+Config/rProject/rhub-ignore: pdftools=?ignore

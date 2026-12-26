@@ -70,6 +70,10 @@ make
 
 ## More Information
 
+The vignettes describe how a project is laid out and how work moves:
+`vignette("structure")`, `vignette("changeset")`, `vignette("repositories")`,
+`vignette("releases")`, `vignette("ci")`, `vignette("rollout")`, and `vignette("agents")`.
+
 See
 [GitHub Pages](https://ijapesigan.github.io/rProject)
 for package documentation.

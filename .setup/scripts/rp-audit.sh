@@ -11,6 +11,14 @@
 # of .setup/repo/local-only.tsv or of the data manifest .setup/repo/data.tsv);
 # or only here. A project passes when .verify is the pushed state, no file
 # differs, and nothing is only here.
+# A PDF that a build wrote again differs here in its bytes though only its
+# dates changed: Verify() and Log() call it the same (no R on the host, so
+# the audit cannot tell). Its row says so ("PDF: compare with Verify()"), and
+# the line counts such rows: they are no missed send by themselves.
+# The files that are only here are grouped by folder: the highest folder that
+# holds no file of the repository, then the deepest folder all of its
+# only-here files share; in a folder that also holds files of the repository,
+# each file is its own row.
 # Usage: bash .verify/.setup/scripts/rp audit [<project> | all] [--write]
 #   (no argument)  the project of the current folder
 #   <project>      a folder next to rProject
@@ -205,8 +213,26 @@ audit() {
       if (top == ".sif" && name ~ /\.sif$/) return 1
       return 0
     }
+    # the deepest folder two folders share (both are below one folder)
+    function shared(a, b, x, y, i, n, out) {
+      n = split(a, x, "/")
+      split(b, y, "/")
+      out = ""
+      for (i = 1; i <= n; i++) {
+        if (x[i] != y[i]) break
+        out = (i > 1) ? out "/" x[i] : x[i]
+      }
+      return out
+    }
     FILENAME == t "/listed" { list[$1] = 1; next }
-    FILENAME == t "/tracked" { mode[$3] = $1; blob[$3] = $2; next }
+    FILENAME == t "/tracked" {
+      mode[$3] = $1
+      blob[$3] = $2
+      # every folder above a tracked file holds a tracked file
+      q = $3
+      while (sub(/\/[^\/]*$/, "", q)) tdir[q] = 1
+      next
+    }
     FILENAME == t "/written" { written[$1] = 1; next }
     FILENAME == t "/sources" {
       k = split($3, part, "/")
@@ -258,15 +284,31 @@ audit() {
       if (hit) { listed++; next }
       only++
       bytes += $2
-      key = (m > 2) ? part[1] "/" part[2] : ((m > 1) ? part[1] : rel)
+      # the highest folder above the file that holds no tracked file; the
+      # file itself when every folder above it holds one
+      key = rel
+      q = ""
+      for (i = 1; i < m; i++) {
+        q = (i > 1) ? q "/" part[i] : part[i]
+        if (!(q in tdir)) { key = q; break }
+      }
       count[key]++
       size[key] += $2
-      loose[key] = (m == 1)
+      loose[key] = (key == rel)
+      dir = rel
+      sub(/\/[^\/]*$/, "", dir)
+      if (key == rel) {
+        deep[key] = rel
+      } else if (!(key in deep)) {
+        deep[key] = dir
+      } else {
+        deep[key] = shared(deep[key], dir)
+      }
     }
     END {
       for (k in count) {
-        printf "%d\t%s\t%.1f\t%d\n", count[k], k, size[k] / 1e6, loose[k] \
-          > (t "/groups")
+        printf "%d\t%s\t%.1f\t%d\n", count[k], deep[k], size[k] / 1e6, \
+          loose[k] > (t "/groups")
       }
       printf "%d\t%d\t%d\t%d\t%d\t%d\t%d\t%.1f\n", files, made, same, \
         differ, listed, only, secret, bytes / 1e6 > (t "/counts")
@@ -282,8 +324,18 @@ audit() {
     paste "${t}/blobs" "${t}/here" "${t}/paths" 2> /dev/null |
       awk -F '\t' -v got="${got}" -v t="${t}" '
         NR > got { print "unreadable\t" $3 "\t" >> (t "/rows"); next }
-        $1 != $2 { n++; print "differs\t" $3 "\t" >> (t "/rows") }
-        END { print n + 0 > (t "/changed") }'
+        $1 != $2 {
+          n++
+          note = ""
+          if (tolower($3) ~ /\.pdf$/) {
+            pdf++
+            note = "PDF: compare with Verify() (a rebuilt PDF differs in " \
+              "its dates only)"
+          }
+          print "differs\t" $3 "\t" note >> (t "/rows")
+        }
+        END { print n + 0 > (t "/changed"); print pdf + 0 > (t "/pdf") }'
+    pdfs=$((pdfs + $(cat "${t}/pdf")))
     differ=$((differ + $(cat "${t}/changed") + unread))
     same=$((same + got - $(cat "${t}/changed")))
   fi
@@ -316,6 +368,8 @@ audit() {
 
 # --write: a row for each folder or file that is only here and has none yet
 added=0
+# the PDFs among the files that differ (one project)
+pdfs=0
 propose() {
   local dir="$1" t="$2" list="$1/.setup/repo/local-only.tsv"
   mkdir -p "${dir}/.setup/repo"
@@ -326,7 +380,7 @@ propose() {
       next
     }
     # the records of the repository are sent, not listed
-    !($2 in have) && $2 != ".setup/repo" {
+    !($2 in have) && $2 !~ /^\.setup\/repo(\/|$)/ {
       kind = "unknown"
       if ($2 ~ /^\.sim\//) kind = "simulation output"
       else if ($2 ~ /^\.setup\/data-private/) kind = "private data"
@@ -373,6 +427,10 @@ else
       "%d rebuilt by make, %d listed, %d only here (%s MB), %d secret names", \
       $1, $2, $3, ($4 == "" ? "" : " (" $4 ")"), $6, $8, $9, $7, $10, $11, \
       $12, $13 }' "${table}")"
+  if [[ ${pdfs} -gt 0 ]]; then
+    line="${line}; ${pdfs} of the files that differ are PDFs (a rebuilt PDF"
+    line="${line} differs in its dates only: Verify() tells)"
+  fi
   if [[ ${write} -eq 1 ]]; then
     line="${line}; ${added} rows added to .setup/repo/local-only.tsv"
     [[ "${added}" == "0" ]] || line="${line} (replace each TODO)"
