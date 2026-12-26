@@ -39,6 +39,7 @@
       "^man/",
       "^src/",
       "^vignettes/vignettes\\.bib$",
+      "^vignettes/apa\\.csl$",
       "^vignettes/fig-vignettes-",
       "^vignettes/.*\\.orig$",
       "^\\.setup/latex/pdf/",

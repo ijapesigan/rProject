@@ -71,6 +71,8 @@ Quarto <- function(path) {
           bib_lib = FALSE
         )
       }
+      # _quarto.yml names the local style (.setup/quarto/bib/apa.csl)
+      .BibCsl(path = path)
       # a _quarto.yml that names quarto.bib cannot render without it
       needs_bib <- any(
         grepl(

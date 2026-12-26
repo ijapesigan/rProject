@@ -41,6 +41,7 @@ The folder for the raw outputs of the final re-check.}
 }
 \value{
 Returns a list, invisibly, with the files written (\code{new}), the
+files edited (\code{edited}), the
 files to delete in Overleaf (\code{overleaf}), the local-only removals
 (\code{local}), the log
 (\code{NULL} when there was nothing to fix), and \code{check}, the findings of the
@@ -52,6 +53,8 @@ it writes the missing tier 1 template files and the files every package
 has (from \code{reference} when it has them, else from rProject), and removes
 the strays (\code{main.tex}, an empty \verb{.tmp-r/}) from the working copy.
 It never overwrites a file, and never touches a \code{decide} or \code{info} row.
+One fix edits a file: a \verb{csl:} line that is the URL of the APA style
+becomes the local \code{apa.csl} that \code{\link[=Bib]{Bib()}} writes (\code{csl-remote}).
 Strays are removed only with \code{remove = TRUE}, and never a locked copy.
 Then it keeps the records in step:
 it adds a "Structure audit additions" section to the log

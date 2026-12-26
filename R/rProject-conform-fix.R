@@ -5,6 +5,8 @@
 #' has (from `reference` when it has them, else from rProject), and removes
 #' the strays (`main.tex`, an empty `.tmp-r/`) from the working copy.
 #' It never overwrites a file, and never touches a `decide` or `info` row.
+#' One fix edits a file: a `csl:` line that is the URL of the APA style
+#' becomes the local `apa.csl` that [Bib()] writes (`csl-remote`).
 #' Strays are removed only with `remove = TRUE`, and never a locked copy.
 #' Then it keeps the records in step:
 #' it adds a "Structure audit additions" section to the log
@@ -37,6 +39,7 @@
 #' @param log_dir Character string.
 #'   The folder for the raw outputs of the final re-check.
 #' @return Returns a list, invisibly, with the files written (`new`), the
+#'   files edited (`edited`), the
 #'   files to delete in Overleaf (`overleaf`), the local-only removals
 #'   (`local`), the log
 #'   (`NULL` when there was nothing to fix), and `check`, the findings of the
@@ -66,7 +69,9 @@ ConformFix <- function(path = ".",
     template = template,
     remove = remove
   )
-  total <- length(x = unlist(x = changes[c("new", "overleaf", "local")]))
+  total <- length(
+    x = unlist(x = changes[c("new", "edited", "overleaf", "local")])
+  )
   if (total == 0L) {
     message("\n\nConformFix: nothing to fix.\n\n")
     out <- c(changes, list(log = NULL))
@@ -90,6 +95,8 @@ ConformFix <- function(path = ".",
         path,
         "\nNew: ",
         text(x = changes$new),
+        "\nEdited: ",
+        text(x = changes$edited),
         "\nDelete in the private repository (the send does it): ",
         text(x = changes$overleaf),
         "\nRemoved here only: ",

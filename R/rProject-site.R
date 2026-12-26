@@ -59,6 +59,8 @@ Site <- function(path) {
           bib_lib = FALSE
         )
       }
+      # the vignettes name the local style (csl: apa.csl)
+      .BibCsl(path = path)
       file.copy(
         from = pkgdown,
         to = path

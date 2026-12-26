@@ -1,8 +1,9 @@
 .LatexWordCsl <- function() {
-  # the APA citation style of TeX Live; empty when TeX does not have it
+  # the APA citation style: the copy rProject ships (inst/csl/apa.csl),
+  # then the one of TeX Live; empty when there is neither
+  found <- system.file("csl", "apa.csl", package = "rProject")
   kpsewhich <- Sys.which(names = "kpsewhich")
-  found <- character(length = 0L)
-  if (nzchar(x = kpsewhich)) {
+  if (!nzchar(x = found) && nzchar(x = kpsewhich)) {
     found <- suppressWarnings(
       expr = system2(
         command = unname(obj = kpsewhich),

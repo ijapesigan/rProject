@@ -24,7 +24,7 @@ book:
     - .setup/quarto/math/math.qmd
     - .setup/quarto/session/session.qmd
 bibliography: .setup/quarto/bib/quarto.bib
-csl: https://raw.githubusercontent.com/citation-style-language/styles/master/apa.csl
+csl: .setup/quarto/bib/apa.csl
 
 format:
   html:

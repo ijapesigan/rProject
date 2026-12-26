@@ -4,7 +4,7 @@
   r <- c(
     ".LintRReturn", ".LintRNamespace", ".LintRNamedArgs", ".LintRBraces",
     ".LintRNolint", ".LintRUndesirable", ".LintRFiles", ".LintRExports",
-    ".LintRSkips", ".LintRmdFigChunks", ".LintRArgLines"
+    ".LintRSkips", ".LintRmdFigChunks", ".LintRmdCsl", ".LintRArgLines"
   )
   cpp <- c(
     ".LintCppHeader", ".LintCppDeclarations", ".LintCppFiles",

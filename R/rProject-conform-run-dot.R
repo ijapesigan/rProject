@@ -23,6 +23,7 @@
       ),
       .ConformNames(path = path),
       .ConformReferences(path = path),
+      .ConformCsl(path = path),
       .ConformCode(path = path),
       .ConformLintError(path = path),
       .ConformLock(path = path),

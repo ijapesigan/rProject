@@ -5,15 +5,22 @@
 #' Overleaf project that the co-authors edit. The share repository is named
 #' in `.setup/repo/share-github.md`; its clone is `<work>/share/<project>/`,
 #' outside the project. The clean `.tex`, its figures and styles, and
-#' `bib.bib` are shared; the PDFs, the `.bbl`, and the tracked view are not
+#' `bib.bib` are shared for editing; the `.bbl` and the zip are not
 #' (Overleaf compiles the copy).
 #'
+#' The PDFs are shared for reading, in `<stem>/pdf/`, at every share and
+#' with or without the Word copy: the clean PDF (`<stem>.pdf`), the
+#' reference copy of the document for every co-author, and the tracked PDF
+#' (`<stem>-tracked.pdf`) when the document has tracked changes (a response
+#' letter has none).
+#'
 #' With `word = TRUE` (the default), `Share()` also writes the Word copy
-#' ([LatexWord()]) and puts it with its PDF in `<stem>/word/`, for
-#' co-authors who edit in Word; both are made at every share, from the same
+#' ([LatexWord()]) and puts the `.docx` in `<stem>/word/`, for
+#' co-authors who edit in Word; it is made at every share, from the same
 #' clean copy. It stops before it commits when the Word copy is not
-#' complete. The folder `word/` is not an edit to port: [SharePull()] and the
-#' check below ignore it.
+#' complete. The folders `pdf/` and `word/` are not edits to port:
+#' [SharePull()] and the check below ignore them. The first share with this
+#' layout removes the `word/<stem>.pdf` of rProject 0.0.152 and older.
 #'
 #' `Share()` refuses when the share repository changed `<stem>/` after the
 #' last share or port (`.setup/repo/share-state.tsv`): run [SharePull()]
@@ -35,10 +42,10 @@
 #' @param clone Character string.
 #'   Path to the clone of the share repository.
 #' @param latexclean Logical.
-#'   If `TRUE`, run [LatexClean()] first.
+#'   If `TRUE`, run [LatexClean()] first, with the tracked view.
 #'   If `FALSE`, share the existing clean copy.
 #' @param word Logical.
-#'   If `TRUE`, share the Word copy and its PDF in `<stem>/word/`.
+#'   If `TRUE`, share the Word copy (the `.docx`) in `<stem>/word/`.
 #'   If `NULL` (the default), `TRUE` unless the environment variable
 #'   `RPROJECT_SHARE_WORD` is `FALSE` (`share.sh <image> <stem> noword`).
 #' @return Returns the SHA of the share commit invisibly
@@ -66,7 +73,7 @@ Share <- function(path,
       private = clone,
       args = c(
         "diff", "--name-only", base, "@{upstream}", "--", stem,
-        .ShellQuote(x = paste0(":(exclude)", stem, "/word"))
+        .ShareExclude(stem = stem)
       )
     )
     if (length(x = changed) > 0L) {
@@ -89,12 +96,20 @@ Share <- function(path,
     }
   }
   if (latexclean) {
-    LatexClean(path = path, file = stem, zip = FALSE, tracked = FALSE)
+    LatexClean(path = path, file = stem, zip = FALSE, tracked = TRUE)
   }
   clean <- file.path(path, ".setup", "latex", "clean", stem)
   if (!file.exists(file.path(clean, paste0(stem, ".tex")))) {
     stop(
       paste0("\n\nNo clean copy: ", clean, ". Run make latexclean.\n\n"),
+      call. = FALSE
+    )
+  }
+  # the PDFs, for reading: the clean one always, the tracked one if any
+  pdfs <- file.path(clean, paste0(stem, c(".pdf", "-tracked.pdf")))
+  if (!file.exists(pdfs[1])) {
+    stop(
+      paste0("\n\nNo clean PDF: ", pdfs[1], ". Run make latexclean.\n\n"),
       call. = FALSE
     )
   }
@@ -116,6 +131,12 @@ Share <- function(path,
     )
     file.copy(from = file.path(clean, i), to = file.path(target, i))
   }
+  dir.create(
+    path = file.path(target, "pdf"),
+    showWarnings = FALSE,
+    recursive = TRUE
+  )
+  file.copy(from = pdfs[file.exists(pdfs)], to = file.path(target, "pdf"))
   if (word) {
     from <- file.path(
       path,
@@ -126,7 +147,7 @@ Share <- function(path,
     )
     dir.create(path = file.path(target, "word"), showWarnings = FALSE)
     file.copy(
-      from = file.path(from, paste0(stem, c(".docx", ".pdf"))),
+      from = file.path(from, paste0(stem, ".docx")),
       to = file.path(target, "word")
     )
   }

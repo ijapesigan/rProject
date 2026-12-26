@@ -31,8 +31,9 @@ with the commit the working copy of the manuscript is in step with
 \code{commits.txt} (who changed what, and when), \code{incoming.diff} (the changes
 to \verb{<stem>/}), \verb{new/} (the co-authors' version), and
 \verb{new/<stem>-latexdiff.tex} with its PDF when it compiles (the changes
-marked by latexdiff). The Word copy in \verb{<stem>/word/} (\code{\link[=Share]{Share()}}) is left
-out: a returned Word copy goes through \code{\link[=WordPull]{WordPull()}}.
+marked by latexdiff). The PDFs in \verb{<stem>/pdf/} and the Word copy in
+\verb{<stem>/word/} (\code{\link[=Share]{Share()}}) are left out: they are for reading, and a
+returned Word copy goes through \code{\link[=WordPull]{WordPull()}}.
 }
 \details{
 The edits are then ported into the source (\code{.Rtex}) by hand, as tracked

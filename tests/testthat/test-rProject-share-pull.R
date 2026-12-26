@@ -18,6 +18,7 @@ lapply(
     clean <- file.path(path, ".setup", "latex", "clean", "ms")
     dir.create(path = clean, recursive = TRUE)
     writeLines(text = "one", con = file.path(clean, "ms.tex"))
+    writeLines(text = "pdf", con = file.path(clean, "ms.pdf"))
     run <- function(...) {
       system2(command = "git", args = c(...), stdout = FALSE, stderr = FALSE)
     }

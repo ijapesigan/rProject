@@ -27,7 +27,8 @@
         "README.md", "CITATION.cff", "LICENSE", "LICENSE.md", "NAMESPACE",
         ".Rbuildignore", "project.Rproj", "AGENTS.md", "CLAUDE.md",
         "Makefile", ".Renviron", ".Rprofile", ".setup/latex/bib/bib.bib",
-        ".setup/quarto/bib/quarto.bib", "vignettes/vignettes.bib"
+        ".setup/quarto/bib/quarto.bib", "vignettes/vignettes.bib",
+        ".setup/quarto/bib/apa.csl", "vignettes/apa.csl"
       )
       drop <- vapply(
         X = files,
