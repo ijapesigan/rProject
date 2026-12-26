@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.149</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.151</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,11 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/agents.html">Working with AI Agents</a></li>
+    <li><a class="dropdown-item" href="../articles/changeset.html">A Change Set, from Spec to Send</a></li>
+    <li><a class="dropdown-item" href="../articles/ci.html">Continuous Integration</a></li>
+    <li><a class="dropdown-item" href="../articles/releases.html">Publishing: from a Verified Push to a Public Release</a></li>
+    <li><a class="dropdown-item" href="../articles/repositories.html">Repositories: Private, Mirror, Overleaf, Share, and Public</a></li>
+    <li><a class="dropdown-item" href="../articles/rollout.html">Rolling a New rProject Out to Projects</a></li>
     <li><a class="dropdown-item" href="../articles/session.html">rProject: Session</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">How an rProject Project Works</a></li>
     <li><a class="dropdown-item" href="../articles/tags.html">Library Tags</a></li>
@@ -67,7 +72,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-26 05:43:40</h4>
+            <h4 data-toc-skip class="date">2026-12-26 16:39:24</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/agents.Rmd" class="external-link"><code>vignettes/agents.Rmd</code></a></small>
       <div class="d-none name"><code>agents.Rmd</code></div>
@@ -304,6 +309,17 @@ command line tool once.</p>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">bash</span> inst/shell/install.sh cli       <span class="co"># fzf zoxide bat fd eza delta</span></span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">bash</span> inst/shell/install.sh <span class="at">--list</span>    <span class="co"># versions, and where each tool lives</span></span>
 <span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">bash</span> inst/shell/install.sh <span class="at">--move</span>    <span class="co"># move what is installed to ~/work/tools</span></span></code></pre></div>
+<p><code>gh</code> (GitHub) and <code>glab</code> (GitLab, where the
+mirror is on a GitLab server; installed from its release, checked
+against the release’s checksums) are signed in once per machine, each
+with a token read from the user’s tokens file by name and passed on
+standard input; an agent never reads that file. Git itself uses SSH: one
+key pair per account, in a folder of its own under <code>~/work</code>,
+with the host aliases and the <code>insteadOf</code> rules written by
+the user’s setup script, never by hand. The private half of a key never
+leaves the machine’s <code>~/work</code>; only the <code>.pub</code> is
+registered. With several GitHub accounts signed in, the account of the
+private repositories stays the active one.</p>
 <p>The dotfiles are in <code>inst/dotfiles</code>.
 <code>make dotfiles</code> or
 <code>bash inst/shell/install-dotfiles.sh</code> installs them, keeping

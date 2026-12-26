@@ -1,5 +1,90 @@
 # Changelog
 
+## rProject 0.0.151
+
+Lessons of a fresh build of manEmotionMultipleTimescales (spec
+`2026-12-26-emo-lessons`).
+
+### Added
+
+- `make lint`: the house check `md-equation` (`.LintMdEquation()`, a
+  warning). A bare `\begin{equation}`, `align`, `gather`, or `multline`
+  in an `.Rmd`, `.Rmd.orig`, `.qmd`, or `.md` file, outside `$$ ... $$`
+  and outside a code block, breaks KaTeX on the pkgdown site: the first
+  equation is blank and the inline math after it stays raw. The math
+  guide and the Markdown guide say so: in R Markdown and Markdown a
+  display equation is `$$ ... $$`; `equation` is for `.Rtex` and `.tex`.
+- `.sim/make.sh`: `CLEAN_DATA_FILES`, the project’s own line (like
+  `--mem` and `--time`;
+  [`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md)
+  ignores its value): more outputs of the data scripts that
+  `CLEAN_DATA=1` removes and lists, for what a script writes outside
+  `results/`. Nothing outside the project is removed. The header says
+  where the rProject of a build comes from (the lock, not the image) and
+  what to do while another job pulls the image of a new pin.
+- `verify.sh`: the pushed `.setup/todo/todo.txt` replaces the
+  placeholder of
+  [`AI()`](https://ijapesigan.github.io/rProject/reference/AI.md) (the
+  one line `TODO`) here (“1 to-do list”).
+
+### Changed
+
+- `.setup/scripts/rproject.lock` is compared, listed by
+  [`Log()`](https://ijapesigan.github.io/rProject/reference/Log.md), and
+  sent like `project.R`, so the private repository has the lock of the
+  last publication and `FRESH=1` builds from it. `verify.sh` copies a
+  lock that is behind an earlier push.
+- `rp audit`: the files that are only here are grouped by the highest
+  folder that holds no file of the repository, then the deepest folder
+  they share; in a folder that holds files of the repository each file
+  is its own row (no more row `.setup/latex` for files in
+  `.setup/latex/clean/`). A PDF that differs gets the note “PDF: compare
+  with Verify()”, and the line counts such files: a rebuilt PDF differs
+  in its dates only.
+- `.LintMdStrip()` blanks the lines of a `$$ ... $$` block, so an
+  equation line that starts with `+` or `*` is no bullet (`md-bullet`);
+  the math rules still read the block.
+
+### Fixed
+
+- [`Log()`](https://ijapesigan.github.io/rProject/reference/Log.md) took
+  the spec of another topic whose name ends alike (`audit-fixes` took
+  `2026-11-30-revision-audit-fixes.md`): the spec is
+  `YYYY-MM-DD-<topic>.md`, as the log is.
+- [`SizeCheck()`](https://ijapesigan.github.io/rProject/reference/SizeCheck.md)
+  counted the output of the Slurm jobs (`.sim/*.out`, `.sim/*.err`),
+  which is never sent.
+
+## rProject 0.0.150
+
+### Added
+
+- `Config/rProject/rhub-ignore` in `DESCRIPTION`: pak references
+  (`pkg=?ignore`) for suggested packages that an r-hub container cannot
+  install or load. Only the five r-hub workflow templates read it, so
+  the `R CMD check` workflows and the coverage keep the package
+  (`Config/rProject/ci-ignore` stays theirs). rProject sets it for
+  `pdftools`, which builds but does not load in the `rchk` and
+  `debian-clang` containers.
+- Vignettes: `changeset` (a change set, from the spec to the send),
+  `repositories` (the private repository, the mirror, Overleaf, the
+  share repository, the public one), `releases` (`.sim/make.sh`, “build
+  rProject”, “build docs”, “pub ”, the PUB check), `ci` (the workflows,
+  their settings, reading a failure), and `rollout` (a new rProject in
+  every project).
+
+### Changed
+
+- [`vignette("structure")`](https://ijapesigan.github.io/rProject/articles/structure.md),
+  [`vignette("agents")`](https://ijapesigan.github.io/rProject/articles/agents.md),
+  and
+  [`vignette("rProject")`](https://ijapesigan.github.io/rProject/articles/rProject.md):
+  which types keep an Overleaf mirror, the r-hub setting, `gh` and
+  `glab` on a machine, and links to the new vignettes.
+- The global instructions: a restyle by `make lint` is always sent;
+  which types keep an Overleaf mirror; the mirrors live in one group; a
+  pull request on a public repository is ported, never merged.
+
 ## rProject 0.0.149
 
 ### Fixed

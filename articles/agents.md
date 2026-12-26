@@ -122,6 +122,17 @@ bash inst/shell/install.sh --list    # versions, and where each tool lives
 bash inst/shell/install.sh --move    # move what is installed to ~/work/tools
 ```
 
+`gh` (GitHub) and `glab` (GitLab, where the mirror is on a GitLab
+server; installed from its release, checked against the release’s
+checksums) are signed in once per machine, each with a token read from
+the user’s tokens file by name and passed on standard input; an agent
+never reads that file. Git itself uses SSH: one key pair per account, in
+a folder of its own under `~/work`, with the host aliases and the
+`insteadOf` rules written by the user’s setup script, never by hand. The
+private half of a key never leaves the machine’s `~/work`; only the
+`.pub` is registered. With several GitHub accounts signed in, the
+account of the private repositories stays the active one.
+
 The dotfiles are in `inst/dotfiles`. `make dotfiles` or
 `bash inst/shell/install-dotfiles.sh` installs them, keeping each file
 it replaces in `~/.dotfiles-backup`; `--check` shows the differences and

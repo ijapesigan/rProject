@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.149</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.151</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,11 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/agents.html">Working with AI Agents</a></li>
+    <li><a class="dropdown-item" href="../articles/changeset.html">A Change Set, from Spec to Send</a></li>
+    <li><a class="dropdown-item" href="../articles/ci.html">Continuous Integration</a></li>
+    <li><a class="dropdown-item" href="../articles/releases.html">Publishing: from a Verified Push to a Public Release</a></li>
+    <li><a class="dropdown-item" href="../articles/repositories.html">Repositories: Private, Mirror, Overleaf, Share, and Public</a></li>
+    <li><a class="dropdown-item" href="../articles/rollout.html">Rolling a New rProject Out to Projects</a></li>
     <li><a class="dropdown-item" href="../articles/session.html">rProject: Session</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">How an rProject Project Works</a></li>
     <li><a class="dropdown-item" href="../articles/tags.html">Library Tags</a></li>
@@ -67,7 +72,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-26 05:43:45</h4>
+            <h4 data-toc-skip class="date">2026-12-26 16:39:32</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -778,7 +783,9 @@ the package, the documents, and the sites, and also knits every
 precompiled vignette again; it keeps the saved results, so no model is
 fitted again. <code>CLEAN_DATA=1</code> removes the scripts’ outputs
 (everything in a <code>results/</code> folder, every <code>*.Rds</code>
-outside it, and <code>data/*.rda</code> when a script builds them), so
+outside it, and <code>data/*.rda</code> when a script builds them, and
+what the project’s own line <code>CLEAN_DATA_FILES=</code> of
+<code>make.sh</code> names: outputs a script writes elsewhere), so
 <code>make all</code> reruns every analysis; the job lists the removed
 files in <code>tmp/</code> next to the project and, at its end, names
 those that no script wrote again. The job’s first lines (“This job:”)
@@ -1101,8 +1108,9 @@ too.</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Edit locally.</strong> The private GitHub repository is
-primary (rProject 0.0.97 or later). Agents edit a local copy; a project
-without a manuscript to share keeps its Overleaf project as a mirror
+primary (rProject 0.0.97 or later). Agents edit a local copy;
+manuscripts, talks, and the CV keep an Overleaf project as a mirror;
+packages, docker, lib, and organize projects, and rProject, have none
 (the user pulls from GitHub in Overleaf, and pushes to GitHub right
 after editing there; the next pull, <code>verify.sh</code>, copies those
 files into the local copy where it did not change them, and prints
@@ -1267,8 +1275,14 @@ their own.</p>
 <p><code>make auto</code> writes
 <code>.setup/scripts/rproject.lock</code>
 (<code><a href="../reference/Lock.html">rProject::Lock()</a></code>), and <code>make project</code> restores
-it, locally and in GitHub Actions. The lock records four things, not a
-whole library, because the image already holds almost every package:</p>
+it, locally and in GitHub Actions. The lock is a source like
+<code>project.R</code>: <code><a href="../reference/Log.html">Log()</a></code> lists it when it changed, and
+the next send takes it to the private repository, so a fresh clone
+(<code>FRESH=1</code>) builds from the lock of the last publication. The
+rProject of a build comes from the lock, not from the image: a new image
+does not move it; <code>make upgrade</code> does. The lock records four
+things, not a whole library, because the image already holds almost
+every package:</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -1584,6 +1598,39 @@ testbed, have five tiers. The README’s badges come from
 </table>
 <p>Tiers 3 and 4 use <code>continue-on-error</code>, so their badges
 stay green: read their results.</p>
+<p>A suggested package that cannot install or load in an r-hub container
+is named in <code>Config/rProject/rhub-ignore</code> of
+<code>DESCRIPTION</code> (pak references, <code>pkg=?ignore</code>):
+only the r-hub workflows read it, so the other checks keep the package.
+<code>Config/rProject/ci-ignore</code> is the same for the
+<code>R CMD check</code> workflows and the coverage.
+<code><a href="../articles/ci.html">vignette("ci")</a></code> lists every workflow and how a failure is
+read.</p>
+</div>
+<div class="section level2">
+<h2 id="more">More<a class="anchor" aria-label="anchor" href="#more"></a>
+</h2>
+<ul>
+<li>
+<code><a href="../articles/changeset.html">vignette("changeset")</a></code>: a change set, from the spec to
+the verified send.</li>
+<li>
+<code><a href="../articles/repositories.html">vignette("repositories")</a></code>: the private repository, the
+mirror, Overleaf, the share repository, the public one.</li>
+<li>
+<code><a href="../articles/releases.html">vignette("releases")</a></code>: <code>.sim/make.sh</code>, “build
+rProject”, “build docs”, “pub <set>”, and the PUB check.</set>
+</li>
+<li>
+<code><a href="../articles/ci.html">vignette("ci")</a></code>: the workflows, their settings, and
+reading a failure.</li>
+<li>
+<code><a href="../articles/rollout.html">vignette("rollout")</a></code>: a new rProject in every
+project.</li>
+<li>
+<code><a href="../articles/agents.html">vignette("agents")</a></code>: who does what, the keyword agents,
+long jobs, and setting up a machine.</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

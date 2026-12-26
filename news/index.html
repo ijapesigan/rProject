@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.149</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.151</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,6 +20,11 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/agents.html">Working with AI Agents</a></li>
+    <li><a class="dropdown-item" href="../articles/changeset.html">A Change Set, from Spec to Send</a></li>
+    <li><a class="dropdown-item" href="../articles/ci.html">Continuous Integration</a></li>
+    <li><a class="dropdown-item" href="../articles/releases.html">Publishing: from a Verified Push to a Public Release</a></li>
+    <li><a class="dropdown-item" href="../articles/repositories.html">Repositories: Private, Mirror, Overleaf, Share, and Public</a></li>
+    <li><a class="dropdown-item" href="../articles/rollout.html">Rolling a New rProject Out to Projects</a></li>
     <li><a class="dropdown-item" href="../articles/session.html">rProject: Session</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">How an rProject Project Works</a></li>
     <li><a class="dropdown-item" href="../articles/tags.html">Library Tags</a></li>
@@ -40,6 +45,50 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.151" id="rproject-00151">rProject 0.0.151<a class="anchor" aria-label="anchor" href="#rproject-00151"></a></h2>
+<p>Lessons of a fresh build of manEmotionMultipleTimescales (spec <code>2026-12-26-emo-lessons</code>).</p>
+<div class="section level3">
+<h3 id="added-0-0-151">Added<a class="anchor" aria-label="anchor" href="#added-0-0-151"></a></h3>
+<ul><li>
+<code>make lint</code>: the house check <code>md-equation</code> (<code>.LintMdEquation()</code>, a warning). A bare <code>\begin{equation}</code>, <code>align</code>, <code>gather</code>, or <code>multline</code> in an <code>.Rmd</code>, <code>.Rmd.orig</code>, <code>.qmd</code>, or <code>.md</code> file, outside <code>$$ ... $$</code> and outside a code block, breaks KaTeX on the pkgdown site: the first equation is blank and the inline math after it stays raw. The math guide and the Markdown guide say so: in R Markdown and Markdown a display equation is <code>$$ ... $$</code>; <code>equation</code> is for <code>.Rtex</code> and <code>.tex</code>.</li>
+<li>
+<code>.sim/make.sh</code>: <code>CLEAN_DATA_FILES</code>, the project’s own line (like <code>--mem</code> and <code>--time</code>; <code><a href="../reference/Conform.html">Conform()</a></code> ignores its value): more outputs of the data scripts that <code>CLEAN_DATA=1</code> removes and lists, for what a script writes outside <code>results/</code>. Nothing outside the project is removed. The header says where the rProject of a build comes from (the lock, not the image) and what to do while another job pulls the image of a new pin.</li>
+<li>
+<code>verify.sh</code>: the pushed <code>.setup/todo/todo.txt</code> replaces the placeholder of <code><a href="../reference/AI.html">AI()</a></code> (the one line <code>TODO</code>) here (“1 to-do list”).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-151">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-151"></a></h3>
+<ul><li>
+<code>.setup/scripts/rproject.lock</code> is compared, listed by <code><a href="../reference/Log.html">Log()</a></code>, and sent like <code>project.R</code>, so the private repository has the lock of the last publication and <code>FRESH=1</code> builds from it. <code>verify.sh</code> copies a lock that is behind an earlier push.</li>
+<li>
+<code>rp audit</code>: the files that are only here are grouped by the highest folder that holds no file of the repository, then the deepest folder they share; in a folder that holds files of the repository each file is its own row (no more row <code>.setup/latex</code> for files in <code>.setup/latex/clean/</code>). A PDF that differs gets the note “PDF: compare with Verify()”, and the line counts such files: a rebuilt PDF differs in its dates only.</li>
+<li>
+<code>.LintMdStrip()</code> blanks the lines of a <code>$$ ... $$</code> block, so an equation line that starts with <code>+</code> or <code>*</code> is no bullet (<code>md-bullet</code>); the math rules still read the block.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixed-0-0-151">Fixed<a class="anchor" aria-label="anchor" href="#fixed-0-0-151"></a></h3>
+<ul><li>
+<code><a href="../reference/Log.html">Log()</a></code> took the spec of another topic whose name ends alike (<code>audit-fixes</code> took <code>2026-11-30-revision-audit-fixes.md</code>): the spec is <code>YYYY-MM-DD-&lt;topic&gt;.md</code>, as the log is.</li>
+<li>
+<code><a href="../reference/SizeCheck.html">SizeCheck()</a></code> counted the output of the Slurm jobs (<code>.sim/*.out</code>, <code>.sim/*.err</code>), which is never sent.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.150" id="rproject-00150">rProject 0.0.150<a class="anchor" aria-label="anchor" href="#rproject-00150"></a></h2>
+<div class="section level3">
+<h3 id="added-0-0-150">Added<a class="anchor" aria-label="anchor" href="#added-0-0-150"></a></h3>
+<ul><li>
+<code>Config/rProject/rhub-ignore</code> in <code>DESCRIPTION</code>: pak references (<code>pkg=?ignore</code>) for suggested packages that an r-hub container cannot install or load. Only the five r-hub workflow templates read it, so the <code>R CMD check</code> workflows and the coverage keep the package (<code>Config/rProject/ci-ignore</code> stays theirs). rProject sets it for <code>pdftools</code>, which builds but does not load in the <code>rchk</code> and <code>debian-clang</code> containers.</li>
+<li>Vignettes: <code>changeset</code> (a change set, from the spec to the send), <code>repositories</code> (the private repository, the mirror, Overleaf, the share repository, the public one), <code>releases</code> (<code>.sim/make.sh</code>, “build rProject”, “build docs”, “pub <set>”, the PUB check), <code>ci</code> (the workflows, their settings, reading a failure), and <code>rollout</code> (a new rProject in every project).</set></li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-150">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-150"></a></h3>
+<ul><li>
+<code><a href="../articles/structure.html">vignette("structure")</a></code>, <code><a href="../articles/agents.html">vignette("agents")</a></code>, and <code><a href="../articles/rProject.html">vignette("rProject")</a></code>: which types keep an Overleaf mirror, the r-hub setting, <code>gh</code> and <code>glab</code> on a machine, and links to the new vignettes.</li>
+<li>The global instructions: a restyle by <code>make lint</code> is always sent; which types keep an Overleaf mirror; the mirrors live in one group; a pull request on a public repository is ported, never merged.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.149" id="rproject-00149">rProject 0.0.149<a class="anchor" aria-label="anchor" href="#rproject-00149"></a></h2>
 <div class="section level3">

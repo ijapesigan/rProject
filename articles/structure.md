@@ -132,11 +132,12 @@ Notes:
   precompiled vignette again; it keeps the saved results, so no model is
   fitted again. `CLEAN_DATA=1` removes the scripts’ outputs (everything
   in a `results/` folder, every `*.Rds` outside it, and `data/*.rda`
-  when a script builds them), so `make all` reruns every analysis; the
-  job lists the removed files in `tmp/` next to the project and, at its
-  end, names those that no script wrote again. The job’s first lines
-  (“This job:”) say what it rebuilds, what it keeps, and whether it
-  publishes.
+  when a script builds them, and what the project’s own line
+  `CLEAN_DATA_FILES=` of `make.sh` names: outputs a script writes
+  elsewhere), so `make all` reruns every analysis; the job lists the
+  removed files in `tmp/` next to the project and, at its end, names
+  those that no script wrote again. The job’s first lines (“This job:”)
+  say what it rebuilds, what it keeps, and whether it publishes.
 - The lines `#SBATCH --mem` and `#SBATCH --time` of `.sim/make.sh` are
   the project’s own: `make conform` does not compare their values, and
   the keyword builds (`release-run.sh`) use them unless `MEM` or `TIME`
@@ -293,11 +294,12 @@ in it) and names them, so that they can be deleted in Overleaf too.
 ## From the private to the public repository
 
 1.  **Edit locally.** The private GitHub repository is primary (rProject
-    0.0.97 or later). Agents edit a local copy; a project without a
-    manuscript to share keeps its Overleaf project as a mirror (the user
-    pulls from GitHub in Overleaf, and pushes to GitHub right after
-    editing there; the next pull, `verify.sh`, copies those files into
-    the local copy where it did not change them, and prints
+    0.0.97 or later). Agents edit a local copy; manuscripts, talks, and
+    the CV keep an Overleaf project as a mirror; packages, docker, lib,
+    and organize projects, and rProject, have none (the user pulls from
+    GitHub in Overleaf, and pushes to GitHub right after editing there;
+    the next pull, `verify.sh`, copies those files into the local copy
+    where it did not change them, and prints
     `O2G: <n> commits, <n> files`; a file whose local copy is an earlier
     version of the pushed one is behind, not changed, and is copied too,
     `(<n> behind an earlier push)`).
@@ -381,6 +383,12 @@ scripts that publish several projects (`pub.sh`, `build-docs.sh`,
 `make auto` writes `.setup/scripts/rproject.lock`
 ([`rProject::Lock()`](https://ijapesigan.github.io/rProject/reference/Lock.md)),
 and `make project` restores it, locally and in GitHub Actions. The lock
+is a source like `project.R`:
+[`Log()`](https://ijapesigan.github.io/rProject/reference/Log.md) lists
+it when it changed, and the next send takes it to the private
+repository, so a fresh clone (`FRESH=1`) builds from the lock of the
+last publication. The rProject of a build comes from the lock, not from
+the image: a new image does not move it; `make upgrade` does. The lock
 records four things, not a whole library, because the image already
 holds almost every package:
 
@@ -512,3 +520,29 @@ five tiers. The README’s badges come from `.github/workflows` at
 
 Tiers 3 and 4 use `continue-on-error`, so their badges stay green: read
 their results.
+
+A suggested package that cannot install or load in an r-hub container is
+named in `Config/rProject/rhub-ignore` of `DESCRIPTION` (pak references,
+`pkg=?ignore`): only the r-hub workflows read it, so the other checks
+keep the package. `Config/rProject/ci-ignore` is the same for the
+`R CMD check` workflows and the coverage.
+[`vignette("ci")`](https://ijapesigan.github.io/rProject/articles/ci.md)
+lists every workflow and how a failure is read.
+
+## More
+
+- [`vignette("changeset")`](https://ijapesigan.github.io/rProject/articles/changeset.md):
+  a change set, from the spec to the verified send.
+- [`vignette("repositories")`](https://ijapesigan.github.io/rProject/articles/repositories.md):
+  the private repository, the mirror, Overleaf, the share repository,
+  the public one.
+- [`vignette("releases")`](https://ijapesigan.github.io/rProject/articles/releases.md):
+  `.sim/make.sh`, “build rProject”, “build docs”, “pub ”, and the PUB
+  check.
+- [`vignette("ci")`](https://ijapesigan.github.io/rProject/articles/ci.md):
+  the workflows, their settings, and reading a failure.
+- [`vignette("rollout")`](https://ijapesigan.github.io/rProject/articles/rollout.md):
+  a new rProject in every project.
+- [`vignette("agents")`](https://ijapesigan.github.io/rProject/articles/agents.md):
+  who does what, the keyword agents, long jobs, and setting up a
+  machine.

@@ -3,11 +3,16 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   agents: agents.html
+  changeset: changeset.html
+  ci: ci.html
+  releases: releases.html
+  repositories: repositories.html
+  rollout: rollout.html
   rProject: rProject.html
   session: session.html
   structure: structure.html
   tags: tags.html
-last_built: 2026-12-26T05:43Z
+last_built: 2026-12-26T16:39Z
 urls:
   reference: https://ijapesigan.github.io/rProject//reference
   article: https://ijapesigan.github.io/rProject//articles

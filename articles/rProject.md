@@ -51,6 +51,16 @@ make
 
 ## More Information
 
+The vignettes describe how a project is laid out and how work moves:
+[`vignette("structure")`](https://ijapesigan.github.io/rProject/articles/structure.md),
+[`vignette("changeset")`](https://ijapesigan.github.io/rProject/articles/changeset.md),
+[`vignette("repositories")`](https://ijapesigan.github.io/rProject/articles/repositories.md),
+[`vignette("releases")`](https://ijapesigan.github.io/rProject/articles/releases.md),
+[`vignette("ci")`](https://ijapesigan.github.io/rProject/articles/ci.md),
+[`vignette("rollout")`](https://ijapesigan.github.io/rProject/articles/rollout.md),
+and
+[`vignette("agents")`](https://ijapesigan.github.io/rProject/articles/agents.md).
+
 See [GitHub Pages](https://ijapesigan.github.io/rProject) for package
 documentation.
 
