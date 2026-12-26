@@ -44,3 +44,4 @@ Suggests:
     testthat,
     withr
 Config/roxygen2/version: 8.1.2.9000
+Config/rProject/ci-ignore: pdftools=?ignore
