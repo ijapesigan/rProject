@@ -22,6 +22,7 @@ Imports: BiocManager, cffr, covr, devtools, distro, jsonlite, knitr,
         roxygen2, rprojroot, stats, styler, tinytex, utils
 Suggests: ggplot2, pdftools, testthat, withr
 Config/roxygen2/version: 8.1.2.9000
+Config/rProject/ci-ignore: pdftools=?ignore
 NeedsCompilation: no
 Packaged: 2026-12-26 05:32:38 UTC; root
 Author: Ivan Jacob Agaloos Pesigan [aut, cre, cph] (ORCID:
