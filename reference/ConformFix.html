@@ -4,6 +4,8 @@ it writes the missing tier 1 template files and the files every package
 has (from reference when it has them, else from rProject), and removes
 the strays (main.tex, an empty .tmp-r/) from the working copy.
 It never overwrites a file, and never touches a decide or info row.
+One fix edits a file: a csl: line that is the URL of the APA style
+becomes the local apa.csl that Bib() writes (csl-remote).
 Strays are removed only with remove = TRUE, and never a locked copy.
 Then it keeps the records in step:
 it adds a &quot;Structure audit additions&quot; section to the log
@@ -22,6 +24,8 @@ it writes the missing tier 1 template files and the files every package
 has (from reference when it has them, else from rProject), and removes
 the strays (main.tex, an empty .tmp-r/) from the working copy.
 It never overwrites a file, and never touches a decide or info row.
+One fix edits a file: a csl: line that is the URL of the APA style
+becomes the local apa.csl that Bib() writes (csl-remote).
 Strays are removed only with remove = TRUE, and never a locked copy.
 Then it keeps the records in step:
 it adds a &quot;Structure audit additions&quot; section to the log
@@ -43,7 +47,7 @@ Nothing is committed or pushed."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.151</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.153</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,6 +92,8 @@ it writes the missing tier 1 template files and the files every package
 has (from <code>reference</code> when it has them, else from rProject), and removes
 the strays (<code>main.tex</code>, an empty <code>.tmp-r/</code>) from the working copy.
 It never overwrites a file, and never touches a <code>decide</code> or <code>info</code> row.
+One fix edits a file: a <code>csl:</code> line that is the URL of the APA style
+becomes the local <code>apa.csl</code> that <code><a href="Bib.html">Bib()</a></code> writes (<code>csl-remote</code>).
 Strays are removed only with <code>remove = TRUE</code>, and never a locked copy.
 Then it keeps the records in step:
 it adds a "Structure audit additions" section to the log
@@ -160,6 +166,7 @@ The folder for the raw outputs of the final re-check.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Returns a list, invisibly, with the files written (<code>new</code>), the
+files edited (<code>edited</code>), the
 files to delete in Overleaf (<code>overleaf</code>), the local-only removals
 (<code>local</code>), the log
 (<code>NULL</code> when there was nothing to fix), and <code>check</code>, the findings of the

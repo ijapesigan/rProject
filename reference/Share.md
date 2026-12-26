@@ -6,8 +6,8 @@ and puts it in the clone of the share repository, in the folder
 `<stem>/`, for the Overleaf project that the co-authors edit. The share
 repository is named in `.setup/repo/share-github.md`; its clone is
 `<work>/share/<project>/`, outside the project. The clean `.tex`, its
-figures and styles, and `bib.bib` are shared; the PDFs, the `.bbl`, and
-the tracked view are not (Overleaf compiles the copy).
+figures and styles, and `bib.bib` are shared for editing; the `.bbl` and
+the zip are not (Overleaf compiles the copy).
 
 ## Usage
 
@@ -40,13 +40,15 @@ Share(
 
   Logical. If `TRUE`, run
   [`LatexClean()`](https://ijapesigan.github.io/rProject/reference/LatexClean.md)
-  first. If `FALSE`, share the existing clean copy.
+  first, with the tracked view. If `FALSE`, share the existing clean
+  copy.
 
 - word:
 
-  Logical. If `TRUE`, share the Word copy and its PDF in `<stem>/word/`.
-  If `NULL` (the default), `TRUE` unless the environment variable
-  `RPROJECT_SHARE_WORD` is `FALSE` (`share.sh <image> <stem> noword`).
+  Logical. If `TRUE`, share the Word copy (the `.docx`) in
+  `<stem>/word/`. If `NULL` (the default), `TRUE` unless the environment
+  variable `RPROJECT_SHARE_WORD` is `FALSE`
+  (`share.sh <image> <stem> noword`).
 
 ## Value
 
@@ -55,14 +57,21 @@ changed).
 
 ## Details
 
+The PDFs are shared for reading, in `<stem>/pdf/`, at every share and
+with or without the Word copy: the clean PDF (`<stem>.pdf`), the
+reference copy of the document for every co-author, and the tracked PDF
+(`<stem>-tracked.pdf`) when the document has tracked changes (a response
+letter has none).
+
 With `word = TRUE` (the default), `Share()` also writes the Word copy
 ([`LatexWord()`](https://ijapesigan.github.io/rProject/reference/LatexWord.md))
-and puts it with its PDF in `<stem>/word/`, for co-authors who edit in
-Word; both are made at every share, from the same clean copy. It stops
-before it commits when the Word copy is not complete. The folder `word/`
-is not an edit to port:
+and puts the `.docx` in `<stem>/word/`, for co-authors who edit in Word;
+it is made at every share, from the same clean copy. It stops before it
+commits when the Word copy is not complete. The folders `pdf/` and
+`word/` are not edits to port:
 [`SharePull()`](https://ijapesigan.github.io/rProject/reference/SharePull.md)
-and the check below ignore it.
+and the check below ignore them. The first share with this layout
+removes the `word/<stem>.pdf` of rProject 0.0.152 and older.
 
 `Share()` refuses when the share repository changed `<stem>/` after the
 last share or port (`.setup/repo/share-state.tsv`): run

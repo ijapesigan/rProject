@@ -2,11 +2,14 @@
 
 Joins the `.bib` files in `.setup/latex/bib` into `bib.bib`, verbatim
 and in file-name order, and copies it to `.setup/quarto/bib/quarto.bib`
-and `vignettes/vignettes.bib` when those folders exist. Without sources
-(a clone of the repository, which has only `bib.bib`), the existing
-`bib.bib` is copied. The source files are never rewritten: in `lib-*`
-projects they are the entries themselves (one entry per file, ASCII with
-LaTeX accents).
+and `vignettes/vignettes.bib` when those folders exist. It also copies
+the APA citation style that rProject ships (`inst/csl/apa.csl`) beside
+them, as `.setup/quarto/bib/apa.csl` and `vignettes/apa.csl`, so that
+`csl: apa.csl` renders without the network. Without sources (a clone of
+the repository, which has only `bib.bib`), the existing `bib.bib` is
+copied. The source files are never rewritten: in `lib-*` projects they
+are the entries themselves (one entry per file, ASCII with LaTeX
+accents).
 [`LibCheck()`](https://ijapesigan.github.io/rProject/reference/LibCheck.md)
 validates them with biber.
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.151</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.153</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,44 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.153" id="rproject-00153">rProject 0.0.153<a class="anchor" aria-label="anchor" href="#rproject-00153"></a></h2>
+<p>The PDFs of a shared document are in <code>&lt;stem&gt;/pdf/</code> (spec <code>2026-12-26-submitted-archive</code>, part A; the user: “Put the pdf in pdf folder not in word.”).</p>
+<div class="section level3">
+<h3 id="changed-0-0-153">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-153"></a></h3>
+<ul><li>
+<code><a href="../reference/Share.html">Share()</a></code> always writes <code>&lt;stem&gt;/pdf/</code> in the share repository: the clean PDF (<code>&lt;stem&gt;.pdf</code>), the reference copy of the document for every co-author, and the tracked PDF (<code>&lt;stem&gt;-tracked.pdf</code>) when the document has tracked changes. They come from the clean copy (<code>.setup/latex/clean/&lt;stem&gt;/</code>), so <code><a href="../reference/Share.html">Share()</a></code> now runs <code><a href="../reference/LatexClean.html">LatexClean()</a></code> with the tracked view (one more compilation for such a document) and stops when the clean copy has no PDF. <code>&lt;stem&gt;/word/</code> keeps only the <code>.docx</code>, and <code>share.sh &lt;image&gt; &lt;stem&gt; noword</code> still shares the PDFs (it shared none before).</li>
+<li>
+<code>pdf/</code> is not an edit to port: the “unported edits” check of <code><a href="../reference/Share.html">Share()</a></code> and the log, the diff, and <code>new/</code> of <code><a href="../reference/SharePull.html">SharePull()</a></code> leave it out, as they leave <code>word/</code> out (<code>.ShareExclude()</code>).</li>
+<li>The first share of a document with this layout removes <code>&lt;stem&gt;/word/&lt;stem&gt;.pdf</code> from the share repository, in the same commit. A project needs <code>make upgrade</code> and one share per document; nothing in the project’s own folders moves.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="not-built-0-0-153">Not built<a class="anchor" aria-label="anchor" href="#not-built-0-0-153"></a></h3>
+<ul><li>Part B of the spec (<code>make submitted ROUND=&lt;name&gt;</code>, the archive of a journal round in <code>.setup/submitted/</code>) is approved and waits for the user’s word.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.152" id="rproject-00152">rProject 0.0.152<a class="anchor" aria-label="anchor" href="#rproject-00152"></a></h2>
+<p>The citation style is a local file (spec <code>2026-12-26-csl-local</code>). The “Source Code” run of 0.0.151 failed on an HTTP 503 while pandoc fetched <code>apa.csl</code> from GitHub, so the <code>src</code> branch stayed at 0.0.149 and the r-hub runs did not test <code>Config/rProject/rhub-ignore</code>.</p>
+<div class="section level3">
+<h3 id="added-0-0-152">Added<a class="anchor" aria-label="anchor" href="#added-0-0-152"></a></h3>
+<ul><li>
+<code>inst/csl/apa.csl</code>: the APA 7 style of the Citation Style Language project (CC BY-SA 3.0; the source commit and the one change, two characters written as XML entities so the file is ASCII, are in <code>inst/csl/README.md</code>).</li>
+<li>
+<code><a href="../reference/Bib.html">Bib()</a></code> copies it beside each bibliography, as <code>vignettes/apa.csl</code> and <code>.setup/quarto/bib/apa.csl</code> (<code>.BibCsl()</code>); <code>Readme()</code>, <code><a href="../reference/Site.html">Site()</a></code>, and <code><a href="../reference/Quarto.html">Quarto()</a></code> put it where they render. A vignette, the README, and the Quarto site now say <code>csl: apa.csl</code> (<code>csl: .setup/quarto/bib/apa.csl</code> in <code>_quarto.yml</code>) and render without the network. Both copies are generated files: <code><a href="../reference/Verify.html">Verify()</a></code> and <code><a href="../reference/Conform.html">Conform()</a></code> skip them.</li>
+<li>
+<code><a href="../reference/Conform.html">Conform()</a></code>: the rule <code>csl-remote</code>. A <code>csl:</code> line that is a URL is a <code>fix</code> row where it is the APA style in a vignette, its <code>.Rmd.orig</code> source, <code>.setup/readme/README.Rmd</code>, or <code>.setup/quarto/_quarto.yml</code>, and a <code>decide</code> row anywhere else. <code><a href="../reference/ConformFix.html">ConformFix()</a></code> (<code>make conform FIX=TRUE</code>) rewrites the line, lists the file as edited, and puts it in the log; it is the one fix that edits a file. A precompiled vignette and its source are both rewritten, so nothing has to be rebuilt for the line.</li>
+<li>
+<code>make lint</code>: the house check <code>csl-remote</code> (<code>.LintRmdCsl()</code>, a warning): a <code>csl:</code> or <code>bibliography:</code> that is a URL in an <code>.Rmd</code>, <code>.Rmd.orig</code>, <code>.qmd</code>, or <code>_quarto.yml</code> file.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-152">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-152"></a></h3>
+<ul><li>
+<code>.LatexWordCsl()</code> (the Word copy of a manuscript) uses the shipped style first and the one of TeX Live second, so the citations are APA on a machine whose TeX has no <code>apa.csl</code>.</li>
+<li>
+<code><a href="../articles/ci.html">vignette("ci")</a></code>: a remote file read at build time is not a transient failure to rerun forever; the style is the example.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.151" id="rproject-00151">rProject 0.0.151<a class="anchor" aria-label="anchor" href="#rproject-00151"></a></h2>
 <p>Lessons of a fresh build of manEmotionMultipleTimescales (spec <code>2026-12-26-emo-lessons</code>).</p>

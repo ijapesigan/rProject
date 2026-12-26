@@ -97,6 +97,15 @@ Silence a finding only where it is, with its reason:
 The runs of tiers 3 and 4 use `continue-on-error`: their badge stays
 green, so their results are read.
 
+A transient failure that comes back is a dependency on the network, and
+it is removed: a file that a build fetches every time (a citation style,
+a bibliography, a logo) becomes a file of the project. The citation
+style is the example:
+[`Bib()`](https://ijapesigan.github.io/rProject/reference/Bib.md) writes
+`apa.csl` beside each bibliography, the headers say `csl: apa.csl`,
+`make lint` reports a `csl:` or `bibliography:` that is a URL
+(`csl-remote`), and `make conform FIX=TRUE` rewrites the line.
+
 ## Pull requests on a public repository
 
 The public repository is output, rebuilt from the private one at every

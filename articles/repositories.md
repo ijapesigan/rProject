@@ -110,12 +110,15 @@ The clean copy
 ([`LatexClean()`](https://ijapesigan.github.io/rProject/reference/LatexClean.md))
 is the `.tex` with the tracked changes accepted, its figures, styles,
 and cited references, with the PDF and the tracked PDF. The share
-repository has one folder per manuscript, and its Overleaf project is
-where the user and the co-authors edit. Overleaf’s review comments do
-not reach GitHub, so co-authors write `% NAME:` comments. Their edits
-come back as a diff and a latexdiff PDF in
-`.setup/latex/clean/<stem>-incoming/`, and are ported into the `.Rtex`
-as tracked changes.
+repository has one folder per manuscript (`<stem>/`), and its Overleaf
+project is where the user and the co-authors edit. In that folder,
+`pdf/` holds the clean PDF and, for a document with tracked changes, the
+tracked PDF, written at every share for reading; `word/` holds the Word
+copy (`share.sh ... noword` leaves it out). Neither folder is an edit to
+port. Overleaf’s review comments do not reach GitHub, so co-authors
+write `% NAME:` comments. Their edits come back as a diff and a
+latexdiff PDF in `.setup/latex/clean/<stem>-incoming/`, and are ported
+into the `.Rtex` as tracked changes.
 [`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md)
 refuses while edits are unported.
 

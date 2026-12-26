@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.151</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.153</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-26 16:39:27</h4>
+            <h4 data-toc-skip class="date">2026-12-26 20:23:26</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/repositories.Rmd" class="external-link"><code>vignettes/repositories.Rmd</code></a></small>
       <div class="d-none name"><code>repositories.Rmd</code></div>
@@ -262,10 +262,14 @@ before the first one goes.</p>
 <p>The clean copy (<code><a href="../reference/LatexClean.html">LatexClean()</a></code>) is the <code>.tex</code>
 with the tracked changes accepted, its figures, styles, and cited
 references, with the PDF and the tracked PDF. The share repository has
-one folder per manuscript, and its Overleaf project is where the user
-and the co-authors edit. Overleaf’s review comments do not reach GitHub,
-so co-authors write <code>% NAME:</code> comments. Their edits come back
-as a diff and a latexdiff PDF in
+one folder per manuscript (<code>&lt;stem&gt;/</code>), and its Overleaf
+project is where the user and the co-authors edit. In that folder,
+<code>pdf/</code> holds the clean PDF and, for a document with tracked
+changes, the tracked PDF, written at every share for reading;
+<code>word/</code> holds the Word copy (<code>share.sh ... noword</code>
+leaves it out). Neither folder is an edit to port. Overleaf’s review
+comments do not reach GitHub, so co-authors write <code>% NAME:</code>
+comments. Their edits come back as a diff and a latexdiff PDF in
 <code>.setup/latex/clean/&lt;stem&gt;-incoming/</code>, and are ported
 into the <code>.Rtex</code> as tracked changes. <code><a href="../reference/Share.html">Share()</a></code>
 refuses while edits are unported.</p>

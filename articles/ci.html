@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.151</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.153</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-26 16:39:25</h4>
+            <h4 data-toc-skip class="date">2026-12-26 20:23:23</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/ci.Rmd" class="external-link"><code>vignettes/ci.Rmd</code></a></small>
       <div class="d-none name"><code>ci.Rmd</code></div>
@@ -324,6 +324,15 @@ runner</td>
 </table>
 <p>The runs of tiers 3 and 4 use <code>continue-on-error</code>: their
 badge stays green, so their results are read.</p>
+<p>A transient failure that comes back is a dependency on the network,
+and it is removed: a file that a build fetches every time (a citation
+style, a bibliography, a logo) becomes a file of the project. The
+citation style is the example: <code><a href="../reference/Bib.html">Bib()</a></code> writes
+<code>apa.csl</code> beside each bibliography, the headers say
+<code>csl: apa.csl</code>, <code>make lint</code> reports a
+<code>csl:</code> or <code>bibliography:</code> that is a URL
+(<code>csl-remote</code>), and <code>make conform FIX=TRUE</code>
+rewrites the line.</p>
 </div>
 <div class="section level2">
 <h2 id="pull-requests-on-a-public-repository">Pull requests on a public repository<a class="anchor" aria-label="anchor" href="#pull-requests-on-a-public-repository"></a>

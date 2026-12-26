@@ -1,5 +1,92 @@
 # Changelog
 
+## rProject 0.0.153
+
+The PDFs of a shared document are in `<stem>/pdf/` (spec
+`2026-12-26-submitted-archive`, part A; the user: “Put the pdf in pdf
+folder not in word.”).
+
+### Changed
+
+- [`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md)
+  always writes `<stem>/pdf/` in the share repository: the clean PDF
+  (`<stem>.pdf`), the reference copy of the document for every
+  co-author, and the tracked PDF (`<stem>-tracked.pdf`) when the
+  document has tracked changes. They come from the clean copy
+  (`.setup/latex/clean/<stem>/`), so
+  [`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md)
+  now runs
+  [`LatexClean()`](https://ijapesigan.github.io/rProject/reference/LatexClean.md)
+  with the tracked view (one more compilation for such a document) and
+  stops when the clean copy has no PDF. `<stem>/word/` keeps only the
+  `.docx`, and `share.sh <image> <stem> noword` still shares the PDFs
+  (it shared none before).
+- `pdf/` is not an edit to port: the “unported edits” check of
+  [`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md)
+  and the log, the diff, and `new/` of
+  [`SharePull()`](https://ijapesigan.github.io/rProject/reference/SharePull.md)
+  leave it out, as they leave `word/` out (`.ShareExclude()`).
+- The first share of a document with this layout removes
+  `<stem>/word/<stem>.pdf` from the share repository, in the same
+  commit. A project needs `make upgrade` and one share per document;
+  nothing in the project’s own folders moves.
+
+### Not built
+
+- Part B of the spec (`make submitted ROUND=<name>`, the archive of a
+  journal round in `.setup/submitted/`) is approved and waits for the
+  user’s word.
+
+## rProject 0.0.152
+
+The citation style is a local file (spec `2026-12-26-csl-local`). The
+“Source Code” run of 0.0.151 failed on an HTTP 503 while pandoc fetched
+`apa.csl` from GitHub, so the `src` branch stayed at 0.0.149 and the
+r-hub runs did not test `Config/rProject/rhub-ignore`.
+
+### Added
+
+- `inst/csl/apa.csl`: the APA 7 style of the Citation Style Language
+  project (CC BY-SA 3.0; the source commit and the one change, two
+  characters written as XML entities so the file is ASCII, are in
+  `inst/csl/README.md`).
+- [`Bib()`](https://ijapesigan.github.io/rProject/reference/Bib.md)
+  copies it beside each bibliography, as `vignettes/apa.csl` and
+  `.setup/quarto/bib/apa.csl` (`.BibCsl()`); `Readme()`,
+  [`Site()`](https://ijapesigan.github.io/rProject/reference/Site.md),
+  and
+  [`Quarto()`](https://ijapesigan.github.io/rProject/reference/Quarto.md)
+  put it where they render. A vignette, the README, and the Quarto site
+  now say `csl: apa.csl` (`csl: .setup/quarto/bib/apa.csl` in
+  `_quarto.yml`) and render without the network. Both copies are
+  generated files:
+  [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
+  and
+  [`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md)
+  skip them.
+- [`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md):
+  the rule `csl-remote`. A `csl:` line that is a URL is a `fix` row
+  where it is the APA style in a vignette, its `.Rmd.orig` source,
+  `.setup/readme/README.Rmd`, or `.setup/quarto/_quarto.yml`, and a
+  `decide` row anywhere else.
+  [`ConformFix()`](https://ijapesigan.github.io/rProject/reference/ConformFix.md)
+  (`make conform FIX=TRUE`) rewrites the line, lists the file as edited,
+  and puts it in the log; it is the one fix that edits a file. A
+  precompiled vignette and its source are both rewritten, so nothing has
+  to be rebuilt for the line.
+- `make lint`: the house check `csl-remote` (`.LintRmdCsl()`, a
+  warning): a `csl:` or `bibliography:` that is a URL in an `.Rmd`,
+  `.Rmd.orig`, `.qmd`, or `_quarto.yml` file.
+
+### Changed
+
+- `.LatexWordCsl()` (the Word copy of a manuscript) uses the shipped
+  style first and the one of TeX Live second, so the citations are APA
+  on a machine whose TeX has no `apa.csl`.
+- [`vignette("ci")`](https://ijapesigan.github.io/rProject/articles/ci.md):
+  a remote file read at build time is not a transient failure to rerun
+  forever; the style is the example.
+
 ## rProject 0.0.151
 
 Lessons of a fresh build of manEmotionMultipleTimescales (spec

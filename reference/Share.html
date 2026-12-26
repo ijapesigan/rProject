@@ -4,13 +4,13 @@ in the clone of the share repository, in the folder &amp;lt;stem&amp;gt;/, for t
 Overleaf project that the co-authors edit. The share repository is named
 in .setup/repo/share-github.md; its clone is &amp;lt;work&amp;gt;/share/&amp;lt;project&amp;gt;/,
 outside the project. The clean .tex, its figures and styles, and
-bib.bib are shared; the PDFs, the .bbl, and the tracked view are not
+bib.bib are shared for editing; the .bbl and the zip are not
 (Overleaf compiles the copy)."><meta property="og:description" content="Writes the clean copy of one manuscript with LatexClean() and puts it
 in the clone of the share repository, in the folder &amp;lt;stem&amp;gt;/, for the
 Overleaf project that the co-authors edit. The share repository is named
 in .setup/repo/share-github.md; its clone is &amp;lt;work&amp;gt;/share/&amp;lt;project&amp;gt;/,
 outside the project. The clean .tex, its figures and styles, and
-bib.bib are shared; the PDFs, the .bbl, and the tracked view are not
+bib.bib are shared for editing; the .bbl and the zip are not
 (Overleaf compiles the copy)."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -19,7 +19,7 @@ bib.bib are shared; the PDFs, the .bbl, and the tracked view are not
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.151</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.153</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,7 @@ in the clone of the share repository, in the folder <code>&lt;stem&gt;/</code>, 
 Overleaf project that the co-authors edit. The share repository is named
 in <code>.setup/repo/share-github.md</code>; its clone is <code>&lt;work&gt;/share/&lt;project&gt;/</code>,
 outside the project. The clean <code>.tex</code>, its figures and styles, and
-<code>bib.bib</code> are shared; the PDFs, the <code>.bbl</code>, and the tracked view are not
+<code>bib.bib</code> are shared for editing; the <code>.bbl</code> and the zip are not
 (Overleaf compiles the copy).</p>
     </div>
 
@@ -99,13 +99,13 @@ Path to the clone of the share repository.</p></dd>
 
 <dt id="arg-latexclean">latexclean<a class="anchor" aria-label="anchor" href="#arg-latexclean"></a></dt>
 <dd><p>Logical.
-If <code>TRUE</code>, run <code><a href="LatexClean.html">LatexClean()</a></code> first.
+If <code>TRUE</code>, run <code><a href="LatexClean.html">LatexClean()</a></code> first, with the tracked view.
 If <code>FALSE</code>, share the existing clean copy.</p></dd>
 
 
 <dt id="arg-word">word<a class="anchor" aria-label="anchor" href="#arg-word"></a></dt>
 <dd><p>Logical.
-If <code>TRUE</code>, share the Word copy and its PDF in <code>&lt;stem&gt;/word/</code>.
+If <code>TRUE</code>, share the Word copy (the <code>.docx</code>) in <code>&lt;stem&gt;/word/</code>.
 If <code>NULL</code> (the default), <code>TRUE</code> unless the environment variable
 <code>RPROJECT_SHARE_WORD</code> is <code>FALSE</code> (<code>share.sh &lt;image&gt; &lt;stem&gt; noword</code>).</p></dd>
 
@@ -117,12 +117,18 @@ If <code>NULL</code> (the default), <code>TRUE</code> unless the environment var
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>With <code>word = TRUE</code> (the default), <code>Share()</code> also writes the Word copy
-(<code><a href="LatexWord.html">LatexWord()</a></code>) and puts it with its PDF in <code>&lt;stem&gt;/word/</code>, for
-co-authors who edit in Word; both are made at every share, from the same
+    <p>The PDFs are shared for reading, in <code>&lt;stem&gt;/pdf/</code>, at every share and
+with or without the Word copy: the clean PDF (<code>&lt;stem&gt;.pdf</code>), the
+reference copy of the document for every co-author, and the tracked PDF
+(<code>&lt;stem&gt;-tracked.pdf</code>) when the document has tracked changes (a response
+letter has none).</p>
+<p>With <code>word = TRUE</code> (the default), <code>Share()</code> also writes the Word copy
+(<code><a href="LatexWord.html">LatexWord()</a></code>) and puts the <code>.docx</code> in <code>&lt;stem&gt;/word/</code>, for
+co-authors who edit in Word; it is made at every share, from the same
 clean copy. It stops before it commits when the Word copy is not
-complete. The folder <code>word/</code> is not an edit to port: <code><a href="SharePull.html">SharePull()</a></code> and the
-check below ignore it.</p>
+complete. The folders <code>pdf/</code> and <code>word/</code> are not edits to port:
+<code><a href="SharePull.html">SharePull()</a></code> and the check below ignore them. The first share with this
+layout removes the <code>word/&lt;stem&gt;.pdf</code> of rProject 0.0.152 and older.</p>
 <p><code>Share()</code> refuses when the share repository changed <code>&lt;stem&gt;/</code> after the
 last share or port (<code>.setup/repo/share-state.tsv</code>): run <code><a href="SharePull.html">SharePull()</a></code>
 first, port the edits into the source, and mark them with
