@@ -9,7 +9,10 @@ The R and C++ checks are warnings until a project sets
 CI lints (project types `cran`, `rProject`, `man`, and `talk`), any
 `lintr` finding stops `make lint`, as it fails the CI job; findings in
 locked copies of another library are only counted.
-`LINTR_ERROR_ON_LINT=false` switches this off.
+`LINTR_ERROR_ON_LINT=false` switches this off. `lintr` reads the
+package's functions in its installed copy: when that copy lacks one that
+`R/` defines, a message names `make installlint` (`make build` and
+`make all` run it before the lint).
 
 ## Usage
 

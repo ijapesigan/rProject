@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.158</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.159</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,22 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.159" id="rproject-00159">rProject 0.0.159<a class="anchor" aria-label="anchor" href="#rproject-00159"></a></h2>
+<p>The lint of a fresh clone reads the package’s own functions (spec <code>install-before-lint</code>, 2026-12-27).</p>
+<div class="section level3">
+<h3 id="added-0-0-159">Added<a class="anchor" aria-label="anchor" href="#added-0-0-159"></a></h3>
+<ul><li>
+<code>make installlint</code> installs the package in the project’s <code>.library/</code>. <code>make build</code> and <code>make all</code> (so <code>make push</code> and <code>make release</code> too) run it before the lint: <code>lintr</code> looks up a package’s functions in its installed copy, and the image’s copy lacks what was added since the image was built. It does not run <code>make clean</code>.</li>
+<li>
+<code><a href="../reference/Lint.html">Lint()</a></code> says so when the installed copy lacks a function that <code>R/</code> defines.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-159">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-159"></a></h3>
+<ul><li>
+<code>make-install.R</code> takes the library to install in as an optional second argument.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.158" id="rproject-00158">rProject 0.0.158<a class="anchor" aria-label="anchor" href="#rproject-00158"></a></h2>
 <p>What was left of the specs <code>pub-local</code> and <code>mirror</code> (2026-12-27).</p>

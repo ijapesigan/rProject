@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.158</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.159</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-27 22:03:38</h4>
+            <h4 data-toc-skip class="date">2026-12-27 23:33:51</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/ci.Rmd" class="external-link"><code>vignettes/ci.Rmd</code></a></small>
       <div class="d-none name"><code>ci.Rmd</code></div>
@@ -263,6 +263,12 @@ finding), when the image has ShellCheck</td>
 </tr>
 </tbody>
 </table>
+<p><code>lintr</code> looks up a package’s functions in its installed
+copy. <code>make build</code> and <code>make all</code> therefore run
+<code>make installlint</code> first: it installs the package in
+<code>.library/</code>, so a function added since the image was built is
+known. <code>make lint</code> alone does not install; it prints a line
+when the installed copy lacks a function.</p>
 <p>Three things must agree between a local check and its CI twin: the
 files it reads, the version of the checker, and whether a finding stops
 anything. For ShellCheck:</p>

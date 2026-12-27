@@ -1,5 +1,25 @@
 # Changelog
 
+## rProject 0.0.159
+
+The lint of a fresh clone reads the package’s own functions (spec
+`install-before-lint`, 2026-12-27).
+
+### Added
+
+- `make installlint` installs the package in the project’s `.library/`.
+  `make build` and `make all` (so `make push` and `make release` too)
+  run it before the lint: `lintr` looks up a package’s functions in its
+  installed copy, and the image’s copy lacks what was added since the
+  image was built. It does not run `make clean`.
+- [`Lint()`](https://ijapesigan.github.io/rProject/reference/Lint.md)
+  says so when the installed copy lacks a function that `R/` defines.
+
+### Changed
+
+- `make-install.R` takes the library to install in as an optional second
+  argument.
+
 ## rProject 0.0.158
 
 What was left of the specs `pub-local` and `mirror` (2026-12-27).
