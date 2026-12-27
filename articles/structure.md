@@ -318,8 +318,8 @@ in it) and names them, so that they can be deleted in Overleaf too.
     a packed file. A project may have a mirror, a second private
     repository that only receives (`.setup/repo/private-mirror.md`: its
     address, or `none`): `send.sh` pushes the sent commit there after a
-    passing verify, and `rp mirror` pushes what is missing (`--check`
-    only reports).
+    passing verify, and `rp mirror` pushes what is missing (`all`: for
+    every project; `--check` only reports).
 3.  **Send.** Once the change set’s checks pass (the user approved its
     spec or plan; there is no second approval),
     `bash .setup/scripts/send.sh <image> <topic>` (on the host) commits

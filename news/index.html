@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.156</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.158</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,45 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.158" id="rproject-00158">rProject 0.0.158<a class="anchor" aria-label="anchor" href="#rproject-00158"></a></h2>
+<p>What was left of the specs <code>pub-local</code> and <code>mirror</code> (2026-12-27).</p>
+<div class="section level3">
+<h3 id="added-0-0-158">Added<a class="anchor" aria-label="anchor" href="#added-0-0-158"></a></h3>
+<ul><li>
+<code>gh-as.sh</code>: <code>gh_as &lt;owner&gt; &lt;arguments&gt;</code> runs one <code>gh</code> command as the login of a public repository’s owner. <code>pub.sh</code> starts the two workflows of the public rProject with it, and <code>build-docs.sh</code> reruns the failed jobs of an image. The active login does not change, and the token is never printed. <code>rp test</code>: <code>test_gh_as</code>, <code>test_pub_dispatch</code>.</li>
+<li>
+<code>rp mirror all</code> pushes every project that is behind its mirror, at most four at a time, with one line for each project that was behind or failed and a summary line; <code>rp mirror all --check</code> only reports. <code>rp test</code>: <code>test_mirror_all</code>, <code>test_mirror_bounds</code>.</li>
+<li>
+<code>share.sh</code> pushes the shared commit to the share repository’s mirror too, when <code>.setup/repo/share-mirror.md</code> has its address. A failed mirror push does not fail the share. <code>rp test</code>: <code>test_share_mirror</code>.</li>
+<li>
+<code><a href="../reference/Conform.html">Conform()</a></code> reports a project without <code>.setup/repo/private-mirror.md</code> (rule <code>repo</code>, <code>decide</code>); <code>none</code> is accepted.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-158">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-158"></a></h3>
+<ul><li>
+<code>rp start</code> names a mirror that is behind.</li>
+<li>Every remote call of <code>rp mirror</code> has a time limit (<code>RP_MIRROR_TIMEOUT</code>). <code>rp mirror --check</code> does not fetch, and says STOPPED (not “behind”) when the mirror does not answer.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.157" id="rproject-00157">rProject 0.0.157<a class="anchor" aria-label="anchor" href="#rproject-00157"></a></h2>
+<p>What the public release of 0.0.156 and “build docs” (2026-12-27) showed.</p>
+<div class="section level3">
+<h3 id="fixed-0-0-157">Fixed<a class="anchor" aria-label="anchor" href="#fixed-0-0-157"></a></h3>
+<ul><li>
+<code>.LockSha256()</code> (<code><a href="../reference/Submitted.html">Submitted()</a></code>, <code><a href="../reference/Lock.html">Lock()</a></code>) uses <code><a href="https://rdrr.io/r/tools/sha256sum.html" class="external-link">tools::sha256sum()</a></code>. On Windows, the <code>sha256sum</code> program did not give a plain sum, so the README of a submitted round had none. R older than 4.5.0 still runs the program.</li>
+<li>
+<code><a href="../reference/Test.html">Test()</a></code> (<code>make test</code>) stopped with “subscript out of bounds” in a project with a test file named <code>test.R</code>: the names of the files now follow testthat’s own rule.</li>
+<li>The test of the ShellCheck version in the workflow templates runs only in an Apptainer image: a CI runner has a ShellCheck of its own (Linux ARM: 0.9.0).</li>
+<li>
+<code>build-docs.sh</code>: when GitHub refuses the rerun of a failed image, the run stops with the reason and the link to click; a run that stops on any failed command names it and waits for the images job first, as its header says. <code>rp test</code>: <code>test_docs_stop</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-157">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-157"></a></h3>
+<ul><li>The workflow <code>shellcheck.yml</code> (types <code>cran</code>, <code>docker</code>, <code>lib</code>) names ShellCheck <code>v0.12.0</code>, the version now in <code>docs.sif</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.156" id="rproject-00156">rProject 0.0.156<a class="anchor" aria-label="anchor" href="#rproject-00156"></a></h2>
 <p>Small changes the audit of three specs named (2026-12-26).</p>

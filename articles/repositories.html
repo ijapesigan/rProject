@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.156</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.158</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-27 06:34:54</h4>
+            <h4 data-toc-skip class="date">2026-12-27 22:03:40</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/repositories.Rmd" class="external-link"><code>vignettes/repositories.Rmd</code></a></small>
       <div class="d-none name"><code>repositories.Rmd</code></div>
@@ -179,7 +179,13 @@ there and prints
 <li>
 <code>rp mirror</code> pushes what the mirror lacks (after a failed
 push, or after pushes that reached GitHub another way, such as from
-Overleaf); <code>rp mirror --check</code> only reports.</li>
+Overleaf); <code>rp mirror --check</code> only reports.
+<code>rp mirror all</code> does it for every project (with
+<code>--check</code>: only reports), and <code>rp start</code> names a
+mirror that is behind.</li>
+<li>
+<code>share.sh</code> does the same for a share repository whose
+mirror is in <code>.setup/repo/share-mirror.md</code>.</li>
 <li>Only the main branch of the private repository is mirrored. Public
 repositories are not.</li>
 <li>The push uses an SSH key of its own, registered with the mirror’s

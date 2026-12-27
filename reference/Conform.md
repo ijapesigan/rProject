@@ -23,8 +23,9 @@ in a `man` project), a file of `.setup/data-analysis/` or
 `.setup/data-process/` that is not a script and is outside `results/`
 (rule `results-folder`: generated files belong in `results/`; `not-run/`
 is left alone), and `.setup/repo/` (placeholder text, repository name,
-Overleaf URL). A `.gitignore` that Overleaf renamed to `gitignore` is
-accepted. A finding that the `reference` has too is not reported.
+Overleaf URL, the mirror's address). A `.gitignore` that Overleaf
+renamed to `gitignore` is accepted. A finding that the `reference` has
+too is not reported.
 
 ## Usage
 
