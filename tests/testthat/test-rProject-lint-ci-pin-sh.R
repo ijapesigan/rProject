@@ -126,6 +126,16 @@ lapply(
           object = unique(x = pins),
           expected = pins[1L]
         )
+        # a CI runner has a shellcheck of its own, at another version
+        testthat::skip_if(
+          condition = !nzchar(
+            x = Sys.getenv(
+              x = "APPTAINER_NAME",
+              unset = Sys.getenv(x = "SINGULARITY_NAME")
+            )
+          ),
+          message = "not in an Apptainer image"
+        )
         testthat::skip_if(
           condition = !nzchar(x = Sys.which(names = "shellcheck")),
           message = "no shellcheck in this image"

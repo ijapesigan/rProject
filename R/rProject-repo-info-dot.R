@@ -12,6 +12,8 @@
     private_github = read(file = "private-github.md"),
     private_overleaf = read(file = "private-overleaf.md"),
     public_github = read(file = "public-github.md"),
+    # the mirror of the private repository ("rp mirror"); "none": no mirror
+    private_mirror = read(file = "private-mirror.md"),
     # the private data repository ("rp data"); NA or "none": no large files
     private_data = read(file = "private-data.md")
   )

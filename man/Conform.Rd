@@ -68,7 +68,8 @@ are the template's, written once in a \code{man} project),
 a file of \verb{.setup/data-analysis/} or \verb{.setup/data-process/} that is not
 a script and is outside \verb{results/} (rule \code{results-folder}: generated
 files belong in \verb{results/}; \verb{not-run/} is left alone),
-and \verb{.setup/repo/} (placeholder text, repository name, Overleaf URL).
+and \verb{.setup/repo/} (placeholder text, repository name, Overleaf URL,
+the mirror's address).
 A \code{.gitignore} that Overleaf renamed to \code{gitignore} is accepted.
 A finding that the \code{reference} has too is not reported.
 }

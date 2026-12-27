@@ -298,6 +298,10 @@ lapply(
           text = "UNKNOWN/conformPkg",
           con = file.path(repo, "private-github.md")
         )
+        writeLines(
+          text = "none",
+          con = file.path(repo, "private-mirror.md")
+        )
         rows <- .TestConformRows(path = root, rule = "placeholder")
         testthat::expect_setequal(
           object = rows$file,
@@ -342,6 +346,28 @@ lapply(
         )
         repos <- .TestConformRows(path = root, rule = "repo")
         testthat::expect_equal(object = nrow(x = repos), expected = 2L)
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "a missing mirror address is the user's to decide"),
+      code = {
+        file <- file.path(root, ".setup", "repo", "private-mirror.md")
+        mirror <- function() {
+          rows <- .TestConformRows(path = root, rule = "repo")
+          rows[rows$file == ".setup/repo/private-mirror.md", ]
+        }
+        unlink(x = file)
+        rows <- mirror()
+        testthat::expect_equal(object = nrow(x = rows), expected = 1L)
+        testthat::expect_equal(object = rows$class, expected = "decide")
+        testthat::expect_equal(object = rows$fix, expected = "")
+        # an empty file has no address either
+        writeLines(text = "", con = file)
+        testthat::expect_equal(object = nrow(x = mirror()), expected = 1L)
+        for (value in c("none", "git@example.com:group/conformPkg.git")) {
+          writeLines(text = value, con = file)
+          testthat::expect_equal(object = nrow(x = mirror()), expected = 0L)
+        }
       }
     )
     testthat::test_that(

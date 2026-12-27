@@ -1,3 +1,34 @@
+# rProject 0.0.158
+
+What was left of the specs `pub-local` and `mirror` (2026-12-27).
+
+## Added
+
+- `gh-as.sh`: `gh_as <owner> <arguments>` runs one `gh` command as the login of a public repository's owner. `pub.sh` starts the two workflows of the public rProject with it, and `build-docs.sh` reruns the failed jobs of an image. The active login does not change, and the token is never printed. `rp test`: `test_gh_as`, `test_pub_dispatch`.
+- `rp mirror all` pushes every project that is behind its mirror, at most four at a time, with one line for each project that was behind or failed and a summary line; `rp mirror all --check` only reports. `rp test`: `test_mirror_all`, `test_mirror_bounds`.
+- `share.sh` pushes the shared commit to the share repository's mirror too, when `.setup/repo/share-mirror.md` has its address. A failed mirror push does not fail the share. `rp test`: `test_share_mirror`.
+- `Conform()` reports a project without `.setup/repo/private-mirror.md` (rule `repo`, `decide`); `none` is accepted.
+
+## Changed
+
+- `rp start` names a mirror that is behind.
+- Every remote call of `rp mirror` has a time limit (`RP_MIRROR_TIMEOUT`). `rp mirror --check` does not fetch, and says STOPPED (not "behind") when the mirror does not answer.
+
+# rProject 0.0.157
+
+What the public release of 0.0.156 and "build docs" (2026-12-27) showed.
+
+## Fixed
+
+- `.LockSha256()` (`Submitted()`, `Lock()`) uses `tools::sha256sum()`. On Windows, the `sha256sum` program did not give a plain sum, so the README of a submitted round had none. R older than 4.5.0 still runs the program.
+- `Test()` (`make test`) stopped with "subscript out of bounds" in a project with a test file named `test.R`: the names of the files now follow testthat's own rule.
+- The test of the ShellCheck version in the workflow templates runs only in an Apptainer image: a CI runner has a ShellCheck of its own (Linux ARM: 0.9.0).
+- `build-docs.sh`: when GitHub refuses the rerun of a failed image, the run stops with the reason and the link to click; a run that stops on any failed command names it and waits for the images job first, as its header says. `rp test`: `test_docs_stop`.
+
+## Changed
+
+- The workflow `shellcheck.yml` (types `cran`, `docker`, `lib`) names ShellCheck `v0.12.0`, the version now in `docs.sif`.
+
 # rProject 0.0.156
 
 Small changes the audit of three specs named (2026-12-26).

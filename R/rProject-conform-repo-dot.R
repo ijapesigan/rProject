@@ -47,6 +47,8 @@
       x = overleaf
     )
   )
+  # any value will do, "none" (no mirror, on purpose) too
+  no_mirror <- is.na(x = info$private_mirror)
   rows <- list(
     .ConformRow(
       rule = "placeholder",
@@ -65,6 +67,12 @@
       class = "decide",
       file = rep(x = ".setup/repo/private-overleaf.md", times = bad_overleaf),
       message = "not an Overleaf project URL"
+    ),
+    .ConformRow(
+      rule = "repo",
+      class = "decide",
+      file = rep(x = ".setup/repo/private-mirror.md", times = no_mirror),
+      message = "no address of the private repository's mirror, or `none`"
     )
   )
   if (remote && !bad_github) {
