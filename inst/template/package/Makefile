@@ -189,6 +189,13 @@ wordpull:
 	@echo "\n\nReading the returned Word copy...\n\n"
 	@Rscript -e "rProject::WordPull(\"${PWD}\", file = \"$(FILE)\", docx = \"$(DOCX)\")"
 
+# make submitted ROUND=<name> [FILE=<stem>] [JOURNAL=<name>] [ID=<number>]
+# archives the files of a submitted round (the clean PDFs, the tracked PDFs,
+# the zips, a README) in .setup/submitted/YYYY-MM-DD-<round>/ (private; sent)
+submitted:
+	@echo "\n\nArchiving the submitted round...\n\n"
+	@Rscript -e "rProject::Submitted(\"${PWD}\", round = \"$(ROUND)\", file = if (nzchar(\"$(FILE)\")) \"$(FILE)\", journal = \"$(JOURNAL)\", id = \"$(ID)\")"
+
 # project AI instructions: AGENTS.md, CLAUDE.md, .github/copilot-instructions.md
 ai:
 	@echo "\n\nWriting the project's AI instructions...\n\n"

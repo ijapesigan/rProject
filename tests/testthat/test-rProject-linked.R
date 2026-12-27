@@ -25,7 +25,9 @@ lapply(
     testthat::test_that(
       desc = paste(text, "reports the status of each file"),
       code = {
-        out <- suppressMessages(expr = Linked(path = path))
+        out <- suppressMessages(
+          expr = Linked(path = path, functions = functions)
+        )
         status <- stats::setNames(
           object = out$status,
           nm = basename(path = out$file)
@@ -49,23 +51,42 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, "reads the clone from .setup/repo/functions.md"),
+      desc = paste(text, "compares with the .verify clone of the library"),
       code = {
-        moved <- file.path(root, "elsewhere")
-        file.rename(from = functions, to = moved)
-        write(path, ".setup/repo/functions.md", moved)
+        # the folder functions next to the project is not read any more
         out <- suppressMessages(expr = Linked(path = path))
-        testthat::expect_identical(object = nrow(x = out), expected = 4L)
-        unlink(x = file.path(path, ".setup", "repo"), recursive = TRUE)
-        file.rename(from = moved, to = functions)
+        testthat::expect_identical(
+          object = unique(x = out$status),
+          expected = "not checked"
+        )
+        write(root, "devel-lib/.verify/R/lib-same.R", "x <- 1")
+        write(root, "devel-lib/.verify/R/lib-old.R", "x <- 2")
+        out <- suppressMessages(expr = Linked(path = path))
+        status <- stats::setNames(
+          object = out$status,
+          nm = basename(path = out$file)
+        )
+        testthat::expect_identical(
+          object = status[["lib-same.R"]],
+          expected = "same"
+        )
+        testthat::expect_identical(
+          object = status[["lib-old.R"]],
+          expected = "differs"
+        )
+        testthat::expect_identical(
+          object = status[["lib-gone.R"]],
+          expected = "no source"
+        )
+        unlink(x = file.path(root, "devel-lib"), recursive = TRUE)
       }
     )
     testthat::test_that(
-      desc = paste(text, "stops without a clone"),
+      desc = paste(text, "stops on a folder that does not exist"),
       code = {
         testthat::expect_error(
           object = Linked(path = path, functions = file.path(root, "none")),
-          regexp = "No clone of the functions repository"
+          regexp = "No folder "
         )
       }
     )

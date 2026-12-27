@@ -106,6 +106,7 @@ src/*.dll
 .setup/data-cache/
 .setup/todo/
 .setup/notes/
+.setup/submitted/
 .setup/repo/
 AGENTS.md
 CLAUDE.md

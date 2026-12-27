@@ -331,6 +331,14 @@ project the user and the co-authors edit. `share.sh <image> <stem> pull`
 `.setup/latex/clean/<stem>-incoming/`; once they are ported into the
 source as tracked changes, `share.sh <image> <stem> done` records them.
 
+The clean copies are generated and stay on the machine. What a journal receives is archived:
+after a round is submitted, `make submitted ROUND=<name>` (`Submitted()`) copies the clean PDFs,
+the tracked PDFs that show changes, and the zips into `.setup/submitted/YYYY-MM-DD-<round>/`,
+with a README that names the private commit, the share commit of each document, the image, the rProject
+version, and the SHA-256 of each file. The folder is private (the root `.gitignore` keeps it out of the
+public export) and is sent with the next change set. A round is final: a correction is a new round.
+It refuses a clean copy that is older than its source, and unported edits in the share repository.
+
 Co-authors who do not use LaTeX get a Word copy: `make word FILE=<stem>`
 (`LatexWord()`) converts the clean copy with pandoc, and the user sends the
 `.docx` with the PDF, which is the real version.
@@ -357,6 +365,7 @@ comments in the file that comes back, to be ported into the source.
 | `make template` | write the template files only |
 | `make latex`, `make pdf` | knit and compile the LaTeX sources |
 | `make latexclean` | clean copies of the documents with tracked changes, in `.setup/latex/clean/` (`FILE=<stem>` for one) |
+| `make submitted ROUND=<name>` | the files of a submitted round, in `.setup/submitted/YYYY-MM-DD-<round>/` (`FILE=`, `JOURNAL=`, `ID=`) |
 
 R runs only inside an Apptainer image:
 `apptainer exec -B ~/work:$(readlink -f ~/work) <image> make <target>` (on Roar, add `-B /scratch/ibp5092`).
@@ -479,6 +488,7 @@ Short messages from the user to an AI agent:
 | "pub <set>" | publish a set's changed projects from their private repositories, on the local machine (`pub.sh`, which runs each project's `.sim/make.sh`) |
 | "lib inbox" | scan the `organize-lib` inbox, show what to file, and file what the user approves |
 | "handoff" | rewrite `.setup/ai/handoff.md` without leaving |
+| "submitted <round>" | after a round went to the journal: `make latexclean`, `make submitted ROUND=<round>`, then send `.setup/submitted/` |
 | "wrap" | write the handoff, then `rp wrap <topic>`: checks, `claude.txt`, and the send, ready to clear or exit |
 | "start" | a fresh session: `rp start` (pending pushes, handoff, `todo.txt`, deadlines), report, and wait |
 

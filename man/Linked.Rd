@@ -2,7 +2,7 @@
 % Please edit documentation in R/rProject-linked.R
 \name{Linked}
 \alias{Linked}
-\title{Compare the Files Linked from the Functions Repository}
+\title{Compare the Copies of the Source Libraries}
 \usage{
 Linked(path, functions = NULL)
 }
@@ -11,23 +11,26 @@ Linked(path, functions = NULL)
 Project path.}
 
 \item{functions}{Character string or \code{NULL}.
-The local clone of the functions repository.
-If \code{NULL}, the path in \code{.setup/repo/functions.md},
-else \code{functions} next to the project.}
+A folder that holds the libraries as \verb{<lib>/<file>}, to compare with
+instead of the \code{.verify} clones.}
 }
 \value{
 Returns a data frame with the columns \code{file} and \code{status},
 invisibly.
 }
 \description{
-The files in \verb{.setup/r-dependencies/} are copies of the private
-functions repository (\verb{<lib>/<file>} there), regular files that go up
-with each upload. They are changed only there.
-\code{Linked()} compares each one, by content, with a local clone of functions.
+The files in \verb{.setup/r-dependencies/<lib>/} are copies of the files in
+\verb{R/} of the library \verb{<lib>}, regular files that go up with each send.
+They are changed only in the library.
+\code{Linked()} compares each one, by content, with the pushed state of its
+library: \verb{R/} of the \code{.verify} clone of the library project next to this
+one (\verb{<lib>}, \verb{devel-<lib>}, or \verb{cran-<lib>}).
 }
 \details{
 The status of a file is \code{same}, \code{differs}, \verb{name differs}
-(the source has only the \code{-dot} variant of the name), or \verb{no source}.
+(the source has only the \code{-dot} variant of the name), \verb{no source}
+(the library does not have the file), or \verb{not checked}
+(no \code{.verify} clone of the library).
 }
 \examples{
 \dontrun{

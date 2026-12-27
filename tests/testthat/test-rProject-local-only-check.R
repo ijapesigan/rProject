@@ -30,6 +30,9 @@ lapply(
               Share(path = path, file = "x")
             },
             function() {
+              SharePull(path = path, file = "x")
+            },
+            function() {
               Verify(path = path)
             },
             function() {

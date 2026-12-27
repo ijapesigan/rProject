@@ -43,7 +43,10 @@
 # comments do not count, and a project's .sim/make.sh uses the image that its
 # .sif/pull.sh or .sif/build.sh names). Where sbatch exists,
 # the images build as a Slurm job (1 core, 16 GB, 12 h), which
-# this script waits for; BUILD=host builds them here instead.
+# this script waits for; BUILD=host builds them here instead. The images need
+# docker-docs only, so the job starts right after it, and the projects listed
+# after docker-docs (docker-rocker) are published while it runs; the script
+# waits for the job at the end, and before it stops on a later project.
 #
 # The script runs from a copy of itself in <work>/tmp, so an edit to this file
 # cannot reach a running build (bash reads a running script from disk).
@@ -141,8 +144,18 @@ log() { echo "[$(date '+%F %T')] $*"; }
 reason=""
 summary=()
 built=""
+images_pid=""
 fail() {
   reason="$*"
+  # the images job started after docker-docs: its result first
+  if [[ -n "${images_pid}" ]]; then
+    log "stopping (${reason}); waiting for the images job first"
+    if images_wait; then
+      log "images: Slurm job ${slurm_job} ${slurm_state}"
+    else
+      log "images: Slurm job ${slurm_job:--} ${slurm_state} (see ${dir}.images-*.out)"
+    fi
+  fi
   log "STOPPED: $*"
   log "downloads kept in ${dir}"
   exit 1
@@ -214,6 +227,47 @@ script_uses() {
     done
   fi
   return 0
+}
+
+# images_as_job: do the images build as a Slurm job of their own?
+images_as_job() {
+  [[ "${images}" == TRUE && "${dry_run}" != "1" && "${BUILD:-}" != "host" ]] &&
+    [[ -z "${SLURM_JOB_ID:-}" ]] && command -v sbatch > /dev/null 2>&1
+}
+# images_submit: the image step as a Slurm job (this script, --images-only);
+# it waits for the job, and sets slurm_job and slurm_state
+images_submit() {
+  BUILD_DOCS_CHILD=1 BUILD_DOCS_DIR="${dir}" slurm_wait --cpus-per-task=1 \
+    --mem=16G --time=12:00:00 --job-name=build-docs-images \
+    --output="${dir}.images-%j.out" --export=ALL \
+    --wrap="bash ${BUILD_DOCS_COPY} --images-only ${image}"
+}
+# images_start: images_submit in the background, so the next project runs
+# meanwhile; its result ("<code> <job> <state>") goes to a file
+images_start() {
+  rm -f "${dir}.images-result"
+  (
+    trap - EXIT HUP INT TERM
+    code=0
+    images_submit || code=$?
+    echo "${code} ${slurm_job:--} ${slurm_state}" > "${dir}.images-result"
+  ) &
+  images_pid=$!
+}
+# images_wait: wait for images_start; sets slurm_job and slurm_state, and
+# returns 0 only when the job is COMPLETED
+images_wait() {
+  local pid="${images_pid}" code=1 job="" state="no result"
+  images_pid=""
+  [[ -n "${pid}" ]] || return 0
+  wait "${pid}" || true
+  if [[ -f "${dir}.images-result" ]]; then
+    read -r code job state < "${dir}.images-result" || true
+    rm -f "${dir}.images-result"
+  fi
+  slurm_job="${job}"
+  slurm_state="${state}"
+  [[ "${code}" == "0" ]]
 }
 
 # projects to run
@@ -305,7 +359,14 @@ id_wait() {
   return 1
 }
 
+previous=""
 for p in "${projects[@]}"; do
+  # the images need docker-docs only: their job runs during the next projects
+  if [[ "${previous}" == docker-docs && -z "${images_pid}" ]] && images_as_job; then
+    log "images: Slurm job (account ${SBATCH_ACCOUNT}, 1 core, 16 GB, 12 h); ${p} runs meanwhile"
+    images_start
+  fi
+  previous="${p}"
   log "== ${p}"
   rm -rf "${dir:?}/${p}"
   git clone -q "git@${private_host}:jeksterslab-psu/${p}.git" "${dir}/${p}" ||
@@ -363,15 +424,19 @@ done
 # docs.sif and docs-plus.sif, after docker-docs (or alone, --images-only:
 # the download only brings run-def.sh and docs-plus.def; nothing is pushed)
 # the image step as a Slurm job: the job is this script, --images-only
-if [[ "${images}" == TRUE && "${dry_run}" != "1" && "${BUILD:-}" != "host" ]] &&
-  [[ -z "${SLURM_JOB_ID:-}" ]] && command -v sbatch > /dev/null 2>&1 &&
+if [[ -n "${images_pid}" ]]; then
+  # started after docker-docs
+  log "images: waiting for the Slurm job"
+  images_wait ||
+    fail "images: Slurm job ${slurm_job:--} ${slurm_state} (see ${dir}.images-*.out)"
+  log "images: Slurm job ${slurm_job} ${slurm_state}"
+  images=FALSE
+  images_only_done=TRUE
+elif images_as_job &&
   { [[ "${images_only}" == TRUE ]] ||
     grep -qx docker-docs < <(printf '%s\n' "${projects[@]}"); }; then
   log "images: Slurm job (account ${SBATCH_ACCOUNT}, 1 core, 16 GB, 12 h); waiting"
-  BUILD_DOCS_CHILD=1 BUILD_DOCS_DIR="${dir}" slurm_wait --cpus-per-task=1 \
-    --mem=16G --time=12:00:00 --job-name=build-docs-images \
-    --output="${dir}.images-%j.out" --export=ALL \
-    --wrap="bash ${BUILD_DOCS_COPY} --images-only ${image}" ||
+  images_submit ||
     fail "images: Slurm job ${slurm_job:--} ${slurm_state} (see ${dir}.images-*.out)"
   log "images: Slurm job ${slurm_job} ${slurm_state}"
   images=FALSE

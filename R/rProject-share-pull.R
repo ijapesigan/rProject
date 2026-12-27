@@ -38,6 +38,7 @@ SharePull <- function(path,
                       file,
                       clone = .ShareDir(path = path),
                       done = FALSE) {
+  .CheckLocalOnly(path = path)
   path <- normalizePath(path = path)
   stem <- .ShareStem(file = file)
   clone <- .ShareClone(clone = clone)

@@ -3982,6 +3982,15 @@
   annotation = {bootstrap},
 }
 
+@Book{Dennis-Schnabel-1996,
+  author = {Dennis, Jr., J. E. and Robert B. Schnabel},
+  date = {1996},
+  title = {Numerical methods for unconstrained optimization and nonlinear equations},
+  doi = {10.1137/1.9781611971200},
+  isbn = {9780898713640},
+  publisher = {Society for Industrial and Applied Mathematics},
+}
+
 @Book{Efron-Tibshirani-1993,
   author = {Bradley Efron and Robert J. Tibshirani},
   date = {1993},
@@ -16833,6 +16842,20 @@ This edition includes R code for each numerical example in addition to Appendix 
   annotation = {r, r-packages},
 }
 
+@Article{Philipps-Hejblum-Prague-etal-2021,
+  author = {Viviane Philipps and Boris P. Hejblum and M{\'e}lanie Prague and Daniel Commenges and C{\'e}cile Proust-Lima},
+  date = {2021-12},
+  journaltitle = {The R Journal},
+  title = {Robust and efficient optimization using a {Marquardt-Levenberg} algorithm with {R} package {marqLevAlg}},
+  doi = {10.32614/rj-2021-089},
+  issn = {2073-4859},
+  number = {2},
+  pages = {365--379},
+  volume = {13},
+  abstract = {Implementations in R of classical general-purpose algorithms for local optimization generally have two major limitations which cause difficulties in applications to complex problems: too loose convergence criteria and too long calculation time. By relying on a Marquardt-Levenberg algorithm (MLA), a Newton-like method particularly robust for solving local optimization problems, we provide with marqLevAlg package an efficient and general-purpose local optimizer which (i) prevents convergence to saddle points by using a stringent convergence criterion based on the relative distance to minimum/maximum in addition to the stability of the parameters and of the objective function; and (ii) reduces the computation time in complex settings by allowing parallel calculations at each iteration. We demonstrate through a variety of cases from the literature that our implementation reliably and consistently reaches the optimum (even when other optimizers fail) and also largely reduces computational time in complex settings through the example of maximum likelihood estimation of different sophisticated statistical models.},
+  publisher = {The R Foundation},
+}
+
 @Article{Pick-Kasper-Allegue-etal-2023,
   author = {Joel L. Pick and Claudia Kasper and Hassen Allegue and Niels J. Dingemanse and Ned A. Dochtermann and Kate L. Laskowski and Marcos R. Lima and Holger Schielzeth and David F. Westneat and Jonathan Wright and Yimen G. Araya-Ajoy},
   date = {2023-10},
@@ -17751,6 +17774,20 @@ This edition includes R code for each numerical example in addition to Appendix 
   pages = {231--255},
   volume = {55},
   abstract = {Outliers can be more problematic in longitudinal data than in independent observations due to the correlated nature of such data. It is common practice to discard outliers as they are typically regarded as a nuisance or an aberration in the data. However, outliers can also convey meaningful information concerning potential model misspecification, and ways to modify and improve the model. Moreover, outliers that occur among the latent variables (innovative outliers) have distinct characteristics compared to those impacting the observed variables (additive outliers), and are best evaluated with different test statistics and detection procedures. We demonstrate and evaluate the performance of an outlier detection approach for multi-subject state-space models in a Monte Carlo simulation study, with corresponding adaptations to improve power and reduce false detection rates. Furthermore, we demonstrate the empirical utility of the proposed approach using data from an ecological momentary assessment study of emotion regulation together with an open-source software implementation of the procedures.},
+  publisher = {Informa UK Limited},
+}
+
+@Article{Yuan-Ling-Zhang-2024,
+  author = {Ke-Hai Yuan and Ling Ling and Zhiyong Zhang},
+  date = {2024-11},
+  journaltitle = {Structural Equation Modeling: A Multidisciplinary Journal},
+  title = {Scale-invariance, equivariance and dependency of structural equation models},
+  doi = {10.1080/10705511.2024.2353168},
+  issn = {1532-8007},
+  number = {6},
+  pages = {1027--1042},
+  volume = {31},
+  abstract = {Data in social and behavioral sciences typically contain measurement errors and do not have predefined metrics. Structural equation modeling (SEM) is widely used for the analysis of such data, where the scales of the manifest and latent variables are often subjective. This article studies how the model, parameter estimates, their standard errors (SEs), and the corresponding z-statistics are affected by the scales of the manifest and latent variables. Analytical and empirical results show that (1) the normal-distribution-based likelihood ratio statistic is scale-invariant with respect to scale changes of manifest and latent variables as well as to anchor change of latent variables; (2) the normal-distribution-based maximum likelihood (NML) parameter estimates are scale-equivariant with respect to scale-change of manifest and latent variables as well as to anchor change of latent variables; (3) standard errors (SEs) following the NML method are parallel-scale-equivariant with respect to scale changes of the manifest and latent variables; and (4) the z-statistics are scale-invariant with respect to scale changes of the manifest and latent variables. However, only (1) and (2) hold if latent variables are rescaled by changing anchors. Nevertheless, parameters that are not directly related to latent variables with changing anchors are still scale-equivariant and their z-statistics are still scale-invariant. The results are expected to advance understanding of SEM analysis, and also facilitate result interpretation and comparison across studies as in meta analysis.},
   publisher = {Informa UK Limited},
 }
 

@@ -366,6 +366,14 @@ if [[ ${bib_only} -eq 1 ]]; then
   projects=()
 fi
 
+# local_only <clone>: is the project never published? A review is
+# confidential, and public-github.md may say none; repos.md can be older
+local_only() {
+  local public="$1/.setup/repo/public-github.md"
+  grep -q '^type <- "review"' "$1/.setup/scripts/project.R" 2> /dev/null ||
+    [[ -f "${public}" && "$(tr -d '[:space:]' < "${public}")" == none ]]
+}
+
 # clone each candidate without its blobs, and select it when a file that
 # the public export keeps (not ignored by the project's .gitignore files)
 # changed since the public repository's newest commit
@@ -417,6 +425,7 @@ for p in "${projects[@]}"; do
   # (a checkout in the --no-checkout clone fetches blob by blob, and hung)
   git_clone --filter=blob:none "git@${private_host}:${private_of[${p}]}.git" "${d}" ||
     fail "cannot clone ${private_of[${p}]}"
+  local_only "${d}" && fail "${p}: local only (a review, or a public repository of none)"
   if [[ ! -f "${d}/.setup/repo/public-github.md" ]]; then
     mkdir -p "${d}/.setup/repo"
     echo "${pub}" > "${d}/.setup/repo/public-github.md"

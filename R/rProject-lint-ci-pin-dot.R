@@ -19,5 +19,6 @@
       )
     }
   )
-  .LintBind(rows = rows)
+  # and the ShellCheck of the workflow is the image's
+  .LintBind(rows = c(rows, list(.LintCiPinSh(path = path))))
 }

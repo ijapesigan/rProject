@@ -26,6 +26,7 @@ pkgdown/	rProject,cran,man,talk	FALSE	FALSE	make	the public site		the rendered p
 .setup/readme/	rProject,cran,man,lib,talk,cv,organize,grant,infra,docker	FALSE	FALSE	user	`Readme()`	.setup/readme/README.Rmd	`README.Rmd`, the source of `README.md`
 .setup/latex/	rProject,cran,man,lib,talk,cv,organize,grant,review	FALSE	FALSE	user, make	`Latex*()`, `Bib()`	.setup/latex/rProject-011-example.Rtex	LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated
 .setup/latex/clean/	rProject,cran,man,lib,talk,cv,organize,grant	TRUE	FALSE	make	co-authors, journals		clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip
+.setup/submitted/	man	TRUE	FALSE	make	journals, the user		the files of each submitted round (`make submitted ROUND=<name>`), one folder per round (`YYYY-MM-DD-<round>/`): the clean PDFs, the tracked PDFs, the zips, and a README with the private commit, the share commits, the image, and the SHA-256 of each file; sent, never published
 .setup/quarto/	rProject,cran,man,lib,talk	FALSE	FALSE	user, make	`Quarto()`		Quarto site sources
 .setup/load/	rProject,cran,man,lib,talk,cv,organize,grant	FALSE	FALSE	make	`.setup/latex/r-scripts/`, `prerender.R`		`load.R`, which loads the project for knitr and Quarto
 .setup/pkgdown/	rProject,cran,man,talk	FALSE	FALSE	user	`Site()`	.setup/pkgdown/_pkgdown.yml	`_pkgdown.yml`

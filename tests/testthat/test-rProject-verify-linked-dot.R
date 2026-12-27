@@ -36,6 +36,18 @@ lapply(
           regexp = "libA/libA-foo-dot.R (differs)",
           fixed = TRUE
         )
+        # a library without a .verify clone is named, not compared
+        unlink(x = file.path(work, "devel-libA"), recursive = TRUE)
+        x <- .VerifyLinked(path = path, private = path)
+        testthat::expect_equal(
+          object = unname(obj = x["status"]),
+          expected = "pass"
+        )
+        testthat::expect_match(
+          object = x[["detail"]],
+          regexp = "not checked (no .verify clone): libA",
+          fixed = TRUE
+        )
         unlink(x = work, recursive = TRUE)
       }
     )

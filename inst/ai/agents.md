@@ -51,8 +51,9 @@ maintains (aims, data, notation, co-authors, open issues).
 | `make share FILE=<stem>` | the clean copy of a manuscript to the share repository; on the host, `bash .setup/scripts/share.sh <image> <stem>` also pushes |
 | `make sharepull FILE=<stem>` | the co-authors' edits in `.setup/latex/clean/<stem>-incoming/`; `DONE=TRUE` once they are ported (`share.sh <image> <stem> pull` / `done`) |
 | `make word FILE=<stem>` | a Word copy of the clean document in `.setup/latex/clean/<stem>-word/`, for co-authors who do not use LaTeX; the user sends it with the PDF |
+| `make submitted ROUND=<name>` | after the user says a round was submitted: its files (clean PDFs, tracked PDFs, zips, a README with the commits and SHA-256) in `.setup/submitted/YYYY-MM-DD-<round>/` (private; sent with the change set; a round is final) |
 | `make wordpull FILE=<stem> DOCX=<file>` | the edits and comments in a returned Word copy (`incoming-<name>.md`), to port into the `.Rtex`; never convert the Word file back |
-| `make linked` | compare `.setup/r-dependencies/` with the functions clone |
+| `make linked` | compare `.setup/r-dependencies/` with the pushed state of each library |
 | `make auto` | publish to the public repository (checks the remote and the export first) |
 | `make release` | `make all`, the secret scan, then `make auto`; stops at the first failure |
 | `make dotfiles` | install the shell, tmux, Vim, and xterm files from rProject (`make all` does not) |
@@ -88,7 +89,7 @@ They are regular files, not links.
   send); then copy it into each project that has it and send the copies with
   that project's next change set. The reply and the log name them.
 - Copy only a library's pushed and verified state.
-- `make linked` compares the files with a local clone (`FUNCTIONS=<path>`).
+- `make linked` compares the files with each library's `.verify` clone (`FUNCTIONS=<path>`: another folder).
 
 ## Size
 

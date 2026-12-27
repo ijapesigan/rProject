@@ -27,6 +27,11 @@ if [[ ! -f "${image}" ]]; then
   echo "share.sh: no image ${image}" >&2
   exit 2
 fi
+# a review is confidential: it has no repository
+if grep -q '^type <- "review"' .setup/scripts/project.R 2> /dev/null; then
+  echo "share.sh: a review is local only" >&2
+  exit 1
+fi
 if [[ ! -f .setup/repo/share-github.md ]]; then
   echo "share.sh: no .setup/repo/share-github.md (owner/repo)" >&2
   exit 1

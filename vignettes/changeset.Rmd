@@ -72,7 +72,8 @@ The checks depend on the type of the project.
 | package (`cran-*`, rProject) | `make lint` (styler, lintr, the house rules), `make test` |
 | manuscript, talk | `make lint`; the tests, where the project has them |
 | docker, lib, organize | `make lint` where there is R code |
-| rProject, in addition | `bash .setup/scripts/rp test` (the shell tests), ShellCheck on the scripts |
+| a project with shell scripts | `make lint` runs ShellCheck on every script and stops on a finding |
+| rProject, in addition | `bash .setup/scripts/rp test` (the shell tests) |
 
 Heavy checks run as a Slurm job where the machine has Slurm, never on a submit node.
 

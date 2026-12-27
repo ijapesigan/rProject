@@ -3,7 +3,7 @@
 # rp pack and rp unpack, rp mirror and the mirror step of send.sh,
 # the copy of a file behind an earlier push, the files of a type, the restore of a missing file,
 # and the merge of index.md (verify.sh),
-# free_files_check, the cleanup of build-rproject.sh, the in-use check of build-docs.sh,
+# free_files_check, the cleanup of build-rproject.sh, the in-use check and the images job of build-docs.sh,
 # the mover and the split of a simulation (sim-move.sh, sim-move-job.sh, sim-split.sh)
 # (with the image block, the job block, and CLEAN_DATA=1 of .sim/make.sh), and release-run.sh on throwaway projects with local
 # git remotes: nothing reaches GitHub, and make is replaced by a stand-in.
@@ -1157,6 +1157,33 @@ test_wrap_review() {
   [[ "$(commits)" == "1" ]] || fail "a review was pushed"
 }
 
+# share.sh and pub.sh: a review never leaves the machine, and a project whose
+# public repository is none is not published
+test_local_only() {
+  local out d="${base}/clone"
+  : > "${base}/image.sif"
+  echo "jeksterslab-psu/manFoo-share" > .setup/repo/share-github.md
+  sed -i 's/"man"/"review"/' .setup/scripts/project.R
+  out="$(bash "${work}/rProject/inst/template/common/dot-setup/scripts/share.sh" \
+    "${base}/image.sif" manFoo-001 2>&1)" && fail "share.sh shared a review"
+  has "${out}" "share.sh: a review is local only"
+  [[ ! -e "${work}/share" ]] || fail "share.sh made a clone"
+  # shellcheck disable=SC1090
+  source <(sed -n '/^local_only() {$/,/^}$/p' "${work}/rProject/.setup/scripts/pub.sh")
+  declare -F local_only > /dev/null || fail "no local_only in pub.sh"
+  has "$(grep -A 1 'local_only "' "${work}/rProject/.setup/scripts/pub.sh")" "&& fail"
+  mkdir -p "${d}/.setup/scripts" "${d}/.setup/repo"
+  echo 'type <- "man"' > "${d}/.setup/scripts/project.R"
+  ! local_only "${d}" || fail "a project with no public-github.md is local only"
+  echo "ijapesigan/manFoo" > "${d}/.setup/repo/public-github.md"
+  ! local_only "${d}" || fail "a public project is local only"
+  echo "none" > "${d}/.setup/repo/public-github.md"
+  local_only "${d}" || fail "public none is published"
+  echo "ijapesigan/manFoo" > "${d}/.setup/repo/public-github.md"
+  echo 'type <- "review"' > "${d}/.setup/scripts/project.R"
+  local_only "${d}" || fail "a review is published"
+}
+
 # rp data with a stand-in for gh (a repository is a folder, a release a folder in it):
 # nothing reaches GitHub
 test_data() {
@@ -1318,7 +1345,10 @@ test_audit_groups() {
   has "$(cat "${detail}")" "differs"$'\t'".setup/latex/fig.pdf"$'\t'"PDF: compare with Verify()"
   has "$(cat "${detail}")" "only here"$'\t'".setup/latex/clean/doc"$'\t'"2 files"
   has "$(cat "${detail}")" "only here"$'\t'".setup/ai/notes"$'\t'"2 files"
-  has "$(cat "${list}")" ".setup/latex/clean/doc"$'\t'"unknown"$'\t'"TODO"
+  # generated, and what a journal received is archived: filled in, no TODO
+  clean_row=".setup/latex/clean/doc"$'\t'"generated"$'\t'"make latexclean; "
+  clean_row+="submitted copies in .setup/submitted/"
+  has "$(cat "${list}")" "${clean_row}"
   has "$(cat "${list}")" "R/new.R"$'\t'"unknown"$'\t'"TODO"
   # tests/ holds no file of the repository: the folder the files share
   has "$(cat "${list}")" "tests/testthat"$'\t'"unknown"$'\t'"TODO"
@@ -1602,6 +1632,48 @@ test_docs_in_use() {
   script_uses "${jobs}/uses.sh" docs.sif || fail "a script that uses the image does not count"
   ! script_uses "${jobs}/near.sh" docs.sif || fail "mydocs.sif counts as docs.sif"
   ! script_uses "(null)" docs.sif || fail "a job with no script counts"
+}
+
+# build-docs.sh, the images job after docker-docs: images_start returns at once (the next project
+# runs meanwhile), images_wait gives the job's result, and a job that did not complete fails
+# the functions sourced from build-docs.sh read these variables and call slurm_wait
+# shellcheck disable=SC2034,SC2329
+test_docs_images_overlap() {
+  local dir="${base}/run" image=docs.sif images=TRUE dry_run=0 images_pid="" code
+  local slurm_job="" slurm_state="" BUILD_DOCS_COPY=copy.sh state=COMPLETED
+  local script="${work}/rProject/.setup/scripts/build-docs.sh" f
+  for f in images_as_job images_submit images_start images_wait; do
+    # shellcheck disable=SC1090
+    source <(sed -n "/^${f}() {\$/,/^}\$/p" "${script}")
+    declare -F "${f}" > /dev/null || fail "no ${f} in build-docs.sh"
+  done
+  # a stand-in for slurm.sh: the job takes two seconds
+  slurm_wait() {
+    sleep 2
+    slurm_job=77
+    slurm_state="${state}"
+    [[ "${state}" == COMPLETED ]]
+  }
+  printf '#!/usr/bin/env bash\n' > "${base}/bin/sbatch"
+  chmod +x "${base}/bin/sbatch"
+  unset SLURM_JOB_ID BUILD
+  PATH="${base}/bin:${PATH}" images_as_job || fail "not a job where sbatch exists"
+  ! (dry_run=1 PATH="${base}/bin:${PATH}" images_as_job) || fail "a dry run builds images"
+  ! (BUILD=host PATH="${base}/bin:${PATH}" images_as_job) || fail "BUILD=host submits a job"
+  ! (images=FALSE PATH="${base}/bin:${PATH}" images_as_job) || fail "--no-images submits a job"
+  images_wait || fail "images_wait fails when no job was started"
+  images_start
+  [[ -n "${images_pid}" ]] || fail "images_start set no process"
+  [[ ! -e "${dir}.images-result" ]] || fail "images_start waited for the job"
+  images_wait || fail "a completed job fails"
+  [[ "${slurm_job} ${slurm_state}" == "77 COMPLETED" ]] || fail "result: ${slurm_job} ${slurm_state}"
+  [[ -z "${images_pid}" && ! -e "${dir}.images-result" ]] || fail "images_wait left its state"
+  state="CANCELLED by 1000"
+  images_start
+  code=0
+  images_wait || code=$?
+  [[ ${code} -ne 0 ]] || fail "a cancelled job passes"
+  [[ "${slurm_state}" == "CANCELLED by 1000" ]] || fail "state: ${slurm_state}"
 }
 
 # sim-move.sh: a block with DONE becomes one .tar.gz and a checksum list of its cells; a block

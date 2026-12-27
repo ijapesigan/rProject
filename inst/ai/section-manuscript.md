@@ -9,6 +9,15 @@
   co-authors or a journal in `.setup/latex/clean/<stem>/` (private): the `.tex`
   with the changes accepted and no comments or notes, its figures and styles,
   the cited references, the PDF and the tracked PDF, and a zip.
+  The folder is generated and stays on the machine.
+- After the user says a round was submitted, `make submitted ROUND=<name>`
+  (`JOURNAL=`, `ID=`; `FILE=<stem>` for some documents) archives what the
+  journal received in `.setup/submitted/YYYY-MM-DD-<round>/` (private): the
+  clean PDFs, the tracked PDFs that show changes, the zips, and a README with
+  the private commit, the share commits, the image, and the SHA-256 of each
+  file. Run `make latexclean` first; send the folder with the change set. A
+  round is final: never edit or replace its folder (a correction is a new
+  round).
 - Follow `.setup/ai/style/manuscript.md` for all manuscript prose, abstracts,
   cover letters, and responses to reviewers.
 - Track edits with the `changes` package without an `id`; never use an "AI" id.

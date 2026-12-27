@@ -101,7 +101,7 @@ lapply(
         out <- .AITargets(text = agents, path = project(), type = "infra")
         testthat::expect_identical(
           object = setdiff(x = rows(x = agents), y = rows(x = out)),
-          expected = c("test", "word", "wordpull", "linked")
+          expected = c("test", "word", "submitted", "wordpull", "linked")
         )
         testthat::expect_identical(
           object = all_row(x = out),

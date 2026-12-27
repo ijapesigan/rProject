@@ -1,8 +1,8 @@
 .LinkedStatus <- function(path,
-                          functions,
+                          functions = NULL,
                           sources = NULL) {
-  # .setup/r-dependencies/<lib>/<file> is <lib>/<file> in functions, or
-  # <file> in sources[["<lib>"]] (the library's pushed R/) when given
+  # .setup/r-dependencies/<lib>/<file> is <file> in sources[["<lib>"]] (the
+  # library's pushed R/), else <lib>/<file> in functions, when given
   root <- file.path(path, ".setup", "r-dependencies")
   files <- list.files(
     path = root,
@@ -23,17 +23,23 @@
         name <- substring(text = file, first = nchar(x = lib) + 2L)
         source <- sources[[lib]]
       }
-      compared <- .VerifyCompare(
-        path = here,
-        private = source,
-        file = name
-      )
+      if (is.null(x = source)) {
+        compared <- "not checked"
+      } else {
+        compared <- .VerifyCompare(
+          path = here,
+          private = source,
+          file = name
+        )
+      }
       variant <- ifelse(
         test = grepl(pattern = "-dot\\.R$", x = name),
         yes = sub(pattern = "-dot\\.R$", replacement = ".R", x = name),
         no = sub(pattern = "\\.R$", replacement = "-dot.R", x = name)
       )
-      if (compared == "match") {
+      if (compared == "not checked") {
+        "not checked"
+      } else if (compared == "match") {
         "same"
       } else if (compared == "different") {
         "differs"
