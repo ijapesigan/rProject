@@ -13,11 +13,15 @@
 # done: after the edits are ported, make sharepull FILE=<stem> DONE=TRUE.
 # The clone is <work>/share/<project>, outside the project.
 # A Word copy that comes back: make wordpull FILE=<stem> DOCX=<file>.
+# A share repository with a mirror (.setup/repo/share-mirror.md: the address
+# of a second private repository, or none): the same commit is pushed there,
+# also when there is nothing to push to GitHub. A failed mirror push does not
+# fail the share: share again, later.
 
 set -Eeuo pipefail
 
 if [[ $# -lt 2 ]]; then
-  sed -n '3,14p' "$0" >&2
+  sed -n '3,19p' "$0" >&2
   exit 2
 fi
 image="$1"
@@ -56,6 +60,22 @@ run() {
   apptainer exec "${binds[@]}" ${envs[@]+"${envs[@]}"} "${image}" "$@"
 }
 
+# the mirror gets the commit that the share repository has
+mirror_push() {
+  local mirror="" branch
+  if [[ -f .setup/repo/share-mirror.md ]]; then
+    mirror="$(head -n 1 .setup/repo/share-mirror.md | tr -d '[:space:]')"
+  fi
+  [[ -n "${mirror}" && "${mirror}" != "none" ]] || return 0
+  branch="$(git -C "${clone}" symbolic-ref --short HEAD)"
+  if timeout -k 5 600 git -C "${clone}" push -q "${mirror}" \
+    "HEAD:refs/heads/${branch}" > /dev/null 2>&1 < /dev/null; then
+    echo "share.sh: mirror at $(git -C "${clone}" rev-parse --short=7 HEAD) (${mirror})"
+  else
+    echo "share.sh: mirror NOT pushed (${mirror}): share again, later"
+  fi
+}
+
 # the clone, at the share repository's head
 if [[ -d "${clone}/.git" ]]; then
   git -C "${clone}" fetch -q origin
@@ -73,10 +93,12 @@ case "${action}" in
     if git -C "${clone}" rev-parse -q --verify '@{upstream}' > /dev/null &&
       [[ -z "$(git -C "${clone}" log --oneline '@{upstream}..HEAD')" ]]; then
       echo "share.sh: nothing to push."
+      mirror_push
       exit 0
     fi
     git -C "${clone}" push -q -u origin HEAD
     echo "share.sh: pushed $(git -C "${clone}" log --oneline -1)"
+    mirror_push
     echo "Now click \"Pull GitHub changes into Overleaf\" in the share project."
     ;;
   pull)

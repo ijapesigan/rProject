@@ -59,8 +59,9 @@
 # a failure. Then: Make Project on each pushed commit;
 #   lib     the entries in the public lib-*, rProject's Make Project and
 #           Compile LaTeX (rProject Daily), and the entries in bib.bib on
-#           main and latex (needs a token with actions:write on
-#           ijapesigan/rProject)
+#           main and latex (gh starts both workflows as ijapesigan, gh-as.sh:
+#           that login must exist, with actions:write on
+#           ijapesigan/rProject; the active login does not change)
 #   docker  Docker Build and Push [multi]
 #   cran, devel  Make Project (make all)
 #   rproject  build-rproject.sh (its own checks, log, and status file)
@@ -107,6 +108,9 @@ fi
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=.setup/scripts/slurm.sh disable=SC1091
 source "${root}/.setup/scripts/slurm.sh"
+# gh_as: one gh command as the login of a public repository's owner
+# shellcheck source=.setup/scripts/gh-as.sh disable=SC1091
+source "${root}/.setup/scripts/gh-as.sh"
 work="$(dirname "${root}")"
 image="${IMAGE:-${HOME}/work/sif/docs.sif}"
 gh="$(command -v gh || echo "${HOME}/.local/bin/gh")"
@@ -299,6 +303,19 @@ run_wait() {
   done
   echo "timeout"
   return 1
+}
+
+# dispatch <workflow file>: start a workflow of the public rProject on main, as
+# ijapesigan (the active login may only read there); when it does not start,
+# prints why and what to do
+dispatch() {
+  local file=$1 out
+  if ! out="$(gh_as ijapesigan workflow run "${file}" \
+    -R ijapesigan/rProject --ref main 2>&1)"; then
+    echo "$(head -n 1 <<< "${out}"); the ijapesigan login of gh needs" \
+      "actions:write on ijapesigan/rProject; then run pub.sh --bib-only lib"
+    return 1
+  fi
 }
 
 # sif: docs.sif from docker-docs's public image, then docs-plus.sif
@@ -561,10 +578,10 @@ case "${set_name}" in
         2> /dev/null | grep -c '^@' || true
     }
     since="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-    "${gh}" workflow run make.yml -R ijapesigan/rProject --ref main ||
-      fail "rProject: cannot dispatch Make Project (the token needs actions:write on ijapesigan/rProject)"
-    "${gh}" workflow run latex-rproject-daily.yml -R ijapesigan/rProject --ref main ||
-      fail "rProject: cannot dispatch Compile LaTeX (rProject Daily)"
+    out="$(dispatch make.yml)" ||
+      fail "rProject: cannot start Make Project: ${out}"
+    out="$(dispatch latex-rproject-daily.yml)" ||
+      fail "rProject: cannot start Compile LaTeX (rProject Daily): ${out}"
     sleep 60
     for workflow in "Make Project" "Compile LaTeX (rProject Daily)"; do
       ci="$(run_wait ijapesigan/rProject "${workflow}" ".createdAt >= \"${since}\"" 240)" ||

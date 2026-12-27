@@ -19,6 +19,7 @@ lapply(
         testthat::expect_true(object = is.na(x = info$private_github))
         testthat::expect_true(object = is.na(x = info$public_github))
         testthat::expect_true(object = is.na(x = info$private_data))
+        testthat::expect_true(object = is.na(x = info$private_mirror))
         testthat::expect_false(object = attr(x = info, which = "public_none"))
       }
     )
@@ -82,7 +83,15 @@ lapply(
           ),
           con = file.path(root, ".setup", "repo", "private-overleaf.md")
         )
+        writeLines(
+          text = "git@example.com:group/lib.git",
+          con = file.path(root, ".setup", "repo", "private-mirror.md")
+        )
         info <- .RepoInfo(path = root)
+        testthat::expect_equal(
+          object = info$private_mirror,
+          expected = "git@example.com:group/lib.git"
+        )
         testthat::expect_true(object = is.na(x = info$public_github))
         testthat::expect_true(object = attr(x = info, which = "public_none"))
         testthat::expect_equal(

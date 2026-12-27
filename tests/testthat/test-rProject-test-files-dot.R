@@ -11,7 +11,8 @@ lapply(
           path = file.path(root, "tests", "testthat"),
           recursive = TRUE
         )
-        for (name in c("test-pkg-b.R", "test-pkg-a.R", "helper-pkg.R")) {
+        files <- c("test-pkg-b.R", "test-pkg-a.R", "test.R", "helper-pkg.R")
+        for (name in files) {
           writeLines(
             text = "1",
             con = file.path(root, "tests", "testthat", name)
@@ -19,7 +20,7 @@ lapply(
         }
         testthat::expect_equal(
           object = .TestFiles(path = root),
-          expected = c("pkg-a", "pkg-b")
+          expected = c("pkg-a", "pkg-b", "test")
         )
         testthat::expect_equal(
           object = .TestFiles(path = root, filter = "-b$"),

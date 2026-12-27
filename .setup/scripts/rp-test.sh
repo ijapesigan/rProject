@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests of rp start, rp papers, rp wrap, rp conform-all, rp tmp-clean, rp data, rp sif-pin, rp audit,
-# rp pack and rp unpack, rp mirror and the mirror step of send.sh,
+# rp pack and rp unpack, rp mirror (one project and all) and the mirror step of send.sh and share.sh,
+# gh_as (gh-as.sh), the workflow start of pub.sh and the rerun of build-docs.sh,
 # the copy of a file behind an earlier push, the files of a type, the restore of a missing file,
 # and the merge of index.md (verify.sh),
 # free_files_check, the cleanup of build-rproject.sh, the in-use check and the images job of build-docs.sh,
@@ -1040,6 +1041,133 @@ test_mirror() {
   out="$(rp mirror a b 2>&1)" && fail "rp mirror took two arguments"
   has "${out}" "usage: rp mirror"
 }
+# rp mirror all: every project with a clone and an address, one line for each
+# that is behind or failed; --check pushes nothing; rp start names a mirror
+# that is behind, and is silent when it is up to date, absent, or unreachable
+test_mirror_all() {
+  local out p before
+  bash .setup/scripts/verify.sh > /dev/null
+  hasnt "$(rp start)" "rp mirror"
+  # manUp: up to date; manBehind, manFoo: behind; manGone: no such mirror;
+  # manNone: none; manNew: no address; manBare: no clone
+  for p in manUp manBehind manGone manNone manNew; do
+    mkdir -p "${work}/${p}/.setup/repo"
+    git clone -q "${remote}/manFoo.git" "${work}/${p}/.verify"
+  done
+  mkdir -p "${work}/manBare/.setup/repo" "${base}/mirror"
+  for p in manFoo manUp manBehind manBare; do
+    git init -q --bare "${base}/mirror/${p}.git"
+    echo "${base}/mirror/${p}.git" > "${work}/${p}/.setup/repo/private-mirror.md"
+  done
+  echo "${base}/mirror/none.git" > "${work}/manGone/.setup/repo/private-mirror.md"
+  echo "none" > "${work}/manNone/.setup/repo/private-mirror.md"
+  git -C "${work}/manUp/.verify" push -q "${base}/mirror/manUp.git" HEAD:refs/heads/main
+  out="$(rp mirror all --check 2>&1)" && fail "a failed project passed"
+  has "${out}" "mirror: manFoo: behind ("
+  has "${out}" "mirror: manBehind: behind ("
+  has "${out}" "mirror: manGone: STOPPED: no answer from "
+  has "${out}" "mirror all: 4 projects: 1 up to date, 2 behind, 1 failed; 2 without an address"
+  hasnt "${out}" "manUp"
+  hasnt "${out}" "manBare"
+  [[ "$(wc -l <<< "${out}")" == "4" ]] || fail "not 4 lines: ${out}"
+  [[ -z "$(git --git-dir="${base}/mirror/manFoo.git" for-each-ref)" ]] ||
+    fail "--check pushed"
+  # rp start: behind, then unreachable
+  has "$(rp start)" "mirror: manFoo: behind ("
+  echo "${base}/mirror/none.git" > .setup/repo/private-mirror.md
+  hasnt "$(rp start)" "mirror: manFoo"
+  echo "${base}/mirror/manFoo.git" > .setup/repo/private-mirror.md
+  # the push: a failed project does not stop the others
+  out="$(rp mirror all 2>&1)" && fail "a failed push passed"
+  has "${out}" "mirror: manFoo: pushed "
+  has "${out}" "mirror: manBehind: pushed "
+  has "${out}" "mirror: manGone: STOPPED: the push to "
+  has "${out}" "mirror all: 4 projects: 1 up to date, 2 pushed, 1 failed; 2 without an address"
+  before="$(git --git-dir="${remote}/manFoo.git" rev-parse main)"
+  [[ "$(git --git-dir="${base}/mirror/manFoo.git" rev-parse main)" == "${before}" ]] ||
+    fail "the mirror is not at the head"
+  echo "none" > "${work}/manGone/.setup/repo/private-mirror.md"
+  out="$(rp mirror all --check)"
+  [[ "${out}" == "mirror all: 3 projects: 3 up to date, 0 behind, 0 failed; 3 without an address" ]] ||
+    fail "not only the summary: ${out}"
+  hasnt "$(rp start)" "mirror: manFoo"
+}
+# the calls of rp mirror all are bounded: at most 4 projects at a time, and a
+# remote that hangs is given up after RP_MIRROR_TIMEOUT
+test_mirror_bounds() {
+  local out p real most start
+  bash .setup/scripts/verify.sh > /dev/null
+  real="$(command -v git)"
+  mkdir -p "${base}/running"
+  # ls-remote of a mirror takes a while and notes how many run; "hang" hangs
+  cat > "${base}/bin/git" <<STUB
+#!/usr/bin/env bash
+if [[ "\$*" == *"ls-remote"*"hang.git"* ]]; then exec sleep 60; fi
+if [[ "\$*" == *"ls-remote"*"/mirror/"* ]]; then
+  : > "${base}/running/\$\$"
+  ls "${base}/running" | wc -l >> "${base}/most"
+  sleep 0.5
+  rm -f "${base}/running/\$\$"
+fi
+exec "${real}" "\$@"
+STUB
+  chmod +x "${base}/bin/git"
+  for p in {1..9}; do
+    mkdir -p "${work}/man${p}/.setup/repo"
+    "${real}" clone -q "${remote}/manFoo.git" "${work}/man${p}/.verify"
+    "${real}" init -q --bare "${base}/mirror/man${p}.git"
+    echo "${base}/mirror/man${p}.git" > "${work}/man${p}/.setup/repo/private-mirror.md"
+  done
+  has "$(rp mirror all --check)" "mirror all: 9 projects: 0 up to date, 9 behind, 0 failed"
+  most="$(sort -n "${base}/most" | tail -n 1)"
+  [[ ${most} -ge 2 && ${most} -le 4 ]] || fail "${most} at a time"
+  echo "${base}/mirror/hang.git" > .setup/repo/private-mirror.md
+  start="${SECONDS}"
+  out="$(RP_MIRROR_TIMEOUT=1 rp mirror --check 2>&1)" && fail "a hanging mirror passed"
+  has "${out}" "STOPPED: no answer from "
+  [[ $((SECONDS - start)) -lt 20 ]] || fail "it waited"
+  out="$(RP_MIRROR_TIMEOUT=x rp mirror 2>&1)" && fail "a bad timeout passed"
+  has "${out}" "is not a number"
+}
+# share.sh: the shared commit goes to the share repository's mirror too, and a
+# failed mirror push does not fail the share
+test_share_mirror() {
+  local out script=.setup/scripts/share.sh share="${remote}/manFoo-share.git"
+  local mirror="${base}/mirror/manFoo-share.git" image="${work}/sif/docs.sif"
+  cp "${src}/inst/template/common/dot-setup/scripts/share.sh" "${script}"
+  echo "jeksterslab-psu/manFoo-share" > .setup/repo/share-github.md
+  git init -q --bare "${share}"
+  git --git-dir="${share}" symbolic-ref HEAD refs/heads/main
+  git -C "${base}/first" push -q "${share}" HEAD:refs/heads/main
+  # make share commits to the clone, unless SAME is set
+  cat > "${base}/bin/apptainer" <<'STUB'
+#!/usr/bin/env bash
+[[ -z "${SAME:-}" ]] || exit 0
+git -C ../share/manFoo commit -q --allow-empty -m "a clean copy"
+STUB
+  # no address, and none: as before
+  out="$(bash "${script}" "${image}" stem 2>&1)"
+  has "${out}" "share.sh: pushed "
+  hasnt "${out}" "mirror"
+  echo "none" > .setup/repo/share-mirror.md
+  hasnt "$(bash "${script}" "${image}" stem 2>&1)" "mirror"
+  # a mirror that cannot be reached: one line, and the share is done
+  echo "${mirror}" > .setup/repo/share-mirror.md
+  out="$(bash "${script}" "${image}" stem 2>&1)" || fail "the share failed"
+  has "${out}" "share.sh: pushed "
+  has "${out}" "share.sh: mirror NOT pushed (${mirror}): share again, later"
+  has "${out}" "Now click"
+  [[ "$(git --git-dir="${share}" rev-list --count main)" == "4" ]] || fail "not shared"
+  # nothing new to share: the mirror still catches up
+  git init -q --bare "${mirror}"
+  out="$(SAME=1 bash "${script}" "${image}" stem 2>&1)"
+  has "${out}" "share.sh: nothing to push."
+  has "${out}" "share.sh: mirror at "
+  [[ "$(git --git-dir="${mirror}" rev-parse main)" == \
+  "$(git --git-dir="${share}" rev-parse main)" ]] ||
+    fail "the mirror is not at the shared commit"
+}
+
 # the private repository tracks claude.txt: it is sent when the log lists it,
 # and otherwise goes with a later send
 test_wrap_tracked() {
@@ -1676,6 +1804,58 @@ test_docs_images_overlap() {
   [[ "${slurm_state}" == "CANCELLED by 1000" ]] || fail "state: ${slurm_state}"
 }
 
+# build-docs.sh: a refused rerun says why and what to click; a stop, with fail or without it,
+# waits for the images job and names the reason
+test_docs_stop() {
+  local script="${work}/rProject/.setup/scripts/build-docs.sh" f out code=0
+  local gh="${base}/bin/gh"
+  unset GH_TOKEN GITHUB_TOKEN
+  gh_logins
+  # shellcheck source=.setup/scripts/gh-as.sh disable=SC1091
+  source "${work}/rProject/.setup/scripts/gh-as.sh"
+  # shellcheck disable=SC1090
+  source <(sed -n '/^rerun_failed() {$/,/^}$/p' "${script}")
+  declare -F rerun_failed > /dev/null || fail "no rerun_failed in build-docs.sh"
+  # the rerun runs as the login of the repository's owner
+  out="$(rerun_failed ijapesigan/r 12)" || fail "the rerun failed: ${out}"
+  [[ "$(cat "${base}/gh-calls")" == "ijapesigan: run rerun 12 -R ijapesigan/r --failed" ]] ||
+    fail "calls: $(cat "${base}/gh-calls")"
+  touch "${base}/gh-403"
+  out="$(rerun_failed ijapesigan/r 12)" || code=$?
+  [[ ${code} -eq 1 ]] || fail "a refused rerun passes"
+  has "${out}" "refused (HTTP 403: not accessible)"
+  has "${out}" "https://github.com/ijapesigan/r/actions/runs/12"
+  hasnt "${out}" "secret-"
+  # no login for the owner
+  code=0
+  out="$(rerun_failed o/r 12)" || code=$?
+  [[ ${code} -eq 1 ]] || fail "a rerun without a login passes"
+  has "${out}" "refused (gh has no login for o:"
+  has "${out}" "https://github.com/o/r/actions/runs/12"
+  # a run that stops while the images job runs: a function of build-docs.sh, in its own shell
+  {
+    echo 'set -Eeuo pipefail'
+    echo 'log() { echo "$*"; }; exec 3>&1'
+    echo 'images_wait() { images_pid=""; slurm_job=77; slurm_state=COMPLETED; }'
+    echo 'summary=(); built=""; reason=""; failed=""; images_pid=1; slurm_job=""; slurm_state=""'
+    printf 'work=%q; dir=%q; status_file=%q; log_file=x\n' "${base}" "${base}/none" "${base}/st"
+    for f in images_last fail finish; do
+      sed -n "/^${f}() {\$/,/^}\$/p" "${script}"
+    done
+    echo 'trap finish EXIT'
+    grep '^trap .* ERR$' "${script}"
+    echo '"$@"'
+  } > "${base}/stop.sh"
+  out="$(bash "${base}/stop.sh" false)" && fail "a failed command passes"
+  has "${out}" "waiting for the images job first"
+  has "${out}" "images: Slurm job 77 COMPLETED"
+  has "$(cat "${base}/st")" "exit 1 at line"
+  out="$(bash "${base}/stop.sh" fail "p: multi failure")" && fail "fail passes"
+  has "${out}" "images: Slurm job 77 COMPLETED"
+  [[ "$(grep -c 'waiting for the images' <<< "${out}")" == 1 ]] || fail "waited twice: ${out}"
+  has "$(cat "${base}/st")" ": p: multi failure"
+}
+
 # sim-move.sh: a block with DONE becomes one .tar.gz and a checksum list of its cells; a block
 # without DONE or with a marker stays; a corrupted copy is refused and its source stays; a second
 # run moves nothing; an archived block is never written again; the refusals
@@ -1838,6 +2018,95 @@ test_sim_move_job() {
   out="$(cd "${base}" && SIM_ARCHIVE="${archive}" bash "${foo}/.sim/sim-move-job.sh")" &&
     fail "ran from a folder that is not the project"
   has "${out}" "sim-move-job: STOPPED: submit from .sim/"
+}
+
+# a gh with the logins jeksterslab-psu (active) and ijapesigan: it records each
+# call and its login in ${base}/gh-calls; it refuses with a 403 while
+# ${base}/gh-403 exists
+gh_logins() {
+  cat > "${base}/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+base="$(cd "$(dirname "$0")/.." && pwd)"
+if [[ "$1 $2" == "auth token" ]]; then
+  case "${*: -1}" in
+    ijapesigan | jeksterslab-psu) echo "secret-${*: -1}" ;;
+    *)
+      echo "no oauth token found" >&2
+      exit 1
+      ;;
+  esac
+  exit 0
+fi
+login="${GH_TOKEN:-secret-jeksterslab-psu}"
+echo "${login#secret-}: $*" >> "${base}/gh-calls"
+if [[ -f "${base}/gh-403" ]]; then
+  echo "HTTP 403: not accessible" >&2
+  exit 1
+fi
+echo "ran"
+STUB
+  chmod +x "${base}/bin/gh"
+  : > "${base}/gh-calls"
+}
+
+# gh_as: the command runs as the owner's login, the active login stays, no
+# token is printed, and nothing runs without that login
+test_gh_as() {
+  local out code=0 gh="${base}/bin/gh"
+  unset GH_TOKEN GITHUB_TOKEN
+  gh_logins
+  # shellcheck source=.setup/scripts/gh-as.sh disable=SC1091
+  source "${work}/rProject/.setup/scripts/gh-as.sh"
+  out="$(gh_as ijapesigan run list 2>&1)" || fail "gh_as failed: ${out}"
+  [[ "${out}" == ran ]] || fail "gh_as printed: ${out}"
+  gh_as ijapesigan run view 1 > /dev/null
+  [[ -z "${GH_TOKEN:-}" ]] || fail "the token stays in the environment"
+  "${gh}" run list > /dev/null
+  [[ "$(cat "${base}/gh-calls")" == "ijapesigan: run list
+ijapesigan: run view 1
+jeksterslab-psu: run list" ]] || fail "calls: $(cat "${base}/gh-calls")"
+  # no login: it stops before the command
+  : > "${base}/gh-calls"
+  out="$(gh_as nobody run list 2>&1)" || code=$?
+  [[ ${code} -eq 1 ]] || fail "passes without a login"
+  has "${out}" "gh has no login for nobody"
+  [[ ! -s "${base}/gh-calls" ]] || fail "ran without a login"
+  # GitHub refuses: its message and its code come through, without the token
+  touch "${base}/gh-403"
+  code=0
+  out="$(gh_as ijapesigan run list 2>&1)" || code=$?
+  [[ ${code} -eq 1 ]] || fail "a refused command passes"
+  [[ "${out}" == "HTTP 403: not accessible" ]] || fail "gh_as printed: ${out}"
+}
+
+# pub.sh: dispatch starts a workflow as ijapesigan, and says why it did not
+test_pub_dispatch() {
+  local script="${work}/rProject/.setup/scripts/pub.sh" gh="${base}/bin/gh" out code=0
+  unset GH_TOKEN GITHUB_TOKEN
+  gh_logins
+  # shellcheck source=.setup/scripts/gh-as.sh disable=SC1091
+  source "${work}/rProject/.setup/scripts/gh-as.sh"
+  # shellcheck disable=SC1090
+  source <(sed -n '/^dispatch() {$/,/^}$/p' "${script}")
+  declare -F dispatch > /dev/null || fail "no dispatch in pub.sh"
+  out="$(dispatch make.yml)" || fail "dispatch failed: ${out}"
+  [[ "$(cat "${base}/gh-calls")" == \
+    "ijapesigan: workflow run make.yml -R ijapesigan/rProject --ref main" ]] ||
+    fail "calls: $(cat "${base}/gh-calls")"
+  touch "${base}/gh-403"
+  out="$(dispatch make.yml)" || code=$?
+  [[ ${code} -eq 1 ]] || fail "a refused dispatch passes"
+  has "${out}" "HTTP 403: not accessible; the ijapesigan login of gh needs actions:write"
+  hasnt "${out}" "secret-"
+  # no login at all
+  printf '#!/usr/bin/env bash\nexit 1\n' > "${gh}"
+  code=0
+  out="$(dispatch make.yml)" || code=$?
+  [[ ${code} -eq 1 ]] || fail "a dispatch without a login passes"
+  has "${out}" "gh has no login for ijapesigan"
+  # both workflows go through dispatch
+  [[ "$(grep -c '(dispatch [a-z]' "${script}")" == 2 ]] || fail "not two dispatches"
+  [[ "$(grep -c 'workflow run "' "${script}")" == 1 ]] || fail "a workflow run outside dispatch"
 }
 
 tests=()

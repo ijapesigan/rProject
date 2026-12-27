@@ -69,6 +69,9 @@ so the two repositories cannot diverge.
   `send.sh: mirror NOT pushed (<address>): rp mirror, later`.
 - `rp mirror` pushes what the mirror lacks (after a failed push, or after pushes that reached
   GitHub another way, such as from Overleaf); `rp mirror --check` only reports.
+  `rp mirror all` does it for every project (with `--check`: only reports), and `rp start` names
+  a mirror that is behind.
+- `share.sh` does the same for a share repository whose mirror is in `.setup/repo/share-mirror.md`.
 - Only the main branch of the private repository is mirrored. Public repositories are not.
 - The push uses an SSH key of its own, registered with the mirror's account. No token is involved.
 - On a GitLab server, the first push to a path creates the project, private.

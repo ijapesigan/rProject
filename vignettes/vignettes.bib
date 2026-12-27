@@ -3255,6 +3255,20 @@
   annotation = {t-test},
 }
 
+@Article{Mathias-1996,
+  author = {Roy Mathias},
+  date = {1996-07},
+  journaltitle = {SIAM Journal on Matrix Analysis and Applications},
+  title = {A chain rule for matrix functions and applications},
+  doi = {10.1137/s0895479895283409},
+  issn = {0895-4798},
+  number = {3},
+  pages = {610--620},
+  volume = {17},
+  abstract = {Let $f$ be a not necessarily analytic function and let $A(t)$ be a family of $n \times n$ matrices depending on the parameter $t$. Conditions for the existence of the first and higher derivatives of $f(A(t))$ are presented together with formulae that represent these derivatives as a submatrix of $f(B)$, where $B$ is a larger block Toeplitz matrix. This block matrix representation of the first derivative is shown to be useful in the context of condition estimation for matrix functions. The results presented here are slightly stronger than those in the literature and are proved in a considerably simpler way.},
+  publisher = {Society for Industrial \& Applied Mathematics (SIAM)},
+}
+
 @Article{McDonald-1997,
   author = {Roderick P. McDonald},
   date = {1997-01},
@@ -3321,6 +3335,19 @@
   volume = {55},
   abstract = {This paper discusses the analysis of an extended finite mixture model where the latent classes corresponding to the mixture components for one set of observed variables influence a second set of observed variables. The research is motivated by a repeated measurement study using a random coefficient model to assess the influence of latent growth trajectory class membership on the probability of a binary disease outcome. More generally, this model can be seen as a combination of latent class modeling and conventional mixture modeling. The EM algorithm is used for estimation. As an illustration, a random-coefficient growth model for the prediction of alcohol dependence from three latent classes of heavy alcohol use trajectories among young adults is analyzed.},
   publisher = {Oxford University Press (OUP)},
+}
+
+@Article{Najfeld-Havel-1995,
+  author = {Igor Najfeld and Timothy F. Havel},
+  date = {1995-09},
+  journaltitle = {Advances in Applied Mathematics},
+  title = {Derivatives of the matrix exponential and their computation},
+  doi = {10.1006/aama.1995.1017},
+  issn = {0196-8858},
+  number = {3},
+  pages = {321--375},
+  volume = {16},
+  publisher = {Elsevier BV},
 }
 
 @Article{Neale-Miller-1997,
@@ -4418,6 +4445,20 @@
   volume = {24},
   abstract = {This article shows age and gender differences in the magnitude and day-to-day variability of the cortisol awakening response (CAR) using a national sample of 1,143 adults who completed the second wave of the National Study of Daily Experiences, a part of the Midlife Development in the United States survey. Participants between the ages of 33 and 84 years completed 8 consecutive nightly interviews and provided 4 saliva samples (upon waking, 30 min after waking, before lunch, and before bed) on 4 consecutive interview days. Results revealed substantial day-to-day variability in the CAR as well as significant AgexGender interactions, indicating that although no systematic age-related differences emerged for women, the magnitude and day-to-day variability of the CAR increased with age among men.},
   publisher = {American Psychological Association (APA)},
+}
+
+@Article{AlMohy-Higham-2009,
+  author = {Awad H. Al-Mohy and Nicholas J. Higham},
+  date = {2009-01},
+  journaltitle = {SIAM Journal on Matrix Analysis and Applications},
+  title = {Computing the {Fr{\'e}chet} derivative of the matrix exponential, with an application to condition number estimation},
+  doi = {10.1137/080716426},
+  issn = {0895-4798},
+  number = {4},
+  pages = {1639--1657},
+  volume = {30},
+  abstract = {The matrix exponential is a much-studied matrix function having many applications. The Fr{\'e}chet derivative of the matrix exponential describes the first-order sensitivity of $e^A$ to perturbations in A and its norm determines a condition number for $e^A$. Among the numerous methods for computing $e^A$ the scaling and squaring method is the most widely used. We show that the implementation of the method in [N. J. Higham, The scaling and squaring method for the matrix exponential revisited, SIAM J. Matrix Anal. Appl., 26 (2005), pp. 1179--1193] can be extended to compute both $e^A$ and the Fr{\'e}chet derivative at A in the direction E, denoted by $L(A,E)$, at a cost about three times that for computing $e^A$ alone. The algorithm is derived from the scaling and squaring method by differentiating the Pad{\'e} approximants and the squaring recurrence, reusing quantities computed during the evaluation of the Pad{\'e} approximant, and intertwining the recurrences in the squaring phase. To guide the choice of algorithmic parameters, an extension of the existing backward error analysis for the scaling and squaring method is developed which shows that, modulo rounding errors, the approximations obtained are $e^{A+\Delta A}$ and $L(A+\Delta A,E+\Delta E)$, with the same $\Delta A$ in both cases, and with computable bounds on $\|\Delta A\|$ and $\|\Delta E\|$. The algorithm for $L(A,E)$ is used to develop an algorithm that computes $e^A$ together with an estimate of its condition number. In addition to results specific to the exponential, we develop some results and techniques for arbitrary functions. We show how a matrix iteration for $f(A)$ yields an iteration for the Fr{\'e}chet derivative and show how to efficiently compute the Fr{\'e}chet derivative of a power series. We also show that a matrix polynomial and its Fr{\'e}chet derivative can be evaluated at a cost at most three times that of computing the polynomial itself and give a general framework for evaluating a matrix function and its Fr{\'e}chet derivative via Pad{\'e} approximation.},
+  publisher = {Society for Industrial \& Applied Mathematics (SIAM)},
 }
 
 @Article{Andrews-2000,
@@ -8497,6 +8538,20 @@ The final chapter succinctly summarizes all the main findings while also suggest
   volume = {70},
   abstract = {The increase in the squared multiple correlation coefficient ($\Delta$R 2 ) associated with a variable in a regression equation is a commonly used measure of importance in regression analysis. Algina, Keselman, and Penfield found that intervals based on asymptotic principles were typically very inaccurate, even though the sample size was quite large (i.e., larger than 200). However, they also reported that probability coverage for the confidence intervals based on a bootstrap method was typically quite accurate, and moreover, this accuracy was obtained with relatively small sample sizes with six or fewer predictors. They further speculated that nonnormality would likely affect the accuracy of interval coverage. In the present study, the authors investigated the accuracy of coverage probability for confidence intervals obtained by using asymptotic and percentile bootstrap methodology when either predictors, residuals, or both are nonnormal. Coverage probability for asymptotic confidence intervals is poor, but adequate coverage probability can be obtained with reasonable sample sizes by using percentile bootstrap methodology. As well, the authors found that the width of these intervals was relatively precise (i.e., narrow) for the larger cases of sample size investigated.},
   publisher = {SAGE Publications},
+}
+
+@Article{AlMohy-Higham-Relton-2013,
+  author = {Awad H. Al-Mohy and Nicholas J. Higham and Samuel D. Relton},
+  date = {2013-01},
+  journaltitle = {SIAM Journal on Scientific Computing},
+  title = {Computing the {Fr{\'e}chet} derivative of the matrix logarithm and estimating the condition number},
+  doi = {10.1137/120885991},
+  issn = {1064-8275},
+  number = {4},
+  pages = {C394--C410},
+  volume = {35},
+  abstract = {The most popular method for computing the matrix logarithm is the inverse scaling and squaring method, which is the basis of the recent algorithm of Al-Mohy and Higham [SIAM J. Sci. Comput., 34 (2012), pp. C152--C169]. For real matrices we develop a version of the latter algorithm that works entirely in real arithmetic and is twice as fast as and more accurate than the original algorithm. We show that by differentiating the algorithms we obtain backward stable algorithms for computing the Fr{\'e}chet derivative. We demonstrate experimentally that our two algorithms are more accurate and efficient than existing algorithms for computing the Fr{\'e}chet derivative and we also show how the algorithms can be used to produce reliable estimates of the condition number of the matrix logarithm.},
+  publisher = {Society for Industrial \& Applied Mathematics (SIAM)},
 }
 
 @Article{Appelbaum-Cooper-Kline-etal-2018,

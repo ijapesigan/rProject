@@ -15,7 +15,7 @@
     names(x = new) <- sub(
       pattern = "\\.[rR]$",
       replacement = "",
-      x = sub(pattern = "^test-?", replacement = "", x = names(x = new))
+      x = sub(pattern = "^test[-_]", replacement = "", x = names(x = new))
     )
     times[names(x = new)] <- round(x = as.numeric(x = new), digits = 2)
     times <- times[order(names(x = times))]

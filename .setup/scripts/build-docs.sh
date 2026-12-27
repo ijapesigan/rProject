@@ -35,7 +35,8 @@
 # push starts. The script waits
 # for Make Project on the pushed commit, then for "Docker Build and Push
 # [multi]" (it runs on the commit that Make Project pushes), retries failed
-# multi jobs once, and stops at the first failure.
+# multi jobs once (as the login of the repository's owner, gh-as.sh; every
+# other gh call uses the active login), and stops at the first failure.
 # After docker-docs: docs-plus/run-def.sh builds both images on one core into
 # a staging folder in <work>/tmp (temporary build files: the node's local disk
 # in a Slurm job, else <work>/tmp/apptainer; BUILD_BASE overrides); an image replaces the current one only if that one is not
@@ -109,6 +110,9 @@ slurm_job=""
 slurm_state=""
 # shellcheck source=.setup/scripts/slurm.sh disable=SC1091
 source "${root}/.setup/scripts/slurm.sh"
+# gh_as: one gh command as the login of a public repository's owner
+# shellcheck source=.setup/scripts/gh-as.sh disable=SC1091
+source "${root}/.setup/scripts/gh-as.sh"
 list="${root}/.setup/scripts/build-docs.txt"
 work="$(dirname "${root}")"
 # the Slurm job of the image step shares the run's folder and log
@@ -145,23 +149,35 @@ reason=""
 summary=()
 built=""
 images_pid=""
+# failed: the command that ended the run without fail (the ERR trap)
+failed=""
+# images_last: before a stop, the result of the images job that was started
+# after docker-docs
+images_last() {
+  [[ -n "${images_pid}" ]] || return 0
+  log "stopping (${reason}); waiting for the images job first"
+  if images_wait; then
+    log "images: Slurm job ${slurm_job} ${slurm_state}"
+  else
+    log "images: Slurm job ${slurm_job:--} ${slurm_state} (see ${dir}.images-*.out)"
+  fi
+}
 fail() {
   reason="$*"
-  # the images job started after docker-docs: its result first
-  if [[ -n "${images_pid}" ]]; then
-    log "stopping (${reason}); waiting for the images job first"
-    if images_wait; then
-      log "images: Slurm job ${slurm_job} ${slurm_state}"
-    else
-      log "images: Slurm job ${slurm_job:--} ${slurm_state} (see ${dir}.images-*.out)"
-    fi
-  fi
+  images_last
   log "STOPPED: $*"
   log "downloads kept in ${dir}"
   exit 1
 }
 finish() {
   local code=$? kept="" keep_until
+  # a command that failed without fail: name it, and wait for the images job
+  # (not after a signal, which sets the reason)
+  if [[ ${code} -ne 0 && -z "${reason}" ]]; then
+    reason="exit ${code}${failed:+ at ${failed}}"
+    images_last
+    log "STOPPED: ${reason}"
+  fi
   # not from inside a folder that may go
   cd "${work}" 2> /dev/null || true
   local ok=0 skipped=0 line
@@ -192,6 +208,7 @@ finish() {
   fi
 }
 trap finish EXIT
+trap 'failed="line ${LINENO}: ${BASH_COMMAND}"' ERR
 trap 'reason="hangup"; exit 129' HUP
 trap 'reason="interrupted"; exit 130' INT
 trap 'reason="terminated"; exit 143' TERM
@@ -359,6 +376,18 @@ id_wait() {
   return 1
 }
 
+# rerun_failed <repo> <run id>: rerun the failed jobs of a run, as the login of
+# the repository's owner; when it is refused (no such login, or a token
+# without the permission), prints why and what to click
+rerun_failed() {
+  local repo=$1 id=$2 out
+  if ! out="$(gh_as "${repo%%/*}" run rerun "${id}" -R "${repo}" --failed 2>&1)"; then
+    echo "the rerun was refused ($(head -n 1 <<< "${out}")); click \"Re-run failed jobs\":" \
+      "https://github.com/${repo}/actions/runs/${id}"
+    return 1
+  fi
+}
+
 previous=""
 for p in "${projects[@]}"; do
   # the images need docker-docs only: their job runs during the next projects
@@ -411,7 +440,7 @@ for p in "${projects[@]}"; do
   if [[ "${multi}" != success* ]]; then
     id="$(echo "${multi}" | cut -d ' ' -f 2)"
     log "${p}: multi ${multi}; rerunning the failed jobs once"
-    "${gh}" run rerun "${id}" -R "${repo}" --failed
+    result="$(rerun_failed "${repo}" "${id}")" || fail "${p}: multi ${multi}; ${result}"
     sleep 60
     result="$(id_wait "${repo}" "${id}" 360)" || fail "${p}: multi rerun ${result}"
     multi="${result} ${id} (rerun)"

@@ -50,6 +50,9 @@ private_block() {
   else
     echo "files that differ from .verify: 0"
   fi
+  # one line when the mirror is behind; silent without one or without an answer
+  RP_MIRROR_TIMEOUT=5 bash "${here}/rp-mirror.sh" --check 2> /dev/null |
+    grep -F ': behind (' | sed 's/$/: rp mirror/' || true
 }
 
 runs_block() {
