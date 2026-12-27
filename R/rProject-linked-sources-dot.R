@@ -1,7 +1,7 @@
 .LinkedSources <- function(path) {
   # the pushed R/ of each library in .setup/r-dependencies/: the .verify
   # clone of the library project next to this one (<lib>, devel-<lib>, or
-  # cran-<lib>); a library without one is left out (functions stands in)
+  # cran-<lib>); a library without one is left out
   libs <- list.dirs(
     path = file.path(path, ".setup", "r-dependencies"),
     full.names = FALSE,

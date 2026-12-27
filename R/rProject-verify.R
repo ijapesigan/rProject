@@ -41,8 +41,7 @@
 #' - **Linked files:** (warning only) a file in `.setup/r-dependencies/<lib>/`
 #'   differs from the pushed state of its library: `R/` of the `.verify`
 #'   clone of the library project next to this one (`<lib>`, `devel-<lib>`,
-#'   or `cran-<lib>`), else a local clone of the functions repository
-#'   ([Linked()]).
+#'   or `cran-<lib>`; [Linked()]).
 #' - **Full text:** (warning only, `lib-*` projects) an entry this push adds has
 #'   no full text in `.setup/notes/`, or a file there matches no entry
 #'   ([LibFullTextReport()]).
@@ -209,7 +208,7 @@ Verify <- function(path,
     path = path,
     private = private
   )
-  # the links to the functions repository
+  # the copies of the source libraries
   linked <- .VerifyLinked(
     path = path,
     private = private

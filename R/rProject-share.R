@@ -68,32 +68,24 @@ Share <- function(path,
   stem <- .ShareStem(file = file)
   clone <- .ShareClone(clone = clone)
   base <- .ShareState(path = path, stem = stem)
-  if (!is.na(x = base)) {
-    changed <- .VerifyGit(
-      private = clone,
-      args = c(
-        "diff", "--name-only", base, "@{upstream}", "--", stem,
-        .ShareExclude(stem = stem)
-      )
+  changed <- .ShareChanged(path = path, clone = clone, stem = stem)
+  if (length(x = changed) > 0L) {
+    stop(
+      paste0(
+        "\n\nThe share repository changed ",
+        stem,
+        "/ after ",
+        base,
+        ": ",
+        paste(changed, collapse = ", "),
+        ".\nRun make sharepull FILE=",
+        stem,
+        ", port the edits, then make sharepull FILE=",
+        stem,
+        " DONE=TRUE.\n\n"
+      ),
+      call. = FALSE
     )
-    if (length(x = changed) > 0L) {
-      stop(
-        paste0(
-          "\n\nThe share repository changed ",
-          stem,
-          "/ after ",
-          base,
-          ": ",
-          paste(changed, collapse = ", "),
-          ".\nRun make sharepull FILE=",
-          stem,
-          ", port the edits, then make sharepull FILE=",
-          stem,
-          " DONE=TRUE.\n\n"
-        ),
-        call. = FALSE
-      )
-    }
   }
   if (latexclean) {
     LatexClean(path = path, file = stem, zip = FALSE, tracked = TRUE)

@@ -1,20 +1,23 @@
-#' Compare the Files Linked from the Functions Repository
+#' Compare the Copies of the Source Libraries
 #'
-#' The files in `.setup/r-dependencies/` are copies of the private
-#' functions repository (`<lib>/<file>` there), regular files that go up
-#' with each upload. They are changed only there.
-#' `Linked()` compares each one, by content, with a local clone of functions.
+#' The files in `.setup/r-dependencies/<lib>/` are copies of the files in
+#' `R/` of the library `<lib>`, regular files that go up with each send.
+#' They are changed only in the library.
+#' `Linked()` compares each one, by content, with the pushed state of its
+#' library: `R/` of the `.verify` clone of the library project next to this
+#' one (`<lib>`, `devel-<lib>`, or `cran-<lib>`).
 #'
 #' The status of a file is `same`, `differs`, `name differs`
-#' (the source has only the `-dot` variant of the name), or `no source`.
+#' (the source has only the `-dot` variant of the name), `no source`
+#' (the library does not have the file), or `not checked`
+#' (no `.verify` clone of the library).
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
 #' @inheritParams LibPaths
 #' @param functions Character string or `NULL`.
-#'   The local clone of the functions repository.
-#'   If `NULL`, the path in `.setup/repo/functions.md`,
-#'   else `functions` next to the project.
+#'   A folder that holds the libraries as `<lib>/<file>`, to compare with
+#'   instead of the `.verify` clones.
 #' @return Returns a data frame with the columns `file` and `status`,
 #'   invisibly.
 #' @examples
@@ -24,18 +27,20 @@
 #' @export
 Linked <- function(path,
                    functions = NULL) {
-  functions <- .LinkedFunctions(path = path, functions = functions)
-  if (!dir.exists(paths = functions)) {
+  sources <- list()
+  if (is.null(x = functions)) {
+    sources <- .LinkedSources(path = path)
+  } else if (!dir.exists(paths = functions)) {
     stop(
-      paste0(
-        "\n\nNo clone of the functions repository at ",
-        functions,
-        ". Clone it read-only over SSH on the host, or pass `functions`.\n\n"
-      ),
+      paste0("\n\nNo folder ", functions, ".\n\n"),
       call. = FALSE
     )
   }
-  status <- .LinkedStatus(path = path, functions = functions)
+  status <- .LinkedStatus(
+    path = path,
+    functions = functions,
+    sources = sources
+  )
   bad <- status$status != "same"
   message(
     paste0(
@@ -49,9 +54,9 @@ Linked <- function(path,
       collapse = ""
     ),
     nrow(x = status),
-    " linked files: ",
+    " copies: ",
     sum(!bad),
-    " same as functions, ",
+    " same as the pushed libraries, ",
     sum(bad),
     " not.\n\n"
   )

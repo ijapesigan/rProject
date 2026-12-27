@@ -86,8 +86,9 @@ Quarto <- function(path) {
           paste0(
             "\n\nNo bib.bib, so no ",
             bib,
-            ".\nLink .setup/latex/bib/bib.bib from the rProject Overleaf",
-            " project, or copy the file there, then rerun make quarto.\n\n"
+            ".\nCopy .setup/latex/bib/bib.bib from rProject, or run",
+            " make bibrproject (it builds the file from the lib-* projects),",
+            " then rerun make quarto.\n\n"
           ),
           call. = FALSE
         )

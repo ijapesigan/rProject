@@ -81,8 +81,7 @@ characters; the public CI lint fails on one.
 \item \strong{Linked files:} (warning only) a file in \verb{.setup/r-dependencies/<lib>/}
 differs from the pushed state of its library: \verb{R/} of the \code{.verify}
 clone of the library project next to this one (\verb{<lib>}, \verb{devel-<lib>},
-or \verb{cran-<lib>}), else a local clone of the functions repository
-(\code{\link[=Linked]{Linked()}}).
+or \verb{cran-<lib>}; \code{\link[=Linked]{Linked()}}).
 \item \strong{Full text:} (warning only, \verb{lib-*} projects) an entry this push adds has
 no full text in \verb{.setup/notes/}, or a file there matches no entry
 (\code{\link[=LibFullTextReport]{LibFullTextReport()}}).

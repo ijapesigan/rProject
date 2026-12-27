@@ -29,7 +29,7 @@ lapply(
         writeLines(text = "# Home", con = file.path(root, "index.qmd"))
         testthat::expect_error(
           object = suppressMessages(expr = Quarto(path = root)),
-          regexp = "No bib.bib"
+          regexp = "No bib.bib.*make bibrproject"
         )
         testthat::expect_false(
           object = file.exists(file.path(root, "_quarto.yml"))

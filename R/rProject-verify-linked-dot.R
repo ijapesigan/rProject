@@ -1,14 +1,10 @@
 .VerifyLinked <- function(path,
                           private) {
   # a note, not a failure: a project may lag a library between pushes. The
-  # source is each library's pushed state (its .verify clone), else the
-  # functions clone
-  functions <- .LinkedFunctions(path = path)
-  sources <- .LinkedSources(path = path)
+  # source is each library's pushed state (its .verify clone)
   status <- .LinkedStatus(
     path = private,
-    functions = functions,
-    sources = sources
+    sources = .LinkedSources(path = path)
   )
   lib <- vapply(
     X = strsplit(x = status$file, split = "/", fixed = TRUE),
@@ -17,11 +13,11 @@
     },
     FUN.VALUE = character(length = 1)
   )
-  unchecked <- !(lib %in% names(x = sources)) & !dir.exists(paths = functions)
+  unchecked <- status$status == "not checked"
   status <- status[!unchecked, , drop = FALSE]
   note <- if (any(unchecked)) {
     paste0(
-      "; not checked (no .verify clone, no functions clone): ",
+      "; not checked (no .verify clone): ",
       paste(unique(x = lib[unchecked]), collapse = ", ")
     )
   } else {

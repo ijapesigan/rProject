@@ -106,6 +106,10 @@ AI <- function(path,
           paste(
             "| `make latexclean` | clean copies (changes accepted) with their",
             "assets, PDF, and tracked PDF in `.setup/latex/clean/` (private) |"
+          ),
+          paste(
+            "| `make submitted ROUND=<name>` | the files of a submitted round",
+            "(PDFs, zips, README) in `.setup/submitted/` (private; sent) |"
           )
         )
       )
