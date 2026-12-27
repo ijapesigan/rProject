@@ -1,4 +1,4 @@
-.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib libcheck libformat bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup send share sharepull word wordpull sizecheck template tree conform public ai manifest install latex latexclean lint local localforce pdf pkg pkgdown project push quarto style tinytex test tikz tinytexforce vignettes upgrade
+.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib libcheck libformat bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup send share sharepull word wordpull sizecheck template tree conform public ai manifest install installlint latex latexclean lint local localforce pdf pkg pkgdown project push quarto style tinytex test tikz tinytexforce vignettes upgrade
 
 push: build docs latex coverage cleanpush
 
@@ -225,7 +225,7 @@ vignettes: tikz
 	@echo "\n\nPrecompiling vignettes...\n\n"
 	@Rscript -e "rProject::VignettesPrecompile(\"${PWD}\")"
 
-build: project pkg tinytex lint data dependencies bib vignettes
+build: project pkg tinytex installlint lint data dependencies bib vignettes
 	@echo "\n\nBuilding package...\n\n"
 	@Rscript -e "rProject::Build(\"${PWD}\")"
 
@@ -271,13 +271,19 @@ docs: readme
 	@echo "\n\nBuilding CITATION.cff...\n\n"
 	@Rscript -e "rProject::CFF(\"${PWD}\")"
 
-all: project lint build docs latex pkgdown quarto coverage
+all: project pkg installlint lint build docs latex pkgdown quarto coverage
 
 cleanall: clean cleanpush cleanpkg cleantinytex
 
 install: project pkg data clean
 	@echo "\n\nInstalling...\n\n"
 	@Rscript .setup/scripts/make-install.R ${PWD}
+
+# the package in .library/, before lint in make build and make all: lintr reads
+# the installed functions, and the image's copy may be older (no make clean)
+installlint: project pkg data
+	@echo "\n\nInstalling the package for lint...\n\n"
+	@Rscript .setup/scripts/make-install.R ${PWD} ${PWD}/.library
 
 local: project dotfiles
 	@echo "\n\nInstalling local applications...\n\n"

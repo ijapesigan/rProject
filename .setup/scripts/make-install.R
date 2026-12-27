@@ -2,6 +2,12 @@
 
 args <- commandArgs(trailingOnly = TRUE)
 path <- as.character(x = args[1])
+# optional: the library to install in (make installlint: .library)
+if (length(x = args) > 1L) {
+  dir.create(path = args[2], showWarnings = FALSE, recursive = TRUE)
+  .libPaths(new = args[2])
+  Sys.setenv(R_LIBS_USER = args[2])
+}
 if (
   file.exists(
     file.path(

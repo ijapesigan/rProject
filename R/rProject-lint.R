@@ -10,6 +10,9 @@
 #' `talk`), any `lintr` finding stops `make lint`, as it fails the CI job;
 #' findings in locked copies of another library are only counted.
 #' `LINTR_ERROR_ON_LINT=false` switches this off.
+#' `lintr` reads the package's functions in its installed copy: when that
+#' copy lacks one that `R/` defines, a message names `make installlint`
+#' (`make build` and `make all` run it before the lint).
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
@@ -40,6 +43,7 @@ Lint <- function(path) {
       quiet = TRUE
     )
   }
+  .LintInstalled(path = path)
   linters <- lintr::linters_with_defaults(
     lintr::object_name_linter(
       styles = c(

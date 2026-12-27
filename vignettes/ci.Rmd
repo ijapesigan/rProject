@@ -72,6 +72,11 @@ A failure found by CI costs a release, so each check has a local twin that runs 
 | R-CMD-check, coverage | `make test`, `make all` |
 | Shell Check | `make lint` (rule `sh-check`: it stops on any finding), when the image has ShellCheck |
 
+`lintr` looks up a package's functions in its installed copy.
+`make build` and `make all` therefore run `make installlint` first: it installs the package in `.library/`,
+so a function added since the image was built is known.
+`make lint` alone does not install; it prints a line when the installed copy lacks a function.
+
 Three things must agree between a local check and its CI twin:
 the files it reads, the version of the checker, and whether a finding stops anything.
 For ShellCheck:

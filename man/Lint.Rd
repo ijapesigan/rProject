@@ -27,6 +27,9 @@ Where the public CI lints (project types \code{cran}, \code{rProject}, \code{man
 \code{talk}), any \code{lintr} finding stops \verb{make lint}, as it fails the CI job;
 findings in locked copies of another library are only counted.
 \code{LINTR_ERROR_ON_LINT=false} switches this off.
+\code{lintr} reads the package's functions in its installed copy: when that
+copy lacks one that \verb{R/} defines, a message names \verb{make installlint}
+(\verb{make build} and \verb{make all} run it before the lint).
 }
 \examples{
 \dontrun{

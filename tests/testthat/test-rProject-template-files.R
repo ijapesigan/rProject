@@ -519,6 +519,30 @@ lapply(
         }
       )
     }
+    testthat::test_that(
+      desc = paste(text, "make build and make all install before the lint"),
+      code = {
+        testthat::skip_on_cran()
+        testthat::skip_if(condition = !nzchar(x = Sys.which(names = "make")))
+        makefile <- file.path(root, "package", "Makefile")
+        for (target in c("build", "all")) {
+          lines <- system2(
+            command = "make",
+            args = c("-n", "-f", shQuote(string = makefile), target),
+            stdout = TRUE,
+            stderr = TRUE
+          )
+          install <- grep(pattern = "make-install\\.R .*/\\.library", x = lines)
+          lint <- grep(pattern = "rProject::Lint\\(", x = lines)
+          testthat::expect_length(object = install, n = 1L)
+          testthat::expect_length(object = lint, n = 1L)
+          testthat::expect_lt(object = install, expected = lint)
+          testthat::expect_false(
+            object = any(grepl(pattern = "rProject::Clean\\(", x = lines))
+          )
+        }
+      }
+    )
     # logical make flags: TRUE only when set to TRUE (GNU make has LINT = lint)
     testthat::test_that(
       desc = paste(text, "Makefile flags ignore make built-ins"),
