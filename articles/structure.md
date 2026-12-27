@@ -68,6 +68,7 @@ copy them.
 | `.setup/readme/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | `README.Rmd`, the source of `README.md` | `.setup/readme/README.Rmd` |
 | `.setup/latex/` | rProject, cran, man, lib, talk, cv, organize, grant, review |  |  | LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated | `.setup/latex/rProject-011-example.Rtex` |
 | `.setup/latex/clean/` | rProject, cran, man, lib, talk, cv, organize, grant | yes |  | clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip |  |
+| `.setup/submitted/` | man | yes |  | the files of each submitted round (`make submitted ROUND=<name>`), one folder per round (`YYYY-MM-DD-<round>/`): the clean PDFs, the tracked PDFs, the zips, and a README with the private commit, the share commits, the image, and the SHA-256 of each file; sent, never published |  |
 | `.setup/quarto/` | rProject, cran, man, lib, talk |  |  | Quarto site sources |  |
 | `.setup/load/` | rProject, cran, man, lib, talk, cv, organize, grant |  |  | `load.R`, which loads the project for knitr and Quarto |  |
 | `.setup/pkgdown/` | rProject, cran, man, talk |  |  | `_pkgdown.yml` | `.setup/pkgdown/_pkgdown.yml` |
@@ -339,6 +340,19 @@ Overleaf project the user and the co-authors edit.
 `.setup/latex/clean/<stem>-incoming/`; once they are ported into the
 source as tracked changes, `share.sh <image> <stem> done` records them.
 
+The clean copies are generated and stay on the machine. What a journal
+receives is archived: after a round is submitted,
+`make submitted ROUND=<name>`
+([`Submitted()`](https://ijapesigan.github.io/rProject/reference/Submitted.md))
+copies the clean PDFs, the tracked PDFs that show changes, and the zips
+into `.setup/submitted/YYYY-MM-DD-<round>/`, with a README that names
+the private commit, the share commit of each document, the image, the
+rProject version, and the SHA-256 of each file. The folder is private
+(the root `.gitignore` keeps it out of the public export) and is sent
+with the next change set. A round is final: a correction is a new round.
+It refuses a clean copy that is older than its source, and unported
+edits in the share repository.
+
 Co-authors who do not use LaTeX get a Word copy: `make word FILE=<stem>`
 ([`LatexWord()`](https://ijapesigan.github.io/rProject/reference/LatexWord.md))
 converts the clean copy with pandoc, and the user sends the `.docx` with
@@ -368,6 +382,7 @@ into the source.
 | `make template` | write the template files only |
 | `make latex`, `make pdf` | knit and compile the LaTeX sources |
 | `make latexclean` | clean copies of the documents with tracked changes, in `.setup/latex/clean/` (`FILE=<stem>` for one) |
+| `make submitted ROUND=<name>` | the files of a submitted round, in `.setup/submitted/YYYY-MM-DD-<round>/` (`FILE=`, `JOURNAL=`, `ID=`) |
 
 R runs only inside an Apptainer image:
 `apptainer exec -B ~/work:$(readlink -f ~/work) <image> make <target>`
@@ -493,6 +508,7 @@ Short messages from the user to an AI agent:
 | “pub ” | publish a set’s changed projects from their private repositories, on the local machine (`pub.sh`, which runs each project’s `.sim/make.sh`) |
 | “lib inbox” | scan the `organize-lib` inbox, show what to file, and file what the user approves |
 | “handoff” | rewrite `.setup/ai/handoff.md` without leaving |
+| “submitted ” | after a round went to the journal: `make latexclean`, `make submitted ROUND=<round>`, then send `.setup/submitted/` |
 | “wrap” | write the handoff, then `rp wrap <topic>`: checks, `claude.txt`, and the send, ready to clear or exit |
 | “start” | a fresh session: `rp start` (pending pushes, handoff, `todo.txt`, deadlines), report, and wait |
 

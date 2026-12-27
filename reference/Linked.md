@@ -1,9 +1,11 @@
-# Compare the Files Linked from the Functions Repository
+# Compare the Copies of the Source Libraries
 
-The files in `.setup/r-dependencies/` are copies of the private
-functions repository (`<lib>/<file>` there), regular files that go up
-with each upload. They are changed only there. `Linked()` compares each
-one, by content, with a local clone of functions.
+The files in `.setup/r-dependencies/<lib>/` are copies of the files in
+`R/` of the library `<lib>`, regular files that go up with each send.
+They are changed only in the library. `Linked()` compares each one, by
+content, with the pushed state of its library: `R/` of the `.verify`
+clone of the library project next to this one (`<lib>`, `devel-<lib>`,
+or `cran-<lib>`).
 
 ## Usage
 
@@ -19,9 +21,8 @@ Linked(path, functions = NULL)
 
 - functions:
 
-  Character string or `NULL`. The local clone of the functions
-  repository. If `NULL`, the path in `.setup/repo/functions.md`, else
-  `functions` next to the project.
+  Character string or `NULL`. A folder that holds the libraries as
+  `<lib>/<file>`, to compare with instead of the `.verify` clones.
 
 ## Value
 
@@ -30,7 +31,9 @@ Returns a data frame with the columns `file` and `status`, invisibly.
 ## Details
 
 The status of a file is `same`, `differs`, `name differs` (the source
-has only the `-dot` variant of the name), or `no source`.
+has only the `-dot` variant of the name), `no source` (the library does
+not have the file), or `not checked` (no `.verify` clone of the
+library).
 
 ## Author
 

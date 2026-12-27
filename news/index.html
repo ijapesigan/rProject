@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.153</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.156</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,61 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.156" id="rproject-00156">rProject 0.0.156<a class="anchor" aria-label="anchor" href="#rproject-00156"></a></h2>
+<p>Small changes the audit of three specs named (2026-12-26).</p>
+<div class="section level3">
+<h3 id="changed-0-0-156">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-156"></a></h3>
+<ul><li>
+<code><a href="../reference/Linked.html">Linked()</a></code> (<code>make linked</code>) and the “Linked files” check of <code><a href="../reference/Verify.html">Verify()</a></code> compare the copies in <code>.setup/r-dependencies/&lt;lib&gt;/</code> with the pushed state of each library, its <code>.verify</code> clone. The clone of the retired <code>functions</code> repository next to the project, and <code>.setup/repo/functions.md</code>, are not read any more (<code>.LinkedFunctions()</code> is gone). A library without a <code>.verify</code> clone is <code>not checked</code>. <code>FUNCTIONS=&lt;path&gt;</code> still names another folder.</li>
+<li>A review stays on the machine in three more places: <code><a href="../reference/SharePull.html">SharePull()</a></code>, <code>share.sh</code>, and <code>pub.sh</code> stop (<code><a href="../reference/Send.html">Send()</a></code>, <code><a href="../reference/Share.html">Share()</a></code>, <code><a href="../reference/Public.html">Public()</a></code>, <code><a href="../reference/Verify.html">Verify()</a></code>, and <code>verify.sh</code> did already). <code>pub.sh</code> also stops for a project whose <code>public-github.md</code> is <code>none</code>, whatever <code>repos.md</code> says. <code>rp test</code>: <code>test_local_only</code>.</li>
+<li>
+<code><a href="../reference/Quarto.html">Quarto()</a></code> without a <code>bib.bib</code>: the message names <code>make bibrproject</code> and rProject, not the rProject Overleaf project.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.155" id="rproject-00155">rProject 0.0.155<a class="anchor" aria-label="anchor" href="#rproject-00155"></a></h2>
+<p><code>make lint</code> stops on a ShellCheck finding (spec <code>2026-12-25-shellcheck-gate</code>). The public “Shell Check” run failed at 0.0.143 and 0.0.148 on findings the local check did not stop on; each cost a release.</p>
+<div class="section level3">
+<h3 id="changed-0-0-155">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-155"></a></h3>
+<ul><li>
+<code>.LintShCheck()</code> (rule <code>sh-check</code>): a finding is an error, so <code><a href="../reference/Lint.html">Lint()</a></code> stops, in every project that has shell scripts. <code>LINTR_ERROR_ON_LINT=false</code> makes it a warning again. An image without ShellCheck prints one line (<code>sh-check: no shellcheck in this image; CI will run it</code>) and passes.</li>
+<li>The files are the ones the public run reads (<code>.LintShFiles()</code>): every <code>*.sh</code> file and every file without an extension that starts with a shell shebang (<code>.setup/scripts/rp</code>), <code>inst/</code> included (the template copies); not <code>.verify/</code>, <code>.library/</code>, <code>.git/</code>.</li>
+<li>Each file is checked in its own call, at severity <code>style</code>, as the action does. In one call for every file, ShellCheck 0.11.0 reported 13 false SC2031 in <code>build-docs.sh</code>, <code>build-rproject.sh</code>, and <code>pub.sh</code> (a variable another file sets in a subshell).</li>
+<li>The workflow <code>shellcheck.yml</code> (types <code>cran</code>, <code>docker</code>, <code>lib</code>) names the version (<code>version: v0.11.0</code>, the one in <code>docs.sif</code>) and <code>severity: style</code>. Until now the action took the newest ShellCheck.</li>
+<li>
+<code>.LintCiPin()</code> (rule <code>ci-pin</code>, <code>.LintCiPinSh()</code>): a “Shell Check” workflow whose <code>version:</code> is not the version of the image’s <code>shellcheck</code>, or that has none.</li>
+<li>
+<code><a href="../articles/ci.html">vignette("ci")</a></code> and <code><a href="../articles/changeset.html">vignette("changeset")</a></code>: the local twin of “Shell Check” is <code>make lint</code>.</li>
+<li>
+<code>build-docs.sh</code>: the Slurm job of <code>docs.sif</code> and <code>docs-plus.sif</code> starts right after docker-docs, and the projects listed after it (docker-rocker) are published while it runs (spec <code>2026-12-26-build-docs-depends</code>, design 2; about 9 of 149 minutes). A later project that fails is reported after the images. <code>rp test</code>: <code>test_docs_images_overlap</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="not-built-0-0-155">Not built<a class="anchor" aria-label="anchor" href="#not-built-0-0-155"></a></h3>
+<ul><li>The version in the workflow templates stays <code>v0.11.0</code> until the image has ShellCheck 0.12.0: it is a release binary in <code>docker-007-dev</code> now (<code>scripts/shellcheck.sh</code>, private; public with the next “build docs”), and no longer in the apt list of <code>docker-docs</code>.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.154" id="rproject-00154">rProject 0.0.154<a class="anchor" aria-label="anchor" href="#rproject-00154"></a></h2>
+<p>The files of a submitted round are archived (spec <code>2026-12-26-submitted-archive</code>, part B).</p>
+<div class="section level3">
+<h3 id="added-0-0-154">Added<a class="anchor" aria-label="anchor" href="#added-0-0-154"></a></h3>
+<ul><li>
+<code><a href="../reference/Submitted.html">Submitted()</a></code> (<code>make submitted ROUND=&lt;name&gt; [FILE=&lt;stem&gt;] [JOURNAL=&lt;name&gt;] [ID=&lt;number&gt;]</code>): copies what a journal receives from <code>.setup/latex/clean/</code> (generated; on the machine only) into <code>.setup/submitted/YYYY-MM-DD-&lt;round&gt;/</code>: for every document with a clean copy (or those in <code>FILE</code>), the clean PDF, the tracked PDF, and the zip. <code>README.md</code> there names the private commit and the sources that differ from it, the share commit of each document (<code>.setup/repo/share-state.tsv</code>), the image and the rProject version of the lock, and the SHA-256 of each file.</li>
+<li>It leaves out a tracked PDF that has the same content as the clean PDF (a supplement or a letter without tracked changes; the same file but for its dates, as <code>.VerifyPdfSame()</code> reads it, or the same text by <code>pdftotext</code>), and the README says so.</li>
+<li>It refuses, before it copies anything: a clean PDF older than its source, a zip that is missing or older than the clean copy (<code><a href="../reference/Share.html">Share()</a></code> rewrites the clean copy without the zip: run <code>make latexclean</code>), unported edits in the share repository, a round whose folder exists (a round is final; a correction is a new round), and a file over 50 MB. It warns when the sources differ from the private commit and when the share repository is behind the private commit.</li>
+<li>
+<code>.setup/submitted/</code> is a standard private folder of <code>man</code> projects (<code>folders.tsv</code>, <code><a href="../reference/Tree.html">Tree()</a></code>): the template <code>.gitignore</code> files exclude it from the public export, <code><a href="../reference/Verify.html">Verify()</a></code> compares it, and <code>send.sh</code> sends it. A <code>man</code> project whose own root <code>.gitignore</code> does not list it gets the <code>gitignore-private</code> row of <code><a href="../reference/Conform.html">Conform()</a></code>. <code>make lint</code> does not read the folder.</li>
+<li>The keyword “submitted <round>” (<code>keywords.md</code>), the manuscript section of <code>AGENTS.md</code>, the make tables, and <code><a href="../articles/structure.html">vignette("structure")</a></code>.</round></li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-154">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-154"></a></h3>
+<ul><li>
+<code>.ShareChanged()</code>: the “unported edits” test of <code><a href="../reference/Share.html">Share()</a></code>, taken out so <code><a href="../reference/Submitted.html">Submitted()</a></code> uses the same one.</li>
+<li>
+<code>rp audit --write</code> fills in the row of <code>.setup/latex/clean</code> in <code>.setup/repo/local-only.tsv</code> (<code>generated</code>, “make latexclean; submitted copies in .setup/submitted/”) where it wrote <code>unknown</code> and <code>TODO</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.153" id="rproject-00153">rProject 0.0.153<a class="anchor" aria-label="anchor" href="#rproject-00153"></a></h2>
 <p>The PDFs of a shared document are in <code>&lt;stem&gt;/pdf/</code> (spec <code>2026-12-26-submitted-archive</code>, part A; the user: “Put the pdf in pdf folder not in word.”).</p>

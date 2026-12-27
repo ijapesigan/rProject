@@ -99,9 +99,8 @@ The checks, and when each fails:
 - **Linked files:** (warning only) a file in
   `.setup/r-dependencies/<lib>/` differs from the pushed state of its
   library: `R/` of the `.verify` clone of the library project next to
-  this one (`<lib>`, `devel-<lib>`, or `cran-<lib>`), else a local clone
-  of the functions repository
-  ([`Linked()`](https://ijapesigan.github.io/rProject/reference/Linked.md)).
+  this one (`<lib>`, `devel-<lib>`, or `cran-<lib>`;
+  [`Linked()`](https://ijapesigan.github.io/rProject/reference/Linked.md)).
 
 - **Full text:** (warning only, `lib-*` projects) an entry this push
   adds has no full text in `.setup/notes/`, or a file there matches no

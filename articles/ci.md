@@ -59,17 +59,28 @@ that runs before a send.
 |----|----|
 | Lint R Package | `make lint` (the lint gate: it stops on any finding) |
 | R-CMD-check, coverage | `make test`, `make all` |
-| Shell Check | [`Lint()`](https://ijapesigan.github.io/rProject/reference/Lint.md), rule `sh-check`, when the image has ShellCheck |
+| Shell Check | `make lint` (rule `sh-check`: it stops on any finding), when the image has ShellCheck |
 
 Three things must agree between a local check and its CI twin: the files
 it reads, the version of the checker, and whether a finding stops
-anything. For ShellCheck they do not yet: CI runs the newest version on
-every script and fails on any finding, while
-[`Lint()`](https://ijapesigan.github.io/rProject/reference/Lint.md) runs
-the image’s version and only warns. The planned gate closes the gap: one
-version, pinned in the dev image and in the workflow, the same files,
-and a finding that stops `make lint`. Until then, run ShellCheck on
-every script of a change set, and expect CI’s version to be stricter.
+anything. For ShellCheck:
+
+- The files: every `*.sh` file and every file without an extension that
+  starts with a shell shebang (`.setup/scripts/rp`), `inst/` included,
+  each checked on its own as the action does (in one call for every
+  file, ShellCheck reports a variable that another file sets in a
+  subshell).
+- The version: the workflow names it (`version:`, with
+  `severity: style`), and it is the version of the image. `make lint`
+  reports a workflow whose version is not the image’s (rule `ci-pin`),
+  and a test compares the templates.
+- A finding stops `make lint`, so it stops a send and a release
+  (`release-run.sh` runs `make lint` first).
+
+An image without ShellCheck prints
+`sh-check: no shellcheck in this image; CI will run it` and passes.
+`LINTR_ERROR_ON_LINT=false` switches the gate off, as it does for
+`lintr`.
 
 Silence a finding only where it is, with its reason:
 

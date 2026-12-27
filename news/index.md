@@ -1,5 +1,133 @@
 # Changelog
 
+## rProject 0.0.156
+
+Small changes the audit of three specs named (2026-12-26).
+
+### Changed
+
+- [`Linked()`](https://ijapesigan.github.io/rProject/reference/Linked.md)
+  (`make linked`) and the “Linked files” check of
+  [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
+  compare the copies in `.setup/r-dependencies/<lib>/` with the pushed
+  state of each library, its `.verify` clone. The clone of the retired
+  `functions` repository next to the project, and
+  `.setup/repo/functions.md`, are not read any more
+  (`.LinkedFunctions()` is gone). A library without a `.verify` clone is
+  `not checked`. `FUNCTIONS=<path>` still names another folder.
+- A review stays on the machine in three more places:
+  [`SharePull()`](https://ijapesigan.github.io/rProject/reference/SharePull.md),
+  `share.sh`, and `pub.sh` stop
+  ([`Send()`](https://ijapesigan.github.io/rProject/reference/Send.md),
+  [`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md),
+  [`Public()`](https://ijapesigan.github.io/rProject/reference/Public.md),
+  [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md),
+  and `verify.sh` did already). `pub.sh` also stops for a project whose
+  `public-github.md` is `none`, whatever `repos.md` says. `rp test`:
+  `test_local_only`.
+- [`Quarto()`](https://ijapesigan.github.io/rProject/reference/Quarto.md)
+  without a `bib.bib`: the message names `make bibrproject` and
+  rProject, not the rProject Overleaf project.
+
+## rProject 0.0.155
+
+`make lint` stops on a ShellCheck finding (spec
+`2026-12-25-shellcheck-gate`). The public “Shell Check” run failed at
+0.0.143 and 0.0.148 on findings the local check did not stop on; each
+cost a release.
+
+### Changed
+
+- `.LintShCheck()` (rule `sh-check`): a finding is an error, so
+  [`Lint()`](https://ijapesigan.github.io/rProject/reference/Lint.md)
+  stops, in every project that has shell scripts.
+  `LINTR_ERROR_ON_LINT=false` makes it a warning again. An image without
+  ShellCheck prints one line
+  (`sh-check: no shellcheck in this image; CI will run it`) and passes.
+- The files are the ones the public run reads (`.LintShFiles()`): every
+  `*.sh` file and every file without an extension that starts with a
+  shell shebang (`.setup/scripts/rp`), `inst/` included (the template
+  copies); not `.verify/`, `.library/`, `.git/`.
+- Each file is checked in its own call, at severity `style`, as the
+  action does. In one call for every file, ShellCheck 0.11.0 reported 13
+  false SC2031 in `build-docs.sh`, `build-rproject.sh`, and `pub.sh` (a
+  variable another file sets in a subshell).
+- The workflow `shellcheck.yml` (types `cran`, `docker`, `lib`) names
+  the version (`version: v0.11.0`, the one in `docs.sif`) and
+  `severity: style`. Until now the action took the newest ShellCheck.
+- `.LintCiPin()` (rule `ci-pin`, `.LintCiPinSh()`): a “Shell Check”
+  workflow whose `version:` is not the version of the image’s
+  `shellcheck`, or that has none.
+- [`vignette("ci")`](https://ijapesigan.github.io/rProject/articles/ci.md)
+  and
+  [`vignette("changeset")`](https://ijapesigan.github.io/rProject/articles/changeset.md):
+  the local twin of “Shell Check” is `make lint`.
+- `build-docs.sh`: the Slurm job of `docs.sif` and `docs-plus.sif`
+  starts right after docker-docs, and the projects listed after it
+  (docker-rocker) are published while it runs (spec
+  `2026-12-26-build-docs-depends`, design 2; about 9 of 149 minutes). A
+  later project that fails is reported after the images. `rp test`:
+  `test_docs_images_overlap`.
+
+### Not built
+
+- The version in the workflow templates stays `v0.11.0` until the image
+  has ShellCheck 0.12.0: it is a release binary in `docker-007-dev` now
+  (`scripts/shellcheck.sh`, private; public with the next “build docs”),
+  and no longer in the apt list of `docker-docs`.
+
+## rProject 0.0.154
+
+The files of a submitted round are archived (spec
+`2026-12-26-submitted-archive`, part B).
+
+### Added
+
+- [`Submitted()`](https://ijapesigan.github.io/rProject/reference/Submitted.md)
+  (`make submitted ROUND=<name> [FILE=<stem>] [JOURNAL=<name>] [ID=<number>]`):
+  copies what a journal receives from `.setup/latex/clean/` (generated;
+  on the machine only) into `.setup/submitted/YYYY-MM-DD-<round>/`: for
+  every document with a clean copy (or those in `FILE`), the clean PDF,
+  the tracked PDF, and the zip. `README.md` there names the private
+  commit and the sources that differ from it, the share commit of each
+  document (`.setup/repo/share-state.tsv`), the image and the rProject
+  version of the lock, and the SHA-256 of each file.
+- It leaves out a tracked PDF that has the same content as the clean PDF
+  (a supplement or a letter without tracked changes; the same file but
+  for its dates, as `.VerifyPdfSame()` reads it, or the same text by
+  `pdftotext`), and the README says so.
+- It refuses, before it copies anything: a clean PDF older than its
+  source, a zip that is missing or older than the clean copy
+  ([`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md)
+  rewrites the clean copy without the zip: run `make latexclean`),
+  unported edits in the share repository, a round whose folder exists (a
+  round is final; a correction is a new round), and a file over 50 MB.
+  It warns when the sources differ from the private commit and when the
+  share repository is behind the private commit.
+- `.setup/submitted/` is a standard private folder of `man` projects
+  (`folders.tsv`,
+  [`Tree()`](https://ijapesigan.github.io/rProject/reference/Tree.md)):
+  the template `.gitignore` files exclude it from the public export,
+  [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
+  compares it, and `send.sh` sends it. A `man` project whose own root
+  `.gitignore` does not list it gets the `gitignore-private` row of
+  [`Conform()`](https://ijapesigan.github.io/rProject/reference/Conform.md).
+  `make lint` does not read the folder.
+- The keyword “submitted ” (`keywords.md`), the manuscript section of
+  `AGENTS.md`, the make tables, and
+  [`vignette("structure")`](https://ijapesigan.github.io/rProject/articles/structure.md).
+
+### Changed
+
+- `.ShareChanged()`: the “unported edits” test of
+  [`Share()`](https://ijapesigan.github.io/rProject/reference/Share.md),
+  taken out so
+  [`Submitted()`](https://ijapesigan.github.io/rProject/reference/Submitted.md)
+  uses the same one.
+- `rp audit --write` fills in the row of `.setup/latex/clean` in
+  `.setup/repo/local-only.tsv` (`generated`, “make latexclean; submitted
+  copies in .setup/submitted/”) where it wrote `unknown` and `TODO`.
+
 ## rProject 0.0.153
 
 The PDFs of a shared document are in `<stem>/pdf/` (spec

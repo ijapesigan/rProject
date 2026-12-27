@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.153</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.156</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-26 20:23:23</h4>
+            <h4 data-toc-skip class="date">2026-12-27 06:34:51</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/ci.Rmd" class="external-link"><code>vignettes/ci.Rmd</code></a></small>
       <div class="d-none name"><code>ci.Rmd</code></div>
@@ -258,20 +258,34 @@ that runs before a send.</p>
 <tr class="odd">
 <td>Shell Check</td>
 <td>
-<code><a href="../reference/Lint.html">Lint()</a></code>, rule <code>sh-check</code>, when the image has
-ShellCheck</td>
+<code>make lint</code> (rule <code>sh-check</code>: it stops on any
+finding), when the image has ShellCheck</td>
 </tr>
 </tbody>
 </table>
 <p>Three things must agree between a local check and its CI twin: the
 files it reads, the version of the checker, and whether a finding stops
-anything. For ShellCheck they do not yet: CI runs the newest version on
-every script and fails on any finding, while <code><a href="../reference/Lint.html">Lint()</a></code> runs
-the image’s version and only warns. The planned gate closes the gap: one
-version, pinned in the dev image and in the workflow, the same files,
-and a finding that stops <code>make lint</code>. Until then, run
-ShellCheck on every script of a change set, and expect CI’s version to
-be stricter.</p>
+anything. For ShellCheck:</p>
+<ul>
+<li>The files: every <code>*.sh</code> file and every file without an
+extension that starts with a shell shebang
+(<code>.setup/scripts/rp</code>), <code>inst/</code> included, each
+checked on its own as the action does (in one call for every file,
+ShellCheck reports a variable that another file sets in a
+subshell).</li>
+<li>The version: the workflow names it (<code>version:</code>, with
+<code>severity: style</code>), and it is the version of the image.
+<code>make lint</code> reports a workflow whose version is not the
+image’s (rule <code>ci-pin</code>), and a test compares the
+templates.</li>
+<li>A finding stops <code>make lint</code>, so it stops a send and a
+release (<code>release-run.sh</code> runs <code>make lint</code>
+first).</li>
+</ul>
+<p>An image without ShellCheck prints
+<code>sh-check: no shellcheck in this image; CI will run it</code> and
+passes. <code>LINTR_ERROR_ON_LINT=false</code> switches the gate off, as
+it does for <code>lintr</code>.</p>
 <p>Silence a finding only where it is, with its reason:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">Foo</span><span class="op">(</span><span class="op">)</span> <span class="co"># nolint: object_usage_linter. Reason: defined by load_all().</span></span></code></pre></div>

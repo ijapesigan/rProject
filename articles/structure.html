@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.153</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.156</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-26 20:23:32</h4>
+            <h4 data-toc-skip class="date">2026-12-27 06:35:01</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -468,6 +468,18 @@ the tracked PDF, and a zip</td>
 <td align="left"></td>
 </tr>
 <tr class="even">
+<td align="left"><code>.setup/submitted/</code></td>
+<td align="left">man</td>
+<td align="left">yes</td>
+<td align="left"></td>
+<td align="left">the files of each submitted round
+(<code>make submitted ROUND=&lt;name&gt;</code>), one folder per round
+(<code>YYYY-MM-DD-&lt;round&gt;/</code>): the clean PDFs, the tracked
+PDFs, the zips, and a README with the private commit, the share commits,
+the image, and the SHA-256 of each file; sent, never published</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
 <td align="left"><code>.setup/quarto/</code></td>
 <td align="left">rProject, cran, man, lib, talk</td>
 <td align="left"></td>
@@ -475,7 +487,7 @@ the tracked PDF, and a zip</td>
 <td align="left">Quarto site sources</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/load/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize,
 grant</td>
@@ -486,7 +498,7 @@ grant</td>
 and Quarto</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/pkgdown/</code></td>
 <td align="left">rProject, cran, man, talk</td>
 <td align="left"></td>
@@ -494,7 +506,7 @@ and Quarto</td>
 <td align="left"><code>_pkgdown.yml</code></td>
 <td align="left"><code>.setup/pkgdown/_pkgdown.yml</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/vignettes/</code></td>
 <td align="left">rProject, cran, man, talk</td>
 <td align="left"></td>
@@ -503,7 +515,7 @@ and Quarto</td>
 (<code>*.Rmd.orig</code>)</td>
 <td align="left"><code>.setup/vignettes/session.Rmd.orig</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/build/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -512,7 +524,7 @@ and Quarto</td>
 (<code><a href="../reference/Build.html">Build()</a></code>, <code><a href="../reference/Manual.html">Manual()</a></code>)</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/cpp/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -521,7 +533,7 @@ and Quarto</td>
 </td>
 <td align="left"><code>devel-linearAlgebra</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/r-dependencies/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -531,7 +543,7 @@ and Quarto</td>
 </td>
 <td align="left"><code>.setup/r-dependencies/linearAlgebra/linearAlgebra-vech-dot.R</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/r-miscellaneous/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize,
 grant</td>
@@ -541,7 +553,7 @@ grant</td>
 <code>texHelper</code>)</td>
 <td align="left"><code>.setup/r-miscellaneous/texHelper/texHelper-tabular-dot.R</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/tests-benchmark/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -550,7 +562,7 @@ grant</td>
 (<code>test-benchmark-&lt;pkg&gt;-&lt;name&gt;.R</code>)</td>
 <td align="left"><code>.setup/tests-benchmark/test-benchmark-rProject-mle-normal.R</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/tests-external/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -559,7 +571,7 @@ grant</td>
 (<code>test-external-&lt;pkg&gt;-&lt;name&gt;.R</code>)</td>
 <td align="left"><code>.setup/tests-external/test-external-rProject-mle-normal.R</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/data-raw/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -567,7 +579,7 @@ grant</td>
 <td align="left">shareable raw data</td>
 <td align="left"><code>.setup/data-raw/normal.csv</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/data-process/</code></td>
 <td align="left">rProject, cran, man</td>
 <td align="left"></td>
@@ -576,7 +588,7 @@ grant</td>
 data</td>
 <td align="left"><code>.setup/data-process/data-process-normal.R</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/data-analysis/</code></td>
 <td align="left">rProject, man</td>
 <td align="left"></td>
@@ -584,7 +596,7 @@ data</td>
 <td align="left">analysis scripts and their output</td>
 <td align="left"><code>.setup/data-analysis/data-analysis-mle-normal.R</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/data-dependencies/</code></td>
 <td align="left">rProject, man</td>
 <td align="left"></td>
@@ -594,7 +606,7 @@ data</td>
 Quarto</td>
 <td align="left"><code>.setup/data-dependencies/mle_normal.rda</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/data-private/</code></td>
 <td align="left">rProject, man</td>
 <td align="left">yes</td>
@@ -602,7 +614,7 @@ Quarto</td>
 <td align="left">restricted data: never public</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/data-external/</code></td>
 <td align="left">rProject, man</td>
 <td align="left">yes</td>
@@ -611,7 +623,7 @@ Quarto</td>
 manifest)</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/data-cache/</code></td>
 <td align="left">rProject, man</td>
 <td align="left">yes</td>
@@ -619,7 +631,7 @@ manifest)</td>
 <td align="left">cached downloads and intermediate data</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/cv/</code></td>
 <td align="left">cv</td>
 <td align="left">yes</td>
@@ -628,7 +640,7 @@ manifest)</td>
 and <code>pipeline.bib</code>, the unpublished papers</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>inbox/</code></td>
 <td align="left">organize</td>
 <td align="left"></td>
@@ -637,7 +649,7 @@ and <code>pipeline.bib</code>, the unpublished papers</td>
 leaves only when its copy is verified</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>hold/</code></td>
 <td align="left">organize</td>
 <td align="left"></td>
@@ -645,7 +657,7 @@ leaves only when its copy is verified</td>
 <td align="left">files that wait for the user’s decision</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>tables/</code></td>
 <td align="left">organize</td>
 <td align="left"></td>
@@ -653,7 +665,7 @@ leaves only when its copy is verified</td>
 <td align="left">one table per batch, approved before any action</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/organize/</code></td>
 <td align="left">organize</td>
 <td align="left"></td>
@@ -663,7 +675,7 @@ folders, and top-level files (<code>folders.tsv</code>), written once by
 make</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>confidential/</code></td>
 <td align="left">review</td>
 <td align="left">yes</td>
@@ -672,7 +684,7 @@ make</td>
 only, agents never open it</td>
 <td align="left"><code>manuscript.pdf</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/review/</code></td>
 <td align="left">review</td>
 <td align="left">yes</td>
@@ -680,7 +692,7 @@ only, agents never open it</td>
 <td align="left">the dates and state of the review</td>
 <td align="left"><code>review.dcf</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/grant/</code></td>
 <td align="left">grant</td>
 <td align="left">yes</td>
@@ -691,7 +703,7 @@ budget), <code>limits.tsv</code>, <code>checklist.md</code>,
 some applications need)</td>
 <td align="left"><code>grant.dcf</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/grant/budget/</code></td>
 <td align="left">grant</td>
 <td align="left">yes</td>
@@ -699,7 +711,7 @@ some applications need)</td>
 <td align="left">budget sheets</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/grant/forms/</code></td>
 <td align="left">grant</td>
 <td align="left">yes</td>
@@ -708,7 +720,7 @@ some applications need)</td>
 received: never changed</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>.setup/grant/submitted/</code></td>
 <td align="left">grant</td>
 <td align="left">yes</td>
@@ -717,7 +729,7 @@ received: never changed</td>
 notice of award</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>.setup/bin/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
 infra, docker</td>
@@ -727,7 +739,7 @@ infra, docker</td>
 (for example, to build a bespoke binary)</td>
 <td align="left"></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code>machines/</code></td>
 <td align="left">infra</td>
 <td align="left"></td>
@@ -736,7 +748,7 @@ infra, docker</td>
 only: no secrets)</td>
 <td align="left"></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code>doc/</code></td>
 <td align="left">infra</td>
 <td align="left"></td>
@@ -1162,6 +1174,18 @@ user and the co-authors edit.
 <code>.setup/latex/clean/&lt;stem&gt;-incoming/</code>; once they are
 ported into the source as tracked changes,
 <code>share.sh &lt;image&gt; &lt;stem&gt; done</code> records them.</p>
+<p>The clean copies are generated and stay on the machine. What a
+journal receives is archived: after a round is submitted,
+<code>make submitted ROUND=&lt;name&gt;</code>
+(<code><a href="../reference/Submitted.html">Submitted()</a></code>) copies the clean PDFs, the tracked PDFs that
+show changes, and the zips into
+<code>.setup/submitted/YYYY-MM-DD-&lt;round&gt;/</code>, with a README
+that names the private commit, the share commit of each document, the
+image, the rProject version, and the SHA-256 of each file. The folder is
+private (the root <code>.gitignore</code> keeps it out of the public
+export) and is sent with the next change set. A round is final: a
+correction is a new round. It refuses a clean copy that is older than
+its source, and unported edits in the share repository.</p>
 <p>Co-authors who do not use LaTeX get a Word copy:
 <code>make word FILE=&lt;stem&gt;</code> (<code><a href="../reference/LatexWord.html">LatexWord()</a></code>)
 converts the clean copy with pandoc, and the user sends the
@@ -1254,6 +1278,12 @@ what is safe</td>
 <td>clean copies of the documents with tracked changes, in
 <code>.setup/latex/clean/</code> (<code>FILE=&lt;stem&gt;</code> for
 one)</td>
+</tr>
+<tr class="odd">
+<td><code>make submitted ROUND=&lt;name&gt;</code></td>
+<td>the files of a submitted round, in
+<code>.setup/submitted/YYYY-MM-DD-&lt;round&gt;/</code>
+(<code>FILE=</code>, <code>JOURNAL=</code>, <code>ID=</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -1523,11 +1553,19 @@ file what the user approves</td>
 <td>rewrite <code>.setup/ai/handoff.md</code> without leaving</td>
 </tr>
 <tr class="even">
+<td>“submitted <round>”</round>
+</td>
+<td>after a round went to the journal: <code>make latexclean</code>,
+<code>make submitted ROUND=&lt;round&gt;</code>, then send
+<code>.setup/submitted/</code>
+</td>
+</tr>
+<tr class="odd">
 <td>“wrap”</td>
 <td>write the handoff, then <code>rp wrap &lt;topic&gt;</code>: checks,
 <code>claude.txt</code>, and the send, ready to clear or exit</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>“start”</td>
 <td>a fresh session: <code>rp start</code> (pending pushes, handoff,
 <code>todo.txt</code>, deadlines), report, and wait</td>

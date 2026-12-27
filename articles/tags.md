@@ -1,6 +1,6 @@
 # Library Tags
 
-    ## Ignoring entry 'Pesigan-2022'  (line18195) because:
+    ## Ignoring entry 'Pesigan-2022'  (line18232) because:
     ##  A bibentry of bibtype 'PhdThesis' has to specify the fields: school, year
 
 |  | key | annotation | keywords |
@@ -300,6 +300,7 @@
 | Cramer-1999 | Cramer-1999 | statistics-mathematical | NULL |
 | Davidson-MacKinnon-1993 | Davidson-MacKinnon-1993 | regression, regression-hc | Econometrics |
 | Davison-Hinkley-1997 | Davison-Hinkley-1997 | bootstrap | Bootstrap (Statistics) |
+| Dennis-Schnabel-1996 | Dennis-Schnabel-1996 | NULL | NULL |
 | Efron-Tibshirani-1993 | Efron-Tibshirani-1993 | NULL | Bootstrap (Statistics) |
 | Ferguson-1996 | Ferguson-1996 | asymptotics, asymptotics-book | NULL |
 | Finkel-1995 | Finkel-1995 | NULL | panel analysis, social sciences statistical methods |
@@ -1260,6 +1261,7 @@
 | Pesigan-Russell-Chow-2025b | Pesigan-Russell-Chow-2025b | NULL | transdermal alcohol concentration, latent trait-state model, latent transition analysis, ecological momentary assessment, young adults |
 | Pesigan-Russell-Chow-2026 | Pesigan-Russell-Chow-2026 | NULL | NULL |
 | Pesigan-Sun-Cheung-2023 | Pesigan-Sun-Cheung-2023 | r, r-packages | standardized regression coefficients, confidence intervals, delta method standard errors, heteroskedasticity-consistent standard errors, R package |
+| Philipps-Hejblum-Prague-etal-2021 | Philipps-Hejblum-Prague-etal-2021 | NULL | NULL |
 | Pick-Kasper-Allegue-etal-2023 | Pick-Kasper-Allegue-etal-2023 | NULL | NULL |
 | Prinzing-LeNguyen-Fredrickson-2023 | Prinzing-LeNguyen-Fredrickson-2023 | NULL | NULL |
 | Prinzing-VanCappellen-Fredrickson-2023 | Prinzing-VanCappellen-Fredrickson-2023 | NULL | NULL |
@@ -1328,6 +1330,7 @@
 | Wrzus-Luong-Wagner-etal-2021 | Wrzus-Luong-Wagner-etal-2021 | NULL | NULL |
 | Xie-Riordan-Baldwin-etal-2024 | Xie-Riordan-Baldwin-etal-2024 | NULL | NULL |
 | You-Hunter-Chen-etal-2020 | You-Hunter-Chen-etal-2020 | NULL | NULL |
+| Yuan-Ling-Zhang-2024 | Yuan-Ling-Zhang-2024 | NULL | NULL |
 | Yuan-Zhang-2024 | Yuan-Zhang-2024 | NULL | NULL |
 | Zainal-Noble-2026 | Zainal-Noble-2026 | NULL | NULL |
 | Zeileis-Koll-Graham-2020 | Zeileis-Koll-Graham-2020 | NULL | NULL |

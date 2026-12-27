@@ -166,7 +166,7 @@
   : Generate License File
 
 - [`Linked()`](https://ijapesigan.github.io/rProject/reference/Linked.md)
-  : Compare the Files Linked from the Functions Repository
+  : Compare the Copies of the Source Libraries
 
 - [`Lint()`](https://ijapesigan.github.io/rProject/reference/Lint.md) :
   Lint Project
@@ -253,6 +253,11 @@
 
 - [`Style()`](https://ijapesigan.github.io/rProject/reference/Style.md)
   : Style Project
+
+- [`Submitted()`](https://ijapesigan.github.io/rProject/reference/Submitted.md)
+  :
+
+  Archive the Files of a Submitted Round (`make submitted`)
 
 - [`Tags()`](https://ijapesigan.github.io/rProject/reference/Tags.md) :
   Library Tags
