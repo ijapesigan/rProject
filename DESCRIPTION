@@ -24,7 +24,7 @@ Suggests: ggplot2, pdftools, testthat, withr
 Config/roxygen2/version: 8.1.2.9000
 Config/rProject/rhub-ignore: pdftools=?ignore
 NeedsCompilation: no
-Packaged: 2026-12-27 23:33:49 UTC; root
+Packaged: 2026-12-29 22:53:37 UTC; root
 Author: Ivan Jacob Agaloos Pesigan [aut, cre, cph] (ORCID:
     <https://orcid.org/0000-0003-4818-8420>)
 Maintainer: Ivan Jacob Agaloos Pesigan <ijapesigan@gmail.com>
