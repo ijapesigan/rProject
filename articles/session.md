@@ -30,7 +30,7 @@
 `#> [1] stats     graphics  grDevices utils     datasets  methods   base     `\
 `#> `\
 `#> other attached packages:`\
-`#> [1] rProject_0.0.162`\
+`#> [1] rProject_0.0.163`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#> [1] compiler_4.6.2 cli_3.6.6.9000 tools_4.6.2    otel_0.3.0     knitr_1.53    `\
@@ -41,7 +41,7 @@
 \
 `utils``::`[`installed.packages`](https://rdrr.io/r/utils/installed.packages.html)`(``)``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"Package"``, ``"Version"``)``]`\
 `#>                   Package             Version     `\
-`#> rProject          "rProject"          "0.0.162"   `\
+`#> rProject          "rProject"          "0.0.163"   `\
 `#> abind             "abind"             "1.4-8"     `\
 `#> Amelia            "Amelia"            "1.8.3"     `\
 `#> approxCTVAR       "approxCTVAR"       "0.1.0"     `\
@@ -455,53 +455,49 @@
     #> CPU op-mode(s):                       32-bit, 64-bit
     #> Address sizes:                        46 bits physical, 57 bits virtual
     #> Byte Order:                           Little Endian
-    #> CPU(s):                               64
-    #> On-line CPU(s) list:                  0-63
+    #> CPU(s):                               48
+    #> On-line CPU(s) list:                  0-47
     #> Vendor ID:                            GenuineIntel
-    #> Model name:                           Intel(R) Xeon(R) Gold 6430
+    #> Model name:                           Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
     #> CPU family:                           6
-    #> Model:                                143
+    #> Model:                                106
     #> Thread(s) per core:                   1
-    #> Core(s) per socket:                   32
+    #> Core(s) per socket:                   24
     #> Socket(s):                            2
-    #> Stepping:                             8
-    #> CPU(s) scaling MHz:                   90%
-    #> CPU max MHz:                          3400.0000
+    #> Stepping:                             6
+    #> CPU(s) scaling MHz:                   96%
+    #> CPU max MHz:                          3500.0000
     #> CPU min MHz:                          800.0000
-    #> BogoMIPS:                             4200.00
-    #> Flags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 invpcid_single cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities
-    #> L1d cache:                            3 MiB (64 instances)
-    #> L1i cache:                            2 MiB (64 instances)
-    #> L2 cache:                             128 MiB (64 instances)
-    #> L3 cache:                             120 MiB (2 instances)
-    #> NUMA node(s):                         8
-    #> NUMA node0 CPU(s):                    0-7
-    #> NUMA node1 CPU(s):                    8-15
-    #> NUMA node2 CPU(s):                    16-23
-    #> NUMA node3 CPU(s):                    24-31
-    #> NUMA node4 CPU(s):                    32-39
-    #> NUMA node5 CPU(s):                    40-47
-    #> NUMA node6 CPU(s):                    48-55
-    #> NUMA node7 CPU(s):                    56-63
-    #> Vulnerability Gather data sampling:   Not affected
+    #> BogoMIPS:                             5600.00
+    #> Flags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 invpcid_single intel_ppin ssbd mba ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect wbnoinvd dtherm ida arat pln pts avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid fsrm md_clear pconfig flush_l1d arch_capabilities
+    #> L1d cache:                            2.3 MiB (48 instances)
+    #> L1i cache:                            1.5 MiB (48 instances)
+    #> L2 cache:                             60 MiB (48 instances)
+    #> L3 cache:                             72 MiB (2 instances)
+    #> NUMA node(s):                         4
+    #> NUMA node0 CPU(s):                    0-11
+    #> NUMA node1 CPU(s):                    12-23
+    #> NUMA node2 CPU(s):                    24-35
+    #> NUMA node3 CPU(s):                    36-47
+    #> Vulnerability Gather data sampling:   Vulnerable: No microcode
     #> Vulnerability Itlb multihit:          Not affected
     #> Vulnerability L1tf:                   Not affected
     #> Vulnerability Mds:                    Not affected
     #> Vulnerability Meltdown:               Not affected
-    #> Vulnerability Mmio stale data:        Not affected
+    #> Vulnerability Mmio stale data:        Mitigation; Clear CPU buffers; SMT disabled
     #> Vulnerability Reg file data sampling: Not affected
     #> Vulnerability Retbleed:               Not affected
     #> Vulnerability Spec rstack overflow:   Not affected
     #> Vulnerability Spec store bypass:      Mitigation; Speculative Store Bypass disabled via prctl
     #> Vulnerability Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointer sanitization
-    #> Vulnerability Spectre v2:             Mitigation; Enhanced / Automatic IBRS; IBPB conditional; RSB filling; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S
+    #> Vulnerability Spectre v2:             Mitigation; Enhanced / Automatic IBRS; IBPB conditional; RSB filling; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop
     #> Vulnerability Srbds:                  Not affected
     #> Vulnerability Tsx async abort:        Not affected
-    #> Vulnerability Vmscape:                Mitigation; IBPB before exit to userspace
+    #> Vulnerability Vmscape:                Not affected
 
 ## Memory
 
     #>                total        used        free      shared  buff/cache   available
-    #> Mem:           251Gi        96Gi        42Gi       7.6Gi       121Gi       155Gi
+    #> Mem:           503Gi        31Gi        15Gi       5.7Gi       465Gi       471Gi
     #> Swap:             0B          0B          0B
-    #> Total:         251Gi        96Gi        42Gi
+    #> Total:         503Gi        31Gi        15Gi

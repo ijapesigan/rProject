@@ -503,7 +503,7 @@ Short messages from the user to an AI agent:
 | “PUB” | a public repository was pushed (`.sim/make.sh`): check it and its CI |
 | “build docs” | publish the docker images in order and rebuild the `docs` images |
 | “build rProject” | build and publish rProject from a verified private push |
-| “data put …” | upload large files as release assets of the project’s private data repository (`rp data put`; “data get” and “data status” read) |
+| “data put …” | upload large files as release assets of the project’s private data repository (`rp data put`; “data get” and “data status” read; `rp data pack` makes one checked file of a simulation run first) |
 | “audit ” | is the private repository enough to continue the project: each file against the pushed state (`rp audit`; `all` for every project; `--write` proposes rows of `.setup/repo/local-only.tsv`) |
 | “clean build” | `CLEAN=1` of `.sim/make.sh`: rebuild the package, documents, and sites; saved results are kept. “clean results”, “refit”, or “from scratch”: `CLEAN=1 CLEAN_DATA=1`, every data script runs again. On “clean” alone, the agent asks which |
 | “on ” | after a keyword that submits Slurm jobs (“build rProject on ”): the Slurm account of that run (`SBATCH_ACCOUNT`); without it, the default in `slurm.sh` |
