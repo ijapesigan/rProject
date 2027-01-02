@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.159</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.162</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-29 22:51:02</h4>
+            <h4 data-toc-skip class="date">2027-01-02 04:59:36</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/changeset.Rmd" class="external-link"><code>vignettes/changeset.Rmd</code></a></small>
       <div class="d-none name"><code>changeset.Rmd</code></div>
@@ -264,6 +264,8 @@ it belongs to, the body of the commit message, and the checks that were
 run with their results.
 <code>make log TOPIC=&lt;topic&gt; UPDATE=TRUE</code> refreshes the file
 list.</p>
+<p>Both print the number of files listed, by folder, and warn above 100
+files (50 for a fix-up): read the list before the send.</p>
 <p>The list, “Files in this change set”, has four parts:</p>
 <ul>
 <li>
@@ -279,6 +281,20 @@ longer does.</li>
 <p>A file that the private repository has and the folder lacks, but that
 this machine never had, is listed under “Only in the private repository
 (not sent; it keeps them)” and is left alone.</p>
+<p>Three kinds of files are kept apart:</p>
+<ul>
+<li>The run output of simulations (<code>.sim/output/</code>,
+<code>.sim/logs/</code>) is never listed or sent. Only a file there that
+is already committed in the private repository is compared.</li>
+<li>A <strong>new</strong> file in <code>.setup/data-private/</code> is
+under “New in .setup/data-private/ (not sent until confirmed)”. To send
+it, move its line under “New”.</li>
+<li>In a fix-up, a file last modified before the last push of the log is
+under “Differed before the last push (not sent)”. To send it, move its
+line under “New” or “Edited”.</li>
+</ul>
+<p><code>make verify</code> still reports the last two as unlisted
+changes. An empty list is “- (none)” or “- none”.</p>
 <p>The commit message in the log is the commit message of the push, to
 the letter, and ends with
 <code>Log: .setup/logs/&lt;file&gt;</code>.</p>

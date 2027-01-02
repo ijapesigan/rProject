@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.159</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.162</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,53 @@
       <small>Source: <a href="https://github.com/ijapesigan/rProject/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.162" id="rproject-00162">rProject 0.0.162<a class="anchor" aria-label="anchor" href="#rproject-00162"></a></h2>
+<p>The private repository of a project without Overleaf keeps no file that <code>make</code> writes (spec <code>work-cleanup</code>, 2027-01-01).</p>
+<div class="section level3">
+<h3 id="changed-0-0-162">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-162"></a></h3>
+<ul><li>Where <code>.setup/repo/private-overleaf.md</code> is <code>none</code> and there is no share repository, the private repository keeps only the <code>Makefile</code> and the <code>.gitignore</code> files of the template. The LaTeX preamble, <code>.setup/latex/r-scripts/</code>, <code>.setup/load/load.R</code>, the Quarto pages, <code>latexmkrc</code>, and <code>project.Rproj</code> are written by <code>make project</code> and <code>make all</code>, as in every fresh clone. <code>bib.bib</code> stays: nothing writes it in a clone, and the vignettes need it. rProject itself does not change: its copies are the sources of the template.</li>
+<li>
+<code>make log</code> lists the ones that a private repository still has under “Delete”. The send deletes them there; the files stay in the project.</li>
+<li>
+<code>make conform</code> no longer calls a missing tier 1 file a fix in these projects.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.161" id="rproject-00161">rProject 0.0.161<a class="anchor" aria-label="anchor" href="#rproject-00161"></a></h2>
+<p>A project type for a website (spec <code>website-type</code>, 2026-12-30).</p>
+<div class="section level3">
+<h3 id="added-0-0-161">Added<a class="anchor" aria-label="anchor" href="#added-0-0-161"></a></h3>
+<ul><li>Type <code>website</code> (a folder named <code>website</code> or <code>*.github.io</code>): the shared layer, <code>make data</code>, <code>make website</code> (<code>quarto render</code>; a warning stops it), and <code>make websitecheck</code> (the project’s <code>scripts/check.R</code>). <code>make all</code> runs <code>project</code>, <code>lint</code>, <code>website</code>, and <code>websitecheck</code>; <code>make release</code> publishes as in the other public types.</li>
+<li>Its workflow, <code>website.yml</code>, renders the site in the image of the lock, checks it, and deploys it to the branch <code>gh-pages</code>.</li>
+<li>
+<code>styles/psu.scss</code> (the talks’ web palette) and <code>styles/psu-dark.scss</code> (its dark version).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-161">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-161"></a></h3>
+<ul><li>
+<code><a href="../reference/Verify.html">Verify()</a></code> and <code><a href="../reference/Log.html">Log()</a></code> leave out <code>_site/</code>, the rendered website.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.160" id="rproject-00160">rProject 0.0.160<a class="anchor" aria-label="anchor" href="#rproject-00160"></a></h2>
+<p><code>make log</code> and <code>make fixup</code> list only the files of the change (spec <code>fixup-file-list</code>, 2026-12-28).</p>
+<div class="section level3">
+<h3 id="added-0-0-160">Added<a class="anchor" aria-label="anchor" href="#added-0-0-160"></a></h3>
+<ul><li>
+<code><a href="../reference/Log.html">Log()</a></code> and <code><a href="../reference/FixUp.html">FixUp()</a></code> print the number of files listed, by folder, and warn when the list is unusually long: more than 100 files for a change set, 50 for a fix-up.</li>
+<li>A fix-up names the files that were last modified before the last push of its log under “Differed before the last push (not sent)”.</li>
+<li>A new file in <code>.setup/data-private/</code> goes under “New in .setup/data-private/ (not sent until confirmed)”. To send it, move its line under “New”; <code>make log UPDATE=TRUE</code> keeps it there.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changed-0-0-160">Changed<a class="anchor" aria-label="anchor" href="#changed-0-0-160"></a></h3>
+<ul><li>The run output of simulations (<code>.sim/output/</code>, <code>.sim/logs/</code>) is never listed, reported as an unlisted change, or counted by <code><a href="../reference/SizeCheck.html">SizeCheck()</a></code>, and <code><a href="../reference/Send.html">Send()</a></code> leaves it out when an older log lists it. A file there that is committed in the private repository is still compared; when it is missing here, it is never a deletion.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixed-0-0-160">Fixed<a class="anchor" aria-label="anchor" href="#fixed-0-0-160"></a></h3>
+<ul><li>“- none” in a file list is an empty list, as “- (none)” is. <code><a href="../reference/Send.html">Send()</a></code> stopped with “Listed but not found: none”.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.159" id="rproject-00159">rProject 0.0.159<a class="anchor" aria-label="anchor" href="#rproject-00159"></a></h2>
 <p>The lint of a fresh clone reads the package’s own functions (spec <code>install-before-lint</code>, 2026-12-27).</p>

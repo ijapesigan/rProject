@@ -52,7 +52,12 @@ The file lists come from comparing the project with a clone of the
 private repository (by default `.verify`, kept by
 `.setup/scripts/verify.sh`), using the same rules as
 [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md).
-Without a clone, the lists hold `TODO`.
+Without a clone, the lists hold `TODO`. The run output of simulations
+(`.sim/output/`, `.sim/logs/`) is not listed, unless the private
+repository has the file. A new file in `.setup/data-private/` has a
+heading of its own and is not sent until its line is moved under "New".
+The number of files listed is printed by folder, with a warning when the
+list is unusually long (more than 100 files, or 50 for a fix-up).
 
 ## Author
 

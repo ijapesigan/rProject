@@ -21,7 +21,7 @@ AI(path, type = NULL)
   Character vector. Project types: any of `"package"`, `"cran"` (a
   package on CRAN or headed there; with `"package"`), `"manuscript"`,
   `"simulation"`, `"library"`, `"talk"`, `"cv"`, `"organize"`,
-  `"grant"`, `"infra"`, `"container"`, and `"review"`.
+  `"grant"`, `"infra"`, `"website"`, `"container"`, and `"review"`.
 
 ## Value
 
@@ -53,8 +53,8 @@ else it is detected: `"simulation"` if `.sim/README.md` (which describes
 the simulation) exists, `"manuscript"` if a `*-manuscript*.Rtex` exists
 or the name starts with `man`, `"package"` and `"cran"` for a `cran-*`
 folder (its `project.R` names the package), `"library"` for `lib-*`,
-`"talk"` for `talks*`, `"container"` for `docker-*`, otherwise
-`"package"`.
+`"talk"` for `talks*`, `"container"` for `docker-*`, `"website"` for
+`website` and `*.github.io`, otherwise `"package"`.
 
 Where the project lives (the private GitHub repository, the Overleaf
 project, and the public GitHub repository) comes from `.setup/repo/`,

@@ -5,7 +5,8 @@ local-only folders (`.git`, `.verify`, `.library`, `.Rproj.user`,
 `detritus`) and build output that `make` writes and Overleaf never gets
 (`docs`, `pkgdown`, `quarto`, `.setup/build`, `.setup/latex/pdf`,
 `.setup/latex/clean`, `.setup/quarto/bib`), the local-only data tiers
-(`.setup/data-external`, `.setup/data-cache`), and images (`.sif`).
+(`.setup/data-external`, `.setup/data-cache`), the run output of
+simulations (`.sim/output`, `.sim/logs`), and images (`.sif`).
 
 ## Usage
 

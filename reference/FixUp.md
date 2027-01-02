@@ -6,10 +6,12 @@ final, so a later change is a new push). `FixUp()` appends a
 message skeleton (ending `Log: .setup/logs/<log>`) and the lists of the
 files in the fix-up, compared with the clone of the private repository
 (the same rules as
-[`Log()`](https://ijapesigan.github.io/rProject/reference/Log.md)). It
-also adds a pending row to the log's "Pushes" table (in the order of the
-table's header) and a pending row to `.setup/logs/index.md`. After the
-push,
+[`Log()`](https://ijapesigan.github.io/rProject/reference/Log.md)). A
+file last modified before the last push of the log differed before the
+fix-up: it is named under a heading of its own and is not sent until its
+line is moved under "New" or "Edited". It also adds a pending row to the
+log's "Pushes" table (in the order of the table's header) and a pending
+row to `.setup/logs/index.md`. After the push,
 [`Verify()`](https://ijapesigan.github.io/rProject/reference/Verify.md)
 with `record = TRUE` fills them in.
 [`Send()`](https://ijapesigan.github.io/rProject/reference/Send.md) with

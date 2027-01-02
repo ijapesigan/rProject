@@ -30,7 +30,7 @@
 `#> [1] stats     graphics  grDevices utils     datasets  methods   base     `\
 `#> `\
 `#> other attached packages:`\
-`#> [1] rProject_0.0.159`\
+`#> [1] rProject_0.0.162`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#> [1] compiler_4.6.2 cli_3.6.6.9000 tools_4.6.2    otel_0.3.0     knitr_1.53    `\
@@ -41,7 +41,7 @@
 \
 `utils``::`[`installed.packages`](https://rdrr.io/r/utils/installed.packages.html)`(``)``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"Package"``, ``"Version"``)``]`\
 `#>                   Package             Version     `\
-`#> rProject          "rProject"          "0.0.159"   `\
+`#> rProject          "rProject"          "0.0.162"   `\
 `#> abind             "abind"             "1.4-8"     `\
 `#> Amelia            "Amelia"            "1.8.3"     `\
 `#> approxCTVAR       "approxCTVAR"       "0.1.0"     `\
@@ -340,7 +340,7 @@
 `#> roxygen2          "roxygen2"          "8.1.2.9000"`\
 `#> rpf               "rpf"               "1.0.15"    `\
 `#> RPostgres         "RPostgres"         "1.5.0"     `\
-`#> rProject          "rProject"          "0.0.156"   `\
+`#> rProject          "rProject"          "0.0.159"   `\
 `#> rprojroot         "rprojroot"         "2.1.2"     `\
 `#> rsample           "rsample"           "1.3.2"     `\
 `#> RSQLite           "RSQLite"           "3.54.1"    `\
@@ -465,7 +465,7 @@
     #> Core(s) per socket:                   32
     #> Socket(s):                            2
     #> Stepping:                             8
-    #> CPU(s) scaling MHz:                   79%
+    #> CPU(s) scaling MHz:                   90%
     #> CPU max MHz:                          3400.0000
     #> CPU min MHz:                          800.0000
     #> BogoMIPS:                             4200.00
@@ -502,6 +502,6 @@
 ## Memory
 
     #>                total        used        free      shared  buff/cache   available
-    #> Mem:           251Gi        43Gi        56Gi       5.4Gi       158Gi       208Gi
+    #> Mem:           251Gi        96Gi        42Gi       7.6Gi       121Gi       155Gi
     #> Swap:             0B          0B          0B
-    #> Total:         251Gi        43Gi        56Gi
+    #> Total:         251Gi        96Gi        42Gi

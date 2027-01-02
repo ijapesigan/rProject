@@ -24,6 +24,7 @@ The type is a line in `.setup/scripts/project.R`, for example
 | organize | common, organize | projects that organize a category (organize-); the scope adds organize- |
 | grant | common, grant | grant applications (grant---), private; the sponsor adds grant- |
 | infra | common, infra | machines, dotfiles, and tools without an R package (home-\*), private: the shared layer only (no LaTeX preamble, knitr scripts, load.R, or texHelper) |
+| website | common, website | a Quarto website (website, \*.github.io), public: the shared layer (no LaTeX preamble, knitr scripts, load.R, or texHelper), the Penn State styles, and the workflow that renders and deploys it |
 | docker | common, docker | container images (docker-\*): the shared layer (no LaTeX preamble, knitr scripts, load.R, texHelper, or image-lock.sh) and the image’s own Makefile, workflows, and scripts/ |
 | review | review | peer reviews (Review-\*), local only: no repository |
 
@@ -48,24 +49,24 @@ copy them.
 | `inst/` | rProject, cran, man |  |  | files installed with the package (`CITATION`, …) |  |
 | `src/` | rProject, cran, man |  |  | C++ sources, copied from `.setup/cpp/` by [`Build()`](https://ijapesigan.github.io/rProject/reference/Build.md) | `devel-linearAlgebra` |
 | `vignettes/` | rProject, cran, man, talk |  |  | vignettes; those with a source in `.setup/vignettes/` are generated | `vignettes/structure.Rmd` |
-| `.github/workflows/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | CI workflows, written by [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md) (change them in rProject’s `inst/template/`) |  |
-| `.sim/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | `make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md`; a simulation (a `man` project with `.sim/README.md`) also has the mover of finished blocks (`sim-move.sh`, its job `sim-move-job.sh`) and `sim-split.sh` (written once; do not edit) | `manCTMed` |
+| `.github/workflows/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, website, docker |  |  | CI workflows, written by [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md) (change them in rProject’s `inst/template/`) |  |
+| `.sim/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, website, docker |  |  | `make.sh` (Slurm job: `make project`, then `make release`; `PUSH=0`, `FRESH=1`) in every project; simulation scripts (SLURM, GNU Parallel); a simulation has `.sim/README.md`; a simulation (a `man` project with `.sim/README.md`) also has the mover of finished blocks (`sim-move.sh`, its job `sim-move-job.sh`) and `sim-split.sh` (written once; do not edit) | `manCTMed` |
 | `.sif/` | man, talk |  |  | Apptainer images or links to them (local only; never uploaded) |  |
 | `scripts/` | docker |  |  | the image’s install scripts; `scripts/setup.sh` runs them in order |  |
 | `detritus/` | rProject, cran, man, lib, talk, cv, organize, grant |  |  | LaTeX by-products (the `.tex` knitted from `.Rtex`) |  |
-| `.library/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker, review |  |  | the project’s R library (local only) |  |
-| `.verify/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | a clone of the private repository, to check pushes (local only) |  |
+| `.library/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, website, docker, review |  |  | the project’s R library (local only) |  |
+| `.verify/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, website, docker |  |  | a clone of the private repository, to check pushes (local only) |  |
 | `quarto/` | rProject, cran, man, lib, talk |  |  | the rendered Quarto site ([`Quarto()`](https://ijapesigan.github.io/rProject/reference/Quarto.md)) |  |
-| `.quarto/` | rProject, cran, man, lib, talk |  |  | Quarto’s cache (local only) |  |
+| `.quarto/` | rProject, cran, man, lib, talk, website |  |  | Quarto’s cache (local only) |  |
 | `pkgdown/` | rProject, cran, man, talk |  |  | the rendered pkgdown site ([`Site()`](https://ijapesigan.github.io/rProject/reference/Site.md)) |  |
 | `.claude/` | all | yes |  | Claude Code’s project settings |  |
 | `.setup/scripts/` | all |  |  | `project.R` (the project’s settings) and the make scripts |  |
 | `.setup/repo/` | all | yes |  | where the project lives: private and public repository, Overleaf project; `local-only.tsv` (what is only on the machine on purpose, and where its real copy is) |  |
 | `.setup/ai/` | all | yes |  | specs, the plan, the handoff, `project.md` |  |
-| `.setup/logs/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker | yes |  | one log per Overleaf push, and `index.md` |  |
+| `.setup/logs/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, website, docker | yes |  | one log per Overleaf push, and `index.md` |  |
 | `.setup/notes/` | all | yes |  | notes and files: `claude.txt` (resume commands); lib-\* keep the reference PDFs here |  |
 | `.setup/todo/` | all | yes |  | `todo.txt`, the user’s to-do list, and its attachments |  |
-| `.setup/readme/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | `README.Rmd`, the source of `README.md` | `.setup/readme/README.Rmd` |
+| `.setup/readme/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, website, docker |  |  | `README.Rmd`, the source of `README.md` | `.setup/readme/README.Rmd` |
 | `.setup/latex/` | rProject, cran, man, lib, talk, cv, organize, grant, review |  |  | LaTeX sources (`.Rtex`), `preamble/`, `r-scripts/`, `bib/`, `tikz/`, `sty/`, `equations/`, `slides/`; `pdf/` and `figures/` are generated | `.setup/latex/rProject-011-example.Rtex` |
 | `.setup/latex/clean/` | rProject, cran, man, lib, talk, cv, organize, grant | yes |  | clean copies of the LaTeX documents with tracked changes (`make latexclean`): the `.tex` with the changes accepted, its figures, styles, and cited references, the PDF and the tracked PDF, and a zip |  |
 | `.setup/submitted/` | man | yes |  | the files of each submitted round (`make submitted ROUND=<name>`), one folder per round (`YYYY-MM-DD-<round>/`): the clean PDFs, the tracked PDFs, the zips, and a README with the private commit, the share commits, the image, and the SHA-256 of each file; sent, never published |  |
@@ -97,9 +98,12 @@ copy them.
 | `.setup/grant/budget/` | grant | yes | yes | budget sheets |  |
 | `.setup/grant/forms/` | grant | yes | yes | certified PDFs (SciENcv) and signed letters, stored as received: never changed |  |
 | `.setup/grant/submitted/` | grant | yes | yes | the submitted package, the summary statement, the notice of award |  |
-| `.setup/bin/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, docker |  |  | optional: R scripts run at `make project` (for example, to build a bespoke binary) |  |
+| `.setup/bin/` | rProject, cran, man, lib, talk, cv, organize, grant, infra, website, docker |  |  | optional: R scripts run at `make project` (for example, to build a bespoke binary) |  |
 | `machines/` | infra |  |  | per-machine files and scripts (placeholders and names only: no secrets) |  |
 | `doc/` | infra |  |  | the design document, plain `.tex` |  |
+| `styles/` | website |  |  | the site’s styles: `psu.scss` and `psu-dark.scss` (Penn State colors and fonts, written by [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md)), and the project’s own | `website` |
+| `images/` | website |  |  | photos and figures; every one has alt text | `website` |
+| `_site/` | website |  |  | the rendered website (`make website`); not sent |  |
 
 The data folders share one example, which `make all` runs:
 `.setup/data-raw/normal.csv` becomes `data/normal.rda` (`data-process`),
@@ -189,7 +193,10 @@ a project in step with rProject. Each file has a tier:
   be in Overleaf too: `knitr.R` finds the project root with it. They are
   linked into the Overleaf project from rProject’s Overleaf project.
   [`Template()`](https://ijapesigan.github.io/rProject/reference/Template.md)
-  never writes them; it lists those that differ as links to refresh.
+  never writes them; it lists those that differ as links to refresh. A
+  project without Overleaf (`.setup/repo/private-overleaf.md` is `none`,
+  and no share repository) keeps none of them in its private repository:
+  `make project` writes them, as tier 2.
 - **Tier 2, written by `make`.** Everything else: the `Makefile`, the
   workflows, the make scripts, `.gitignore`, `clone.sh`, the Quarto
   pages, the folder skeleton.

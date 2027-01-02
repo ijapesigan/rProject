@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rProject</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.159</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.162</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-29 22:51:10</h4>
+            <h4 data-toc-skip class="date">2027-01-02 04:59:45</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/ijapesigan/rProject/blob/main/vignettes/structure.Rmd" class="external-link"><code>vignettes/structure.Rmd</code></a></small>
       <div class="d-none name"><code>structure.Rmd</code></div>
@@ -94,9 +94,9 @@ example <code>type &lt;- "cran"</code>. Each type uses a few sets of
 template files (<code>inst/template/&lt;set&gt;/</code>).</p>
 <table class="table">
 <colgroup>
-<col width="4%">
-<col width="15%">
-<col width="80%">
+<col width="3%">
+<col width="13%">
+<col width="82%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">type</th>
@@ -157,13 +157,20 @@ grant-<sponsor></sponsor></topic></mechanism></sponsor>
 scripts, load.R, or texHelper)</td>
 </tr>
 <tr class="even">
+<td align="left">website</td>
+<td align="left">common, website</td>
+<td align="left">a Quarto website (website, *.github.io), public: the
+shared layer (no LaTeX preamble, knitr scripts, load.R, or texHelper),
+the Penn State styles, and the workflow that renders and deploys it</td>
+</tr>
+<tr class="odd">
 <td align="left">docker</td>
 <td align="left">common, docker</td>
 <td align="left">container images (docker-*): the shared layer (no LaTeX
 preamble, knitr scripts, load.R, texHelper, or image-lock.sh) and the
 image’s own Makefile, workflows, and scripts/</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">review</td>
 <td align="left">review</td>
 <td align="left">peer reviews (Review-*), local only: no repository</td>
@@ -187,10 +194,10 @@ not copy them.</p>
 <table class="table">
 <colgroup>
 <col width="5%">
-<col width="13%">
+<col width="15%">
 <col width="1%">
 <col width="1%">
-<col width="66%">
+<col width="65%">
 <col width="11%">
 </colgroup>
 <thead><tr class="header">
@@ -267,7 +274,7 @@ scripts in <code>.setup/data-process/</code>
 <tr class="even">
 <td align="left"><code>.github/workflows/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra, docker</td>
+infra, website, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">CI workflows, written by <code><a href="../reference/Template.html">Template()</a></code>
@@ -277,7 +284,7 @@ infra, docker</td>
 <tr class="odd">
 <td align="left"><code>.sim/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra, docker</td>
+infra, website, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">
@@ -322,7 +329,7 @@ grant</td>
 <tr class="odd">
 <td align="left"><code>.library/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra, docker, review</td>
+infra, website, docker, review</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">the project’s R library (local only)</td>
@@ -331,7 +338,7 @@ infra, docker, review</td>
 <tr class="even">
 <td align="left"><code>.verify/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra, docker</td>
+infra, website, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">a clone of the private repository, to check pushes
@@ -348,7 +355,7 @@ infra, docker</td>
 </tr>
 <tr class="even">
 <td align="left"><code>.quarto/</code></td>
-<td align="left">rProject, cran, man, lib, talk</td>
+<td align="left">rProject, cran, man, lib, talk, website</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">Quarto’s cache (local only)</td>
@@ -403,7 +410,7 @@ machine on purpose, and where its real copy is)</td>
 <tr class="even">
 <td align="left"><code>.setup/logs/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra, docker</td>
+infra, website, docker</td>
 <td align="left">yes</td>
 <td align="left"></td>
 <td align="left">one log per Overleaf push, and
@@ -433,7 +440,7 @@ attachments</td>
 <tr class="odd">
 <td align="left"><code>.setup/readme/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra, docker</td>
+infra, website, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">
@@ -732,7 +739,7 @@ notice of award</td>
 <tr class="odd">
 <td align="left"><code>.setup/bin/</code></td>
 <td align="left">rProject, cran, man, lib, talk, cv, organize, grant,
-infra, docker</td>
+infra, website, docker</td>
 <td align="left"></td>
 <td align="left"></td>
 <td align="left">optional: R scripts run at <code>make project</code>
@@ -755,6 +762,33 @@ only: no secrets)</td>
 <td align="left"></td>
 <td align="left">the design document, plain <code>.tex</code>
 </td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"><code>styles/</code></td>
+<td align="left">website</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left">the site’s styles: <code>psu.scss</code> and
+<code>psu-dark.scss</code> (Penn State colors and fonts, written by
+<code><a href="../reference/Template.html">Template()</a></code>), and the project’s own</td>
+<td align="left"><code>website</code></td>
+</tr>
+<tr class="odd">
+<td align="left"><code>images/</code></td>
+<td align="left">website</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left">photos and figures; every one has alt text</td>
+<td align="left"><code>website</code></td>
+</tr>
+<tr class="even">
+<td align="left"><code>_site/</code></td>
+<td align="left">website</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left">the rendered website (<code>make website</code>); not
+sent</td>
 <td align="left"></td>
 </tr>
 </tbody>
@@ -864,7 +898,10 @@ style files, the lib documents, and <code>latexmkrc</code>
 <code>knitr.R</code> finds the project root with it. They are linked
 into the Overleaf project from rProject’s Overleaf project.
 <code><a href="../reference/Template.html">Template()</a></code> never writes them; it lists those that differ as
-links to refresh.</li>
+links to refresh. A project without Overleaf
+(<code>.setup/repo/private-overleaf.md</code> is <code>none</code>, and
+no share repository) keeps none of them in its private repository:
+<code>make project</code> writes them, as tier 2.</li>
 <li>
 <strong>Tier 2, written by <code>make</code>.</strong> Everything
 else: the <code>Makefile</code>, the workflows, the make scripts,
