@@ -89,6 +89,9 @@ they stay byte for byte what the library has, and `Style()` skips them.
 the spec it belongs to, the body of the commit message, and the checks that were run with their results.
 `make log TOPIC=<topic> UPDATE=TRUE` refreshes the file list.
 
+Both print the number of files listed, by folder, and warn above 100 files (50 for a fix-up):
+read the list before the send.
+
 The list, "Files in this change set", has four parts:
 
 - **New** and **Edited**: sent.
@@ -98,6 +101,17 @@ The list, "Files in this change set", has four parts:
 
 A file that the private repository has and the folder lacks, but that this machine never had,
 is listed under "Only in the private repository (not sent; it keeps them)" and is left alone.
+
+Three kinds of files are kept apart:
+
+- The run output of simulations (`.sim/output/`, `.sim/logs/`) is never listed or sent.
+  Only a file there that is already committed in the private repository is compared.
+- A **new** file in `.setup/data-private/` is under "New in .setup/data-private/ (not sent until confirmed)".
+  To send it, move its line under "New".
+- In a fix-up, a file last modified before the last push of the log is under
+  "Differed before the last push (not sent)". To send it, move its line under "New" or "Edited".
+
+`make verify` still reports the last two as unlisted changes. An empty list is "- (none)" or "- none".
 
 The commit message in the log is the commit message of the push, to the letter,
 and ends with `Log: .setup/logs/<file>`.

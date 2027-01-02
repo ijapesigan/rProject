@@ -77,7 +77,8 @@ Send <- function(path,
   listed <- .SendListed(
     path = path,
     topic = topic,
-    fixup = fixup
+    fixup = fixup,
+    private = private
   )
   message <- .SendMessage(
     lines = listed$lines,

@@ -30,6 +30,8 @@
       "^\\.claude/",
       "^\\.Rproj\\.user/",
       "^\\.quarto/",
+      # a website project's rendered pages
+      "^_site/",
       "^detritus",
       "^docs/",
       "^pkgdown/",
@@ -110,6 +112,10 @@
     x = candidates,
     y = c(.DataTsvPaths(path = path), .DataTsvPaths(path = private))
   )
+  # the run output of simulations, but what the private repository keeps
+  candidates <- candidates[
+    !.RunOutput(files = candidates, private = private)
+  ]
   # tier 2 template files are written by make (Template()), not uploaded,
   # but the Makefile and the .gitignore files, kept in Overleaf
   if (!is.null(x = type)) {

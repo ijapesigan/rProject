@@ -33,6 +33,8 @@
   uses itself (`common`, `package`, `cran`): rProject's own copy, which
   the projects link to; `make project` in rProject copies it here.
   Tier 1 of the other sets: these files, which the projects link to.
+- Without Overleaf (`private-overleaf.md` is `none`, no share repository), a
+  private repository holds only the `Makefile` and the `.gitignore` files.
 - Overleaf. A project's Overleaf holds, as regular files (uploaded),
   what it needs to compile its documents and to run `make`: the tier 1
   files, `latexmkrc`, the `Makefile` (`make` needs it to run at all), the

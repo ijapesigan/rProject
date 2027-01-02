@@ -49,6 +49,7 @@ and build output that \code{make} writes and Overleaf never gets
 \code{.setup/latex/clean},
 \code{.setup/quarto/bib}),
 the local-only data tiers (\code{.setup/data-external}, \code{.setup/data-cache}),
+the run output of simulations (\code{.sim/output}, \code{.sim/logs}),
 and images (\code{.sif}).
 }
 \details{

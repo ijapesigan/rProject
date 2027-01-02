@@ -1,0 +1,73 @@
+name: Website
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      latest:
+        description: "Run in the latest image and packages, not the lock's"
+        type: boolean
+        default: false
+
+jobs:
+
+  # the image and packages of the release (.setup/scripts/rproject.lock);
+  # a scheduled run, or a manual run with latest, uses the latest
+  image:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.lock.outputs.image }}
+      snapshot: ${{ steps.lock.outputs.snapshot }}
+      r_version: ${{ steps.lock.outputs.r_version }}
+    steps:
+      -
+        name: Checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .setup/scripts
+      -
+        name: Read the lock
+        id: lock
+        env:
+          EVENT: ${{ github.event_name }}
+          LATEST: ${{ inputs.latest }}
+        run: bash .setup/scripts/image-lock.sh
+
+  build:
+    needs: image
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.image.outputs.image }}
+    concurrency:
+      group: pages
+    env:
+      RPROJECT_SNAPSHOT: ${{ needs.image.outputs.snapshot }}
+      GITHUB_PAT: ${{ github.token }}
+      GITHUB_ACTIONS: "true"
+    permissions:
+      contents: write
+
+    steps:
+      -
+        name: Checkout 
+        uses: actions/checkout@v7
+      -
+        name: Render the website
+        run: make website
+      -
+        # the privacy check needs a private project: it ran before the release
+        name: Check the website
+        env:
+          CHECK_PRIVACY: skip
+        run: make websitecheck
+      -
+        name: Add .nojekyll
+        run: touch _site/.nojekyll
+      -
+        name: Deploy to GitHub pages
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          clean: true
+          branch: gh-pages
+          folder: _site

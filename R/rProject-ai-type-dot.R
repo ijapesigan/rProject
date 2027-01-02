@@ -13,6 +13,7 @@
       organize = "organize",
       grant = "grant",
       infra = "infra",
+      website = "website",
       docker = "container",
       review = "review"
     )[[template]]
@@ -41,6 +42,10 @@
       organize = grepl(pattern = "^organize-", x = project),
       grant = grepl(pattern = "^grant-", x = project),
       infra = grepl(pattern = "^home-", x = project),
+      website = grepl(
+        pattern = "^website$|[.]github[.]io$",
+        x = project
+      ),
       review = grepl(pattern = "^Review-", x = project)
     )
     type <- names(x = type)[type]

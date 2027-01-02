@@ -61,6 +61,11 @@ use <- c(
     "the shared layer only (no LaTeX preamble, knitr scripts, load.R,",
     "or texHelper)"
   ),
+  website = paste(
+    "a Quarto website (website, *.github.io), public: the shared layer",
+    "(no LaTeX preamble, knitr scripts, load.R, or texHelper), the Penn",
+    "State styles, and the workflow that renders and deploys it"
+  ),
   docker = paste(
     "container images (docker-*): the shared layer (no LaTeX preamble,",
     "knitr scripts, load.R, texHelper, or image-lock.sh) and the image's",
@@ -211,6 +216,9 @@ Each file has a tier:
   project.
   `Template()` never writes them; it lists those that differ as links to
   refresh.
+  A project without Overleaf (`.setup/repo/private-overleaf.md` is `none`,
+  and no share repository) keeps none of them in its private repository:
+  `make project` writes them, as tier 2.
 - **Tier 2, written by `make`.** Everything else: the `Makefile`, the
   workflows, the make scripts, `.gitignore`, `clone.sh`, the Quarto
   pages, the folder skeleton.

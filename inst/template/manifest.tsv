@@ -187,3 +187,14 @@ infra	2	.setup/scripts/make-config.R
 infra	2	.setup/scripts/verify.sh
 infra	2	.setup/scripts/repo-status.sh
 infra	2	Makefile
+website	2	.gitignore
+website	2	.setup/notes/.gitignore
+website	2	.setup/notes/notes
+website	2	.setup/repo/.gitignore
+website	2	.setup/scripts/make-config.R
+website	2	.setup/scripts/verify.sh
+website	2	.setup/scripts/repo-status.sh
+website	2	Makefile
+website	2	.github/workflows/website.yml
+website	2	styles/psu.scss
+website	2	styles/psu-dark.scss

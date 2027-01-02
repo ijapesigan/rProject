@@ -6,8 +6,8 @@
 #'
 #' The type comes from a line in `.setup/scripts/project.R`,
 #' `type <- "cran"`; one of `"rProject"`, `"cran"`, `"man"`, `"lib"`,
-#' `"talk"`, `"cv"`, `"organize"`, `"grant"`, `"infra"`, `"docker"`, and
-#' `"review"`.
+#' `"talk"`, `"cv"`, `"organize"`, `"grant"`, `"infra"`, `"website"`,
+#' `"docker"`, and `"review"`.
 #' Each type uses a few sets of files (`inst/template/manifest.tsv`). An
 #' `"organize"` project also names its scope (`scope <- "man"`), and a
 #' `"grant"` project its sponsor (`sponsor <- "nih"`). A `"review"` project

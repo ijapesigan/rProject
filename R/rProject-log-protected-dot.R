@@ -6,7 +6,8 @@
   stage <- "^\\.setup/data-(analysis|process)/"
   data <- paste0(
     "^(data|\\.setup/data-raw|\\.setup/data-private|",
-    "\\.setup/data-dependencies|\\.setup/latex/figures)/"
+    "\\.setup/data-dependencies|\\.setup/latex/figures|",
+    "\\.sim/output|\\.sim/logs)/"
   )
   grepl(pattern = data, x = files) |
     grepl(pattern = paste0(stage, "(.*/)?results/"), x = files) |
