@@ -12,6 +12,13 @@
 #' (by default `.verify`, kept by `.setup/scripts/verify.sh`),
 #' using the same rules as [Verify()].
 #' Without a clone, the lists hold `TODO`.
+#' The run output of simulations (`.sim/output/`, `.sim/logs/`)
+#' is not listed, unless the private repository has the file.
+#' A new file in `.setup/data-private/` has a heading of its own
+#' and is not sent until its line is moved under "New".
+#' The number of files listed is printed by folder,
+#' with a warning when the list is unusually long
+#' (more than 100 files, or 50 for a fix-up).
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
@@ -74,20 +81,24 @@ Log <- function(path,
   if (!dir.exists(paths = file.path(private, ".git"))) {
     private <- NULL
   }
-  # an update keeps the deletions that the log already confirms
+  # an update keeps the deletions, and the new files of
+  # .setup/data-private/, that the log already confirms
   confirmed <- character(length = 0L)
+  data <- character(length = 0L)
   if (update && file.exists(log_file)) {
     listed <- .VerifyLogFiles(
       log_file = log_file,
       project = basename(path = path)
     )
     confirmed <- listed$file[listed$action == "delete"]
+    data <- listed$file[listed$action == "send"]
   }
   section <- .LogSection(
     path = path,
     private = private,
     log = log,
-    confirmed = confirmed
+    confirmed = confirmed,
+    data = data
   )
   if (!update) {
     .LogIndex(

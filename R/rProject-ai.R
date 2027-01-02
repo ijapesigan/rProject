@@ -29,6 +29,7 @@
 #' (its `project.R` names the package),
 #' `"library"` for `lib-*`, `"talk"` for `talks*`,
 #' `"container"` for `docker-*`,
+#' `"website"` for `website` and `*.github.io`,
 #' otherwise `"package"`.
 #'
 #' Where the project lives (the private GitHub repository, the Overleaf
@@ -49,7 +50,7 @@
 #'   Project types: any of `"package"`, `"cran"` (a package on CRAN or
 #'   headed there; with `"package"`), `"manuscript"`, `"simulation"`,
 #'   `"library"`, `"talk"`, `"cv"`, `"organize"`, `"grant"`,
-#'   `"infra"`, `"container"`, and `"review"`.
+#'   `"infra"`, `"website"`, `"container"`, and `"review"`.
 #' @return Returns the paths of the files that were written, invisibly.
 #' @examples
 #' \dontrun{
@@ -100,6 +101,20 @@ AI <- function(path,
     targets = .AIRows(
       type = type,
       rows = list(
+        website = c(
+          paste(
+            "| `make data` | refresh `data/` from the other projects",
+            "(`scripts/data.R`; local only) |"
+          ),
+          paste(
+            "| `make website` | render the pages into `_site/`;",
+            "a warning stops it |"
+          ),
+          paste(
+            "| `make websitecheck` | check `_site/`: links, counts, contrast,",
+            "and privacy (`scripts/check.R`) |"
+          )
+        ),
         manuscript = c(
           "| `make latex` | knit and compile the manuscript |",
           "| `make pdf` | a clean LaTeX build |",
@@ -130,6 +145,7 @@ AI <- function(path,
                 "organize",
                 "grant",
                 "infra",
+                "website",
                 "container",
                 "review"
               ),

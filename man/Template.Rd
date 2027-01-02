@@ -30,8 +30,8 @@ Writes the template files of the project's type from rProject
 \details{
 The type comes from a line in \code{.setup/scripts/project.R},
 \code{type <- "cran"}; one of \code{"rProject"}, \code{"cran"}, \code{"man"}, \code{"lib"},
-\code{"talk"}, \code{"cv"}, \code{"organize"}, \code{"grant"}, \code{"infra"}, \code{"docker"}, and
-\code{"review"}.
+\code{"talk"}, \code{"cv"}, \code{"organize"}, \code{"grant"}, \code{"infra"}, \code{"website"},
+\code{"docker"}, and \code{"review"}.
 Each type uses a few sets of files (\code{inst/template/manifest.tsv}). An
 \code{"organize"} project also names its scope (\code{scope <- "man"}), and a
 \code{"grant"} project its sponsor (\code{sponsor <- "nih"}). A \code{"review"} project

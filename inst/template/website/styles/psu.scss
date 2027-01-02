@@ -1,0 +1,27 @@
+/*-- scss:defaults --*/
+
+// Penn State identity (as the pkgdown template and the talk theme)
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Slab:wght@500;700&family=Roboto+Mono:wght@400;500&display=swap");
+
+$psu-navy: #001E44;   // Nittany Navy
+$psu-beaver: #1E407C; // Beaver Blue
+$psu-pugh: #96BEE6;   // Pugh Blue
+$psu-coaly: #262626;
+$psu-limestone-max: #F2F2F4;
+
+$font-family-sans-serif: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+$headings-font-family: "Roboto Slab", Georgia, serif;
+$font-family-monospace: "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+
+$primary: $psu-beaver;
+$link-color: $psu-beaver;
+$body-color: $psu-coaly;
+$headings-color: $psu-navy;
+$navbar-bg: $psu-navy;
+$navbar-fg: #FFFFFF;
+$navbar-hl: $psu-pugh;
+// a book shows its chapters in the sidebar (the navbar only on phones)
+$sidebar-fg: $psu-coaly;
+$sidebar-hl: $psu-beaver;
+$code-color: $psu-beaver;
+$code-block-bg: $psu-limestone-max;

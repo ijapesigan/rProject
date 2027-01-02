@@ -48,6 +48,13 @@ with a clone of the private repository
 (by default \code{.verify}, kept by \code{.setup/scripts/verify.sh}),
 using the same rules as \code{\link[=Verify]{Verify()}}.
 Without a clone, the lists hold \code{TODO}.
+The run output of simulations (\verb{.sim/output/}, \verb{.sim/logs/})
+is not listed, unless the private repository has the file.
+A new file in \verb{.setup/data-private/} has a heading of its own
+and is not sent until its line is moved under "New".
+The number of files listed is printed by folder,
+with a warning when the list is unusually long
+(more than 100 files, or 50 for a fix-up).
 }
 \examples{
 \dontrun{

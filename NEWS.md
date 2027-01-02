@@ -1,3 +1,45 @@
+# rProject 0.0.162
+
+The private repository of a project without Overleaf keeps no file that `make` writes (spec `work-cleanup`, 2027-01-01).
+
+## Changed
+
+- Where `.setup/repo/private-overleaf.md` is `none` and there is no share repository, the private repository keeps only the `Makefile` and the `.gitignore` files of the template. The LaTeX preamble, `.setup/latex/r-scripts/`, `.setup/load/load.R`, the Quarto pages, `latexmkrc`, and `project.Rproj` are written by `make project` and `make all`, as in every fresh clone. `bib.bib` stays: nothing writes it in a clone, and the vignettes need it. rProject itself does not change: its copies are the sources of the template.
+- `make log` lists the ones that a private repository still has under "Delete". The send deletes them there; the files stay in the project.
+- `make conform` no longer calls a missing tier 1 file a fix in these projects.
+
+# rProject 0.0.161
+
+A project type for a website (spec `website-type`, 2026-12-30).
+
+## Added
+
+- Type `website` (a folder named `website` or `*.github.io`): the shared layer, `make data`, `make website` (`quarto render`; a warning stops it), and `make websitecheck` (the project's `scripts/check.R`). `make all` runs `project`, `lint`, `website`, and `websitecheck`; `make release` publishes as in the other public types.
+- Its workflow, `website.yml`, renders the site in the image of the lock, checks it, and deploys it to the branch `gh-pages`.
+- `styles/psu.scss` (the talks' web palette) and `styles/psu-dark.scss` (its dark version).
+
+## Changed
+
+- `Verify()` and `Log()` leave out `_site/`, the rendered website.
+
+# rProject 0.0.160
+
+`make log` and `make fixup` list only the files of the change (spec `fixup-file-list`, 2026-12-28).
+
+## Added
+
+- `Log()` and `FixUp()` print the number of files listed, by folder, and warn when the list is unusually long: more than 100 files for a change set, 50 for a fix-up.
+- A fix-up names the files that were last modified before the last push of its log under "Differed before the last push (not sent)".
+- A new file in `.setup/data-private/` goes under "New in .setup/data-private/ (not sent until confirmed)". To send it, move its line under "New"; `make log UPDATE=TRUE` keeps it there.
+
+## Changed
+
+- The run output of simulations (`.sim/output/`, `.sim/logs/`) is never listed, reported as an unlisted change, or counted by `SizeCheck()`, and `Send()` leaves it out when an older log lists it. A file there that is committed in the private repository is still compared; when it is missing here, it is never a deletion.
+
+## Fixed
+
+- "- none" in a file list is an empty list, as "- (none)" is. `Send()` stopped with "Listed but not found: none".
+
 # rProject 0.0.159
 
 The lint of a fresh clone reads the package's own functions (spec `install-before-lint`, 2026-12-27).

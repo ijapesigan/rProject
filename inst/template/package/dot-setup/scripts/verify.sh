@@ -174,7 +174,7 @@ made_ready=0
 # manifest, where rProject is next to the project or RPROJECT names it).
 # A template file is made only in a project whose type takes its set (column
 # 1 of the manifest; the sets of a type are .TemplateSets() of rProject, and
-# the folders of the common set that infra and docker leave out are
+# the folders of the common set that infra, docker, and website leave out are
 # .TemplateSkip()): .setup/readme/README.Rmd is template output in a docker
 # project and the user's own source in a package. A type that is not known
 # (or none), or a manifest with other columns, takes every tier 2 row, as
@@ -187,7 +187,7 @@ made_list() {
     cran) sets="common package cran" ;;
     man) sets="common package man" ;;
     lib | talk | cv | organize | grant) sets="common ${type}" ;;
-    infra | docker)
+    infra | docker | website)
       sets="common ${type}"
       leave=".setup/latex/ .setup/load/ .setup/r-miscellaneous/"
       ;;

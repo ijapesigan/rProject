@@ -136,6 +136,8 @@ Verify <- function(path,
     subject = message_body[1]
   )
   sent <- listed$file[listed$action == "send"]
+  # Send() leaves out the run output that an old log lists
+  sent <- sent[!.RunOutput(files = sent, private = private)]
   delete <- listed$file[listed$action == "delete"]
   # a push with no list of its own: the files of the commit stand in. They
   # warn, not fail: a commit may hold generated files that are not compared

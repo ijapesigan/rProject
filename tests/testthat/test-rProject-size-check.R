@@ -147,7 +147,7 @@ lapply(
       }
     )
     unlink(x = root, recursive = TRUE)
-    # the output of a Slurm job in .sim/ is never sent
+    # the output of a Slurm job in .sim/, and run output, are never sent
     sim_root <- tempfile(pattern = "sizecheck-sim")
     dir.create(path = file.path(sim_root, ".sim", "logs"), recursive = TRUE)
     writeLines(text = "x <- 1", con = file.path(sim_root, "foo.R"))
@@ -162,7 +162,7 @@ lapply(
       code = {
         testthat::expect_match(
           object = sim_checks$detail[sim_checks$check == "Number of files"],
-          regexp = "^2 files"
+          regexp = "^1 files"
         )
         testthat::expect_true(object = all(sim_checks$status == "pass"))
       }

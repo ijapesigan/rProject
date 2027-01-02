@@ -193,3 +193,57 @@
   )
   rows[rows$rule == rule, ]
 }
+
+# A project (`path`) with a clone of a bare repository in .verify
+# (`private`): the clone holds `files` (path = text), committed and pushed,
+# with an index.md; the project holds the same files. `git()` runs git in the
+# clone; `write()` writes a file of the project, or of `dir`.
+.TestClone <- function(files = c("R/a.R" = "a")) {
+  root <- tempfile(pattern = "clone")
+  path <- file.path(root, "proj")
+  private <- file.path(path, ".verify")
+  origin <- file.path(root, "origin.git")
+  dir.create(path = path, recursive = TRUE)
+  run <- function(...) {
+    system2(
+      command = "git",
+      args = c("-c", "user.name=t", "-c", "user.email=t@t", ...),
+      stdout = TRUE,
+      stderr = FALSE
+    )
+  }
+  git <- function(...) {
+    run("-C", shQuote(string = private), ...)
+  }
+  write <- function(file,
+                    text = "text",
+                    dir = path) {
+    target <- file.path(dir, file)
+    dir.create(
+      path = dirname(path = target),
+      showWarnings = FALSE,
+      recursive = TRUE
+    )
+    writeLines(text = text, con = target)
+  }
+  run("init", "-q", "--bare", shQuote(string = origin))
+  run("clone", "-q", shQuote(string = origin), shQuote(string = private))
+  files <- c(
+    files,
+    ".setup/logs/index.md" = paste(
+      c(
+        "# index", "", "| Date | Commit | Log | Summary | Verified |",
+        "|---|---|---|---|---|"
+      ),
+      collapse = "\n"
+    )
+  )
+  for (file in names(x = files)) {
+    write(file = file, text = files[[file]])
+    write(file = file, text = files[[file]], dir = private)
+  }
+  git("add", "--all", "--force")
+  git("commit", "-q", "-m", "first")
+  git("push", "-q", "-u", "origin", "HEAD")
+  list(root = root, path = path, private = private, git = git, write = write)
+}

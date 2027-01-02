@@ -35,6 +35,8 @@
     "records", "record", "spec", "image", "template", "note", "notes",
     "generated", "see", "also", "log", "logs"
   )
+  # an empty list: "- none" or "- (none)", the whole bullet
+  empty <- "^- +([a-z]+: *)?(none|\\(none\\))\\.? *$"
   # the first word, or a whole name in backticks (it may hold spaces)
   first <- function(x) {
     if (grepl(pattern = "^`[^`]+`", x = x)) {
@@ -80,7 +82,10 @@
               no = "send"
             )
           )
-        } else if (grepl(pattern = "^- ", x = lines[i])) {
+        } else if (
+          grepl(pattern = "^- ", x = lines[i]) &&
+            !grepl(pattern = empty, x = lines[i], ignore.case = TRUE)
+        ) {
           bullet <- sub(pattern = "^- ", replacement = "", x = lines[i])
           item <- first(x = bullet)
           item_action <- current

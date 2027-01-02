@@ -80,6 +80,7 @@ lapply(
                 "organize",
                 "grant",
                 "infra",
+                "website",
                 "lib",
                 "docker"
               ),
@@ -91,7 +92,15 @@ lapply(
           testthat::expect_true(
             object = same(
               paste0(
-                c("package", "talk", "cv", "organize", "grant", "infra"),
+                c(
+                  "package",
+                  "talk",
+                  "cv",
+                  "organize",
+                  "grant",
+                  "infra",
+                  "website"
+                ),
                 "/dot-setup/scripts/",
                 f
               )

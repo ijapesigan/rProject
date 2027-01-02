@@ -23,6 +23,7 @@
       organize = "organize",
       grant = "grant",
       infra = "infra",
+      website = "website",
       review = "review",
       manuscript = "man",
       package = "cran",

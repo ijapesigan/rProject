@@ -8,6 +8,7 @@
 #' `.setup/latex/clean`,
 #' `.setup/quarto/bib`),
 #' the local-only data tiers (`.setup/data-external`, `.setup/data-cache`),
+#' the run output of simulations (`.sim/output`, `.sim/logs`),
 #' and images (`.sif`).
 #'
 #' - **Editable text** (fails): non-binary files in total
@@ -92,6 +93,9 @@ SizeCheck <- function(path,
   # the output of the Slurm jobs is never sent (as in .VerifyChanges())
   all_files <- all_files[
     !grepl(pattern = "^\\.sim/[^/]*\\.(out|err)$", x = all_files)
+  ]
+  all_files <- all_files[
+    !.RunOutput(files = all_files, private = file.path(path, ".verify"))
   ]
   size <- file.info(file.path(path, all_files))$size
   size[is.na(x = size)] <- 0

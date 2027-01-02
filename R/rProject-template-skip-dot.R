@@ -32,6 +32,11 @@
       ".setup/load/",
       ".setup/r-miscellaneous/"
     ),
+    website = c(
+      ".setup/latex/",
+      ".setup/load/",
+      ".setup/r-miscellaneous/"
+    ),
     docker = c(
       ".setup/latex/",
       ".setup/load/",

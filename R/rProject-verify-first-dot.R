@@ -4,9 +4,11 @@
   # the files to skip among those that only a first push needs (latexmkrc,
   # project.Rproj, data/*.rda): make rewrites them, so they are not compared
   # once the private repository has them; a data set counts only when R/
-  # documents it (the package does not install without its file)
+  # documents it (the package does not install without its file). Without
+  # Overleaf (.TemplateDropped()), latexmkrc and project.Rproj never count
   data <- grepl(pattern = "^data/.*\\.rda$", x = files)
-  first <- data | files %in% c("latexmkrc", "project.Rproj")
+  root <- files %in% c("latexmkrc", "project.Rproj")
+  first <- data | root
   lines <- unlist(
     x = lapply(
       X = list.files(
@@ -27,7 +29,8 @@
   files[
     first & (
       file.exists(file.path(private, files)) |
-        (data & !(name %in% documented))
+        (data & !(name %in% documented)) |
+        (root & .TemplateDropped(path = path))
     )
   ]
 }

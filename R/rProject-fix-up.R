@@ -8,6 +8,9 @@
 #' and the lists of the files in the fix-up,
 #' compared with the clone of the private repository
 #' (the same rules as [Log()]).
+#' A file last modified before the last push of the log
+#' differed before the fix-up: it is named under a heading of its own
+#' and is not sent until its line is moved under "New" or "Edited".
 #' It also adds a pending row to the log's "Pushes" table
 #' (in the order of the table's header)
 #' and a pending row to `.setup/logs/index.md`.
@@ -57,7 +60,8 @@ FixUp <- function(path,
   section <- .LogSection(
     path = path,
     private = private,
-    log = log
+    log = log,
+    fixup = TRUE
   )
   # one level down: the lists belong to the fix-up's section
   section <- sub(pattern = "^(#+) ", replacement = "\\1# ", x = section)

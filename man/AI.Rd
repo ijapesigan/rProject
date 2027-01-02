@@ -14,7 +14,7 @@ Project path.}
 Project types: any of \code{"package"}, \code{"cran"} (a package on CRAN or
 headed there; with \code{"package"}), \code{"manuscript"}, \code{"simulation"},
 \code{"library"}, \code{"talk"}, \code{"cv"}, \code{"organize"}, \code{"grant"},
-\code{"infra"}, \code{"container"}, and \code{"review"}.}
+\code{"infra"}, \code{"website"}, \code{"container"}, and \code{"review"}.}
 }
 \value{
 Returns the paths of the files that were written, invisibly.
@@ -52,6 +52,7 @@ or the name starts with \code{man},
 (its \code{project.R} names the package),
 \code{"library"} for \verb{lib-*}, \code{"talk"} for \verb{talks*},
 \code{"container"} for \verb{docker-*},
+\code{"website"} for \code{website} and \verb{*.github.io},
 otherwise \code{"package"}.
 
 Where the project lives (the private GitHub repository, the Overleaf

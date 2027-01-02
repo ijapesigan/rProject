@@ -74,7 +74,10 @@ maintains (aims, data, notation, co-authors, open issues).
 
 - Generated files may stay in the private repository and the Overleaf mirror as regular files; a
   template change reaches them with the project's next send (`Verify()` skips them).
-- Keep the `Makefile`, `project.Rproj`, the `.gitignore` files, and the scripts the project's own build
+- Without Overleaf (`private-overleaf.md` is `none`, no share repository), the private repository keeps
+  only the `Makefile` and the `.gitignore` files of the template: `make log` lists the others under
+  "Delete", and the send deletes them there. In a fresh clone, `make project` writes them.
+- Else keep the `Makefile`, `project.Rproj`, the `.gitignore` files, and the scripts the project's own build
   uses. Remove only `.setup/scripts/*` except `project.R`.
 - A copy without the `Makefile`: `Rscript -e 'rProject::Template(getwd())'` once, then `make`.
 

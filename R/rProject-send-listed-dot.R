@@ -1,6 +1,7 @@
 .SendListed <- function(path,
                         topic,
-                        fixup) {
+                        fixup,
+                        private = file.path(path, ".verify")) {
   # the newest log for topic: its lines, the subject of the commit message,
   # the files listed as new or edited (without the template files that make
   # writes), and the deletions; for Send()
@@ -59,6 +60,18 @@
     )
   }
   files <- files[allowed]
+  # a log that an older rProject wrote may list run output
+  output <- .RunOutput(files = files, private = private)
+  if (any(output)) {
+    message(
+      paste0(
+        "\n\nRun output of simulations, not sent: ",
+        sum(output),
+        " listed file(s) in .sim/output/ or .sim/logs/\n"
+      )
+    )
+  }
+  files <- files[!output]
   list(
     log_file = log_file,
     lines = lines,

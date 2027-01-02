@@ -1,8 +1,9 @@
 .ConformManifest <- function(path,
                              template) {
   # the manifest: a missing tier 1 file is written from the template (fix);
-  # a missing tier 2 file is written by make (info); a tier 1 file that
-  # differs from the template is for the user to decide
+  # a missing tier 2 file is written by make (info), and so is every file
+  # without Overleaf (.TemplateDropped()); a tier 1 file that differs from
+  # the template is for the user to decide
   files <- template$files
   target <- file.path(path, files$path)
   dots <- startsWith(x = basename(path = files$path), prefix = ".") &
@@ -16,7 +17,8 @@
   exists <- file.exists(target)
   has_twin <- !exists & dots & file.exists(twin)
   missing <- !exists & !has_twin
-  tier_one <- files$tier == "1" & files$kind == "file"
+  tier_one <- files$tier == "1" & files$kind == "file" &
+    !.TemplateDropped(path = path)
   own <- identical(x = template$type, y = "rProject")
   compare <- exists & tier_one & !is.na(x = files$source) &
     file.exists(files$source) & !own
@@ -36,7 +38,7 @@
         rule = "manifest-missing",
         class = "info",
         file = files$path[missing & !tier_one],
-        message = "tier 2 template file is missing (make project writes it)"
+        message = "template file is missing (make project writes it)"
       ),
       .ConformRow(
         rule = "manifest-differs",
