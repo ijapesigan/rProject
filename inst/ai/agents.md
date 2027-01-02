@@ -92,7 +92,9 @@ They are regular files, not links.
   send); then copy it into each project that has it and send the copies with
   that project's next change set. The reply and the log name them.
 - Copy only a library's pushed and verified state.
-- `make linked` compares the files with each library's `.verify` clone (`FUNCTIONS=<path>`: another folder).
+- `make linked` compares the files with each library's `.verify` clone, or, when the library is not next to this
+  project, with the clone that `verify.sh` keeps in `<work>/.clones/` (`FUNCTIONS=<path>`: another folder). Copy from
+  there too; change a library only in its own project (`clone-private.sh` brings it back).
 
 ## Size
 

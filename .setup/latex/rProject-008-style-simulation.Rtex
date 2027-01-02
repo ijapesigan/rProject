@@ -237,6 +237,11 @@ and each finished block is packed into one file in an archive.
 	\item A study that is not for a paper keeps its summaries only.
 	Its packed blocks stay in the staging place until the purge,
 	and its \texttt{README.md} says so.
+	\item The simulation of a package (\texttt{cran-*}, \texttt{devel-*}) keeps its cells in \texttt{.sim/output/<study>/}.
+	When a result is stated, \texttt{rp data pack <project> <study> <label>} packs them as one file
+	with a list of checksums (the label is the version or commit of the package),
+	for the private data repository of the project.
+	The README names the label behind each result.
 \end{enumerate}
 
 \section{SLURM}

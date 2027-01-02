@@ -1440,6 +1440,138 @@ STUB
   has "$(REMOTE=1 rp data status manFoo)" "0 without an asset"
 }
 
+# rp data: a failed first upload is not "nothing to do"
+test_data_first_failure() {
+  local out
+  cat > "${base}/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+case "$1 $2" in
+  "repo create") exit 0 ;;
+  *) exit 1 ;;
+esac
+STUB
+  chmod +x "${base}/bin/gh"
+  echo "jeksterslab-psu/manFoo" > .setup/repo/private-github.md
+  echo one > fit.Rds
+  out="$(rp data put manFoo fit.Rds 2>&1)" && fail "a failed upload passed"
+  has "${out}" "nothing was recorded"
+  out="$(rp data get manFoo 2>&1)" && fail "get passed without a manifest"
+  has "${out}" "no upload was"
+}
+
+# rp data pack and unpack
+test_data_pack() {
+  local out o=".sim/output"
+  mkdir -p "${o}/layer2/a"
+  echo one > "${o}/layer2/cell 1.Rds"
+  echo two > "${o}/layer2/a/cell-2.Rds"
+  has "$(rp data pack manFoo --dry-run layer2 1.0.0)" "2 files as ${o}/layer2-1.0.0.tar.gz"
+  [[ ! -e "${o}/layer2-1.0.0.tar.gz" ]] || fail "a dry run packed"
+  has "$(rp data pack manFoo layer2 1.0.0)" "data pack: 2 files"
+  [[ "$(wc -l < "${o}/layer2-1.0.0.sha256")" == "2" && -f "${o}/layer2/cell 1.Rds" ]] ||
+    fail "pack: the list or the source"
+  out="$(rp data pack manFoo layer2 1.0.0 2>&1)" && fail "packed twice"
+  has "${out}" "packed already"
+  # unpack: not over files; the same files come back
+  out="$(rp data unpack manFoo layer2 1.0.0 2>&1)" && fail "unpacked over files"
+  has "${out}" "holds files"
+  mv "${o}/layer2" "${base}/layer2"
+  has "$(rp data unpack manFoo layer2 1.0.0)" "data unpack: 2 files"
+  diff -r "${base}/layer2" "${o}/layer2" || fail "unpack: the files"
+  # a wrong checksum keeps nothing
+  rm -r "${o}/layer2"
+  sed -i '1s/^./x/' "${o}/layer2-1.0.0.sha256"
+  out="$(rp data unpack manFoo layer2 1.0.0 2>&1)" && fail "a wrong checksum passed"
+  has "${out}" "nothing was kept"
+  [[ ! -e "${o}/layer2" && -z "$(find "${o}" -name '.unpack.*')" ]] || fail "unpack: leftovers"
+  # refused: a link, a name like a secret, a path as a name, no folder
+  mkdir "${o}/b" "${o}/c"
+  ln -s ../layer2 "${o}/b/link"
+  out="$(rp data pack manFoo b 1 2>&1)" && fail "a link passed"
+  has "${out}" "links or files"
+  echo x > "${o}/c/my-secrets.R"
+  out="$(rp data pack manFoo c 1 2>&1)" && fail "a secret name passed"
+  out="$(rp data pack manFoo ../../R 1 2>&1)" && fail "a path passed"
+  has "${out}" "plain names"
+  out="$(rp data pack manFoo none 1 2>&1)" && fail "a missing study passed"
+  has "${out}" "no folder"
+}
+
+# verify.sh: a library that is not next to the project is cloned into .clones/,
+# refreshed later, and left out when it cannot be read
+test_verify_clones() {
+  local lib="${base}/libA" clone="${work}/.clones/cran-libA"
+  git init -q --bare "${remote}/cran-libA.git"
+  git init -q "${lib}"
+  mkdir "${lib}/R"
+  echo "x <- 1" > "${lib}/R/libA-foo.R"
+  git -C "${lib}" add --all
+  git -C "${lib}" commit -q -m one
+  git -C "${lib}" push -q "${remote}/cran-libA.git" HEAD:refs/heads/main
+  git -C "${remote}/cran-libA.git" symbolic-ref HEAD refs/heads/main
+  mkdir -p .setup/r-dependencies/{libA,libNone,libB} "${work}/devel-libB/.verify/R"
+  bash .setup/scripts/verify.sh > /dev/null
+  [[ "$(cat "${clone}/R/libA-foo.R")" == "x <- 1" ]] || fail "no clone"
+  [[ "$(ls -A "${work}/.clones")" == "cran-libA" ]] || fail "other clones: $(ls -A "${work}/.clones")"
+  echo "x <- 2" > "${lib}/R/libA-foo.R"
+  git -C "${lib}" commit -q -a -m two
+  git -C "${lib}" push -q "${remote}/cran-libA.git" HEAD:refs/heads/main
+  bash .setup/scripts/verify.sh > /dev/null
+  [[ "$(cat "${clone}/R/libA-foo.R")" == "x <- 2" ]] || fail "the clone was not refreshed"
+}
+
+# make status WRITE=1: a project without a folder keeps its row while its
+# private repository exists
+test_status_keeps() {
+  local list="${work}/rProject/.setup/ai/repos.md" out
+  cat > "${base}/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+[[ "$*" == "api repos/jeksterslab-psu/"* && "$*" != *gone* && "$*" != *contents* ]]
+STUB
+  chmod +x "${base}/bin/gh"
+  echo "jeksterslab-psu/manFoo" > .setup/repo/private-github.md
+  printf '| Project | Type | Private |\n|---|---|---|\n' > "${list}"
+  printf '| %s | lib | jeksterslab-psu/%s | none |\n' lib-a lib-a lib-gone lib-gone manFoo old \
+    >> "${list}"
+  RP_ROOT="${work}/rProject" bash "${work}/rProject/inst/template/package/dot-setup/scripts/repo-status.sh" \
+    SET=man WRITE=1 > /dev/null
+  out="$(cat "${list}")"
+  has "${out}" "| lib-a | lib | jeksterslab-psu/lib-a |"
+  hasnt "${out}" "lib-gone"
+  [[ "$(grep -c '^| manFoo ' "${list}")" == "1" ]] || fail "manFoo: ${out}"
+  hasnt "${out}" "psu/old"
+}
+
+# rp lib-inbox: with a lib-* folder missing, all lib-* come from .clones/
+test_lib_inbox_clones() {
+  local lib="${base}/lib" out name=lib-1910-1919-article
+  git init -q --bare "${remote}/${name}.git"
+  git init -q "${lib}"
+  echo a > "${lib}/a"
+  git -C "${lib}" add --all
+  git -C "${lib}" commit -q -m one
+  git -C "${lib}" push -q "${remote}/${name}.git" HEAD:refs/heads/main
+  git -C "${remote}/${name}.git" symbolic-ref HEAD refs/heads/main
+  printf '| Project | Type |\n|---|---|\n| %s | lib |\n' "${name}" \
+    > "${work}/rProject/.setup/ai/repos.md"
+  mkdir -p "${work}/organize-lib/inbox"
+  # the root, the third argument of the R script
+  # shellcheck disable=SC2016
+  printf '#!/usr/bin/env bash\necho "${@: -2:1}"\n' > "${base}/bin/apptainer"
+  out="$(rp lib-inbox)"
+  has "${out}" "1 lib-* clones"
+  has "${out}" "${work}/.clones"
+  [[ -f "${work}/.clones/${name}/a" ]] || fail "no clone"
+  has "$(rp lib-inbox)" "${work}/.clones"
+  # the folder is there: no clone is used
+  mkdir "${work}/${name}"
+  hasnt "$(rp lib-inbox)" ".clones"
+  # one that cannot be cloned stops the scan
+  printf '| lib-2000-2009-none | lib |\n' >> "${work}/rProject/.setup/ai/repos.md"
+  out="$(rp lib-inbox 2>&1)" && fail "an incomplete library passed"
+  has "${out}" "cannot clone lib-2000-2009-none"
+}
+
 # rp audit: the folder of the files that are only here (never one that holds
 # files of the repository), and a PDF that differs
 test_audit_groups() {

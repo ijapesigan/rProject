@@ -10,6 +10,8 @@
 # Usage: bash .verify/.setup/scripts/rp data put <project> <path> ...
 #        bash .verify/.setup/scripts/rp data get <project> [<path> ...]
 #        bash .verify/.setup/scripts/rp data status <project>
+#        bash .verify/.setup/scripts/rp data pack <project> <study> <label>
+#        bash .verify/.setup/scripts/rp data unpack <project> <study> <label>
 #   put     upload the files (paths in the project) as one new release
 #           (YYYY-MM-DD-<n>) and write their rows. A file whose SHA-256 is
 #           its row's is not uploaded again. The repository is created,
@@ -24,7 +26,15 @@
 #   status  each row as present, missing, or differs, and the files over
 #           50 MB that are in neither the private repository nor the
 #           manifest. No network; REMOTE=1 also checks that each asset exists.
-#   --dry-run (put, get)  say what would be done, and do nothing
+#   pack    one run of a simulation as two files to put: the folder
+#           .sim/output/<study>/ as .sim/output/<study>-<label>.tar.gz, with
+#           the SHA-256 of each file in <study>-<label>.sha256 (<label>: the
+#           version or commit of the package). The tar is unpacked and checked
+#           first. Nothing is uploaded, removed, or overwritten. It refuses a
+#           folder with a link or a file named like a secret.
+#   unpack  the folder back from the two files, after each SHA-256 is checked;
+#           refused when .sim/output/<study>/ holds files
+#   --dry-run (put, get, pack)  say what would be done, and do nothing
 # An asset is named by the file's path: each "/" becomes "__", a leading dot
 # "dot-", and any other character outside A-Za-z0-9._- becomes "_".
 # The manifest goes out with the project's next send.
@@ -40,12 +50,13 @@ stop() {
 }
 usage() {
   echo "usage: rp data put|get|status <project> [--dry-run] [<path> ...]" >&2
+  echo "       rp data pack|unpack <project> <study> <label>" >&2
   exit 2
 }
 
 verb="${1:-}"
 name="${2:-}"
-[[ $# -ge 2 && "${verb}" =~ ^(put|get|status)$ ]] || usage
+[[ $# -ge 2 && "${verb}" =~ ^(put|get|status|pack|unpack)$ ]] || usage
 shift 2
 dry=0
 paths=()
@@ -72,7 +83,7 @@ repo=""
 if [[ -f "${repo_file}" ]]; then
   repo="$(head -n 1 "${repo_file}" | tr -d '[:space:]')"
 fi
-if [[ -z "${repo}" || "${repo}" == "none" ]]; then
+if [[ "${verb}" != *pack && (-z "${repo}" || "${repo}" == "none") ]]; then
   owner="$(head -n 1 "${dir}/.setup/repo/private-github.md" 2> /dev/null |
     tr -d '[:space:]' || true)"
   owner="${owner%%/*}"
@@ -84,7 +95,7 @@ if [[ -z "${repo}" || "${repo}" == "none" ]]; then
   fi
   repo="${default}"
 fi
-[[ "${repo}" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] ||
+[[ "${verb}" == *pack || "${repo}" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] ||
   stop "not an OWNER/REPO in ${repo_file}: ${repo}"
 
 # a path as the manifest has it: relative to the project, no ./ and no ..
@@ -162,6 +173,8 @@ put() {
       --description "Large files of ${name} (release assets; see its data.tsv)" \
       > /dev/null || stop "could not create ${repo}"
   fi
+  # recorded before the upload: after a failed one, get says what is missing
+  echo "${repo}" > "${repo_file}"
   n=1
   while gh release view "${today}-${n}" --repo "${repo}" > /dev/null 2>&1; do
     n=$((n + 1))
@@ -192,7 +205,6 @@ put() {
     } | LC_ALL=C sort -t $'\t' -k 1,1
   } > "${staged}/manifest"
   cp "${staged}/manifest" "${manifest}"
-  echo "${repo}" > "${repo_file}"
   line="data put: ${#new[@]} files, ${total} bytes; release ${tag} of ${repo}"
   [[ ${skipped} -eq 0 ]] || line="${line}; ${skipped} unchanged"
   echo "${line} (send .setup/repo/data.tsv and private-data.md)"
@@ -201,6 +213,8 @@ put() {
 get() {
   local rel list=() fetched=0 present=0 differ=0 failed=0 tag asset
   local tmp="${scratch}"
+  [[ -f "${manifest}" ]] ||
+    stop "${repo} is recorded, but no upload was (no .setup/repo/data.tsv)"
   if [[ ${#paths[@]} -gt 0 ]]; then
     for rel in "${paths[@]}"; do
       rel="$(relative "${rel}")"
@@ -286,7 +300,78 @@ status() {
   echo "${rel}; ${large} files over 50 MB in no repository (${repo})"
 }
 
+# the names of a run: sets study, label, output, and run
+run_names() {
+  [[ ${#paths[@]} -eq 2 ]] || usage
+  study="${paths[0]}"
+  label="${paths[1]}"
+  [[ "${study}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ &&
+    "${label}" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] ||
+    stop "a study and a label are plain names: ${study} ${label}"
+  output="${dir}/.sim/output"
+  run="${study}-${label}"
+}
+
+pack() {
+  local bad n size
+  run_names
+  [[ -d "${output}/${study}" && ! -L "${output}/${study}" ]] ||
+    stop "no folder .sim/output/${study}"
+  [[ ! -e "${output}/${run}.tar.gz" && ! -e "${output}/${run}.sha256" ]] ||
+    stop ".sim/output/${run} is packed already (not overwritten): another label?"
+  bad="$(find "${output}/${study}" \( -type l -o -iname '*secret*' \
+    -o -name .Renviron \) | wc -l)"
+  [[ "${bad}" -eq 0 ]] ||
+    stop "${bad} links or files named like a secret in .sim/output/${study}"
+  (cd "${output}" && find "${study}" -type f -print0) | LC_ALL=C sort -z \
+    > "${scratch}/files"
+  n="$(tr -cd '\0' < "${scratch}/files" | wc -c)"
+  [[ "${n}" -gt 0 ]] || stop ".sim/output/${study} has no files"
+  if [[ ${dry} -eq 1 ]]; then
+    echo "data pack (dry run): ${n} files as .sim/output/${run}.tar.gz"
+    return 0
+  fi
+  (cd "${output}" && xargs -0 sha256sum < "${scratch}/files") > "${scratch}/list"
+  tar -C "${output}" --null -T "${scratch}/files" -czf "${scratch}/run.tar.gz"
+  mkdir "${scratch}/check"
+  tar -C "${scratch}/check" -xzf "${scratch}/run.tar.gz"
+  (cd "${scratch}/check" && sha256sum --quiet --strict -c "${scratch}/list") > /dev/null 2>&1 ||
+    stop "the tar does not match .sim/output/${study} (is a job writing?); nothing was kept"
+  cp "${scratch}/run.tar.gz" "${output}/${run}.tar.gz"
+  cmp -s "${scratch}/run.tar.gz" "${output}/${run}.tar.gz" || {
+    rm -f "${output}/${run}.tar.gz"
+    stop "the copy to .sim/output failed; nothing was kept"
+  }
+  cp "${scratch}/list" "${output}/${run}.sha256"
+  size="$(stat -c %s "${output}/${run}.tar.gz")"
+  echo "data pack: ${n} files, ${size} bytes: .sim/output/${run}.tar.gz and .sha256"
+  [[ "${size}" -lt "${limit}" ]] ||
+    echo "data pack: 2 GB or more: split it before a put (sim-split.sh split)"
+}
+
+unpack() {
+  local n
+  run_names
+  [[ -f "${output}/${run}.tar.gz" && -f "${output}/${run}.sha256" ]] ||
+    stop "no .sim/output/${run}.tar.gz with its .sha256 (rp data get ${name})"
+  if [[ -e "${output}/${study}" ]]; then
+    rmdir "${output}/${study}" 2> /dev/null ||
+      stop ".sim/output/${study} holds files: move it first"
+  fi
+  # next to its place, so that the last step is a rename
+  part="$(mktemp -d "${output}/.unpack.XXXXXX")"
+  tar -C "${part}" -xzf "${output}/${run}.tar.gz"
+  (cd "${part}" && sha256sum --quiet --strict -c "${output}/${run}.sha256") 2> /dev/null ||
+    stop "the files of ${run} do not match their SHA-256; nothing was kept"
+  n="$(find "${part}" -type f | wc -l)"
+  [[ "${n}" -eq "$(wc -l < "${output}/${run}.sha256")" && -d "${part}/${study}" ]] ||
+    stop "${run}.tar.gz does not hold the files of its list; nothing was kept"
+  mv "${part}/${study}" "${output}/${study}"
+  echo "data unpack: ${n} files in .sim/output/${study}"
+}
+
 # the staged assets and the downloads; removed at the end
 scratch="$(mktemp -d)"
-trap 'rm -rf "${scratch:?}"' EXIT
+part=""
+trap 'rm -rf "${scratch:?}"; [[ -z "${part}" ]] || rm -rf "${part:?}"' EXIT
 "${verb}"
