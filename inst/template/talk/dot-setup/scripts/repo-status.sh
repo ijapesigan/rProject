@@ -235,6 +235,19 @@ fi
 
 if [[ -n "${write}" ]]; then
   out="${here}/.setup/ai/repos.md"
+  # a project without a folder here keeps its row while its private repository
+  # exists: pub.sh and rp lib-inbox read the list
+  if [[ -f "${out}" ]]; then
+    while IFS= read -r line; do
+      IFS='|' read -r _ p _ priv _ <<< "${line}"
+      p="$(tr -d '[:space:]' <<< "${p}")"
+      priv="$(tr -d '[:space:]' <<< "${priv}")"
+      [[ "${priv}" == */* && ! -d "${work}/${p}" ]] || continue
+      gh api "repos/${priv}" > /dev/null 2>&1 || continue
+      rows+=("${line}")
+    done < <(grep -E '^\| [A-Za-z0-9]' "${out}" | grep -v '^| Project |' || true)
+    mapfile -t rows < <(printf '%s\n' "${rows[@]}" | LC_ALL=C sort)
+  fi
   {
     echo "# Repositories of the projects"
     echo

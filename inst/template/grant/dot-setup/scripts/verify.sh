@@ -91,6 +91,40 @@ log_file="${work}/tmp/$(date +%Y-%m-%d)-verify.log"
   exit 1
 }
 
+# make linked and Verify() compare .setup/r-dependencies/<lib>/ with the pushed
+# state of the library. A library that is not next to this project gets a small
+# clone in <work>/.clones/ (devel-<lib> or cran-<lib>), refreshed here. One that
+# cannot be read is left out: Verify() names it as not checked.
+for folder in "${path}/.setup/r-dependencies"/*/; do
+  [[ -d "${folder}" ]] || continue
+  lib="$(basename "${folder}")"
+  if [[ -d "${work}/${lib}/.verify/R" || -d "${work}/devel-${lib}/.verify/R" ||
+    -d "${work}/cran-${lib}/.verify/R" ]]; then
+    continue
+  fi
+  for name in "devel-${lib}" "cran-${lib}"; do
+    clone="${work}/.clones/${name}"
+    if [[ -d "${clone}/.git" ]]; then
+      {
+        git -C "${clone}" fetch -q --depth 1 origin HEAD &&
+          git -C "${clone}" reset -q --hard FETCH_HEAD
+      } >> "${log_file}" 2>&1 ||
+        echo "verify.sh: ${name} was not refreshed; its last clone is used" >&2
+      break
+    fi
+    # a new clone gets its name only when it is complete
+    mkdir -p "${work}/.clones"
+    part="$(mktemp -d "${work}/.clones/.part.XXXXXX")"
+    if git clone -q --depth 1 "git@github.com:jeksterslab-psu/${name}.git" \
+      "${part}/clone" >> "${log_file}" 2>&1; then
+      [[ -e "${clone}" ]] || mv "${part}/clone" "${clone}"
+      rm -rf "${part:?}"
+      break
+    fi
+    rm -rf "${part:?}"
+  done
+done
+
 after="$(git -C "${private}" rev-parse HEAD)"
 base_file="${work}/tmp/verify/${project}.base"
 mkdir -p "${work}/tmp/verify"

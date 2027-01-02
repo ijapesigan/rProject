@@ -149,6 +149,12 @@ lapply(
           object = LibInbox(path = tempfile(), root = tempfile()),
           regexp = "not a folder"
         )
+        # a root without the library would make every file new
+        inbox <- withr::local_tempdir()
+        testthat::expect_error(
+          object = LibInbox(path = inbox, root = inbox),
+          regexp = "No lib-\\* folder"
+        )
       }
     )
   },

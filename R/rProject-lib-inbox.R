@@ -51,6 +51,13 @@ LibInbox <- function(path,
     pattern = "^lib-[0-9]{4}-[0-9]{4}-[a-z]+$",
     full.names = TRUE
   )
+  # without the library, every file would be called new
+  if (length(x = repos) == 0L) {
+    stop(
+      paste0("\n\nNo lib-* folder in ", root, ".\n\n"),
+      call. = FALSE
+    )
+  }
   library <- .LibRead(paths = repos)
   if (nrow(x = library) > 0L) {
     library <- library[library$ok, , drop = FALSE]

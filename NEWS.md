@@ -1,3 +1,22 @@
+# rProject 0.0.163
+
+Projects work without the folders of the libraries next to them, and a simulation run can be packed for the data repository (specs `work-cleanup`, 2027-01-01, and `sim-data`, 2027-01-02).
+
+## Added
+
+- `rp data pack <project> <study> <label>`: `.sim/output/<study>/` as one `.tar.gz` with the SHA-256 of each file, checked by unpacking it. `rp data unpack` brings the folder back after the same check. Neither uploads, removes, or overwrites.
+
+## Changed
+
+- `make linked` and `Verify()`: a library that is not next to the project is compared with a small clone in `<work>/.clones/`, which `verify.sh` makes and refreshes.
+- `rp lib-inbox`: when a `lib-*` project of `repos.md` has no folder, all `lib-*` are cloned or refreshed in `<work>/.clones/`; one that cannot be read stops the scan.
+- `make status WRITE=1` keeps the row of a project that has no folder here, while its private repository exists.
+
+## Fixed
+
+- `LibInbox()` stops when its root holds no `lib-*` folder. It called every file new.
+- `rp data get` after a failed first upload says so, and fails. It said there was nothing to do.
+
 # rProject 0.0.162
 
 The private repository of a project without Overleaf keeps no file that `make` writes (spec `work-cleanup`, 2027-01-01).

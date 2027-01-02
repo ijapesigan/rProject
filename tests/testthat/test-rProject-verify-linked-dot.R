@@ -48,6 +48,15 @@ lapply(
           regexp = "not checked (no .verify clone): libA",
           fixed = TRUE
         )
+        # the clone that verify.sh keeps is compared instead
+        cloned <- file.path(work, ".clones", "cran-libA", "R")
+        dir.create(path = cloned, recursive = TRUE)
+        writeLines(text = "x <- 1", con = file.path(cloned, "libA-foo-dot.R"))
+        x <- .VerifyLinked(path = path, private = path)
+        testthat::expect_identical(
+          object = x[["detail"]],
+          expected = "1 files same as the pushed libraries"
+        )
         unlink(x = work, recursive = TRUE)
       }
     )
